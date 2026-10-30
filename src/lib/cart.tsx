@@ -7,7 +7,7 @@ export interface CartLine {
   price: number;
   qty: number;
   kind: "item" | "addon";
-  option?: string;
+  option?: string | undefined;
 }
 
 interface CartCtx {
