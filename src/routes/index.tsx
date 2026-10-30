@@ -89,11 +89,11 @@ function ImportedSectionHealthyFoodThatActually() {
         </div>
         <div className="flex-wrap [gap:28px] pt-[8px]" style={{ display: "flex" }}>
           <div className="flex-col [gap:2px]" style={{ display: "flex" }}>
-            <span className="[font-weight:700] [font-size:28px]" style={{ fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>₹130+</span>
+            <span className="[font-weight:700] [font-size:28px]" style={{ fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>₹100+</span>
             <span className="[font-size:14px] [color:rgb(90,_99,_87)]">Meals starting at</span>
           </div>
           <div className="flex-col [gap:2px]" style={{ display: "flex" }}>
-            <span className="[font-weight:700] [font-size:28px]" style={{ fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>13</span>
+            <span className="[font-weight:700] [font-size:28px]" style={{ fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>12</span>
             <span className="[font-size:14px] [color:rgb(90,_99,_87)]">Bowls, stacks &amp; sandwiches</span>
           </div>
           <div className="flex-col [gap:2px]" style={{ display: "flex" }}>
