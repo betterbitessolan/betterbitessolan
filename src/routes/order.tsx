@@ -9,9 +9,9 @@ export const Route = createFileRoute("/order")({
   head: () => ({
     meta: [
       { title: "Your order — Better Bites" },
-      { name: "description", content: "Review your Better Bites order, add extras and proceed to payment." },
+      { name: "description", content: "Review your Better Bites order, add extras and place it for delivery in Solan." },
       { property: "og:title", content: "Your order — Better Bites" },
-      { property: "og:description", content: "Review your Better Bites order and proceed to payment." },
+      { property: "og:description", content: "Review your Better Bites order and place it for delivery." },
     ],
   }),
   component: OrderPage,
