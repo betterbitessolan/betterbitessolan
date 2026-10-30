@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
-import { ADDONS, WHATSAPP_NUMBER } from "@/lib/menu";
+import { ADDONS } from "@/lib/menu";
+import { createCheckout } from "@/lib/shopify";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/order")({
@@ -27,27 +28,26 @@ function OrderPage() {
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [paying, setPaying] = useState(false);
 
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
 
-  function placeOrder() {
+  async function placeOrder() {
     if (!name.trim() || !/^\+?\d[\d\s]{8,14}$/.test(phone.trim()) || !address.trim()) {
       setError("Please fill in your name, a valid phone number and delivery address.");
       return;
     }
     setError("");
-    const body = [
-      "Hi Better Bites! New order:",
-      ...lines.map((l) => `• ${l.qty} × ${l.name}${l.option ? ` (${l.option})` : ""} — ₹${l.price * l.qty}`),
-      `Total: ₹${total}`,
-      "",
-      `Name: ${name}`,
-      `Phone: ${phone}`,
-      `Address: ${address}`,
-      note ? `Note: ${note}` : "",
-    ].filter(Boolean).join("\n");
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`, "_blank", "noopener");
+    setPaying(true);
+    try {
+      const url = await createCheckout(lines, { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() });
+      window.open(url, "_blank");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't start payment. Please try again.");
+    } finally {
+      setPaying(false);
+    }
   }
 
   return (
@@ -118,11 +118,11 @@ function OrderPage() {
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{total}</span></div>
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
-              <button type="button" onClick={placeOrder} disabled={items.length === 0}
+              <button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
-                Proceed to payment · ₹{total}
+                {paying ? "Opening secure checkout…" : `Proceed to payment · ₹${total}`}
               </button>
-              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Online payment is coming soon. For now your order is sent to us on WhatsApp and we'll share payment details.</p>
+              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Secure checkout opens in a new tab. You can pay online there.</p>
               <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>
             </aside>
           </div>
