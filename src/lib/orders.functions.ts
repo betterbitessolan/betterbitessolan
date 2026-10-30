@@ -1,0 +1,123 @@
+import { createServerFn } from "@tanstack/react-start";
+import { useSession } from "@tanstack/react-start/server";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+
+type StaffSession = { staff?: boolean };
+
+function sessionConfig() {
+  return {
+    password: process.env["SESSION_SECRET"]!,
+    name: "bb-staff",
+    maxAge: 60 * 60 * 12,
+    cookie: { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" },
+  };
+}
+
+async function isStaff() {
+  const s = await useSession<StaffSession>(sessionConfig());
+  return !!s.data.staff;
+}
+
+async function admin() {
+  return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+}
+
+async function runReview(id: string, o: { name: string; phone: string; address: string; note: string }) {
+  const db = await admin();
+  try {
+    const { reviewOrder } = await import("./order-ai.server");
+    const r = await reviewOrder(o);
+    await db
+      .from("orders")
+      .update({
+        ai_status: "done",
+        delivery_area: r.delivery_area,
+        ai_issues: r.issues,
+        ai_summary: r.summary,
+        needs_attention: r.needs_attention || r.issues.length > 0 || r.delivery_area !== "Solan",
+      })
+      .eq("id", id);
+  } catch (e) {
+    console.error("AI order review failed", e);
+    await db
+      .from("orders")
+      .update({ ai_status: "failed", needs_attention: true, ai_summary: "Automatic check failed — please review manually." })
+      .eq("id", id);
+  }
+}
+
+const OrderInput = z.object({
+  name: z.string().trim().min(1).max(80),
+  phone: z.string().trim().min(8).max(16),
+  address: z.string().trim().min(1).max(300),
+  note: z.string().trim().max(200).default(""),
+  items: z
+    .array(z.object({ name: z.string().max(120), option: z.string().max(60).optional(), qty: z.number().int().min(1).max(50), price: z.number().int().min(0).max(5000) }))
+    .min(1)
+    .max(40),
+});
+
+export const saveOrder = createServerFn({ method: "POST" })
+  .inputValidator((d) => OrderInput.parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const total = data.items.reduce((s, i) => s + i.qty * i.price, 0);
+    const { data: row, error } = await db
+      .from("orders")
+      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items: data.items, total })
+      .select("id")
+      .single();
+    if (error || !row) {
+      console.error(error);
+      return { ok: false as const };
+    }
+    await runReview(row.id, data);
+    return { ok: true as const, id: row.id };
+  });
+
+export const staffUnlock = createServerFn({ method: "POST" })
+  .inputValidator((d: { pin: string }) => ({ pin: String(d.pin).slice(0, 64) }))
+  .handler(async ({ data }) => {
+    const expected = process.env["STAFF_PIN"];
+    if (!expected) return { ok: false as const, error: "Staff PIN is not set up yet." };
+    const a = createHash("sha256").update(data.pin).digest();
+    const b = createHash("sha256").update(expected).digest();
+    if (!timingSafeEqual(a, b)) return { ok: false as const, error: "Wrong PIN." };
+    const s = await useSession<StaffSession>(sessionConfig());
+    await s.update({ staff: true });
+    return { ok: true as const };
+  });
+
+export const staffLock = createServerFn({ method: "POST" }).handler(async () => {
+  const s = await useSession<StaffSession>(sessionConfig());
+  await s.clear();
+  return { ok: true };
+});
+
+export const listOrders = createServerFn({ method: "GET" }).handler(async () => {
+  if (!(await isStaff())) return { staff: false as const, orders: [] };
+  const db = await admin();
+  const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
+  return { staff: true as const, orders: data ?? [] };
+});
+
+export const confirmOrder = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid(), note: z.string().max(300).default("") }).parse(d))
+  .handler(async ({ data }) => {
+    if (!(await isStaff())) throw new Error("Not allowed");
+    const db = await admin();
+    await db.from("orders").update({ staff_confirmed: true, staff_note: data.note || null, confirmed_at: new Date().toISOString() }).eq("id", data.id);
+    return { ok: true };
+  });
+
+export const recheckOrder = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    if (!(await isStaff())) throw new Error("Not allowed");
+    const db = await admin();
+    const { data: o } = await db.from("orders").select("customer_name, phone, address, note").eq("id", data.id).single();
+    if (!o) throw new Error("Order not found");
+    await runReview(data.id, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
+    return { ok: true };
+  });
