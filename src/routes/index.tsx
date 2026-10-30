@@ -216,12 +216,12 @@ function ImportedSectionHungryForSomethingBetter() {
   return (
     <section className="max-w-[1240px] [padding:112px_24px_96px] flex-col items-center text-center [gap:22px]" style={{ margin: "0px auto", display: "flex" }} id="order">
       <h2 className="[font-weight:800] [font-size:clamp(38px,_5vw,_68px)] [line-height:1] [letter-spacing:-0.035em] max-w-[820px]" style={{ margin: "0px", fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>Hungry for something <span className="[color:rgb(47,_107,_63)]">better?</span></h2>
-      <p className="[font-size:18px] [line-height:1.6] [color:rgb(79,_90,_76)] max-w-[560px]" style={{ margin: "0px" }}>Order your bowl now — made fresh and delivered across [YOUR DELIVERY AREA].</p>
+      <p className="[font-size:18px] [line-height:1.6] [color:rgb(79,_90,_76)] max-w-[560px]" style={{ margin: "0px" }}>Order your bowl now — made fresh and delivered across Solan</p>
       <div className="flex-wrap justify-center [gap:14px] pt-[6px]" style={{ display: "flex" }}>
         <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:18px_34px] [border-radius:999px] [font-weight:600] [font-size:18px] items-center [gap:10px] min-h-[56px] box-border"} style={{ background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">Order on WhatsApp
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
-      <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>WhatsApp +91 98162 14926 · Open [OPENING HOURS]</p>
+      <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>WhatsApp +91 98162 14926 · Open 7:30 AM- 8:30 PM</p>
       <div className="flex-wrap justify-center items-center [gap:10px] pt-[10px]" style={{ display: "flex" }} aria-label="Also available on">
         <span className="items-center [gap:8px] [font-size:15px] [font-weight:700] [padding:8px_16px]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px" }}>Now on Zomato</span>
         <span className="[font-size:13px] [font-weight:600] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">Coming soon</span>
