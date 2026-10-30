@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { ADDONS } from "@/lib/menu";
-import { createCheckout } from "@/lib/shopify";
 import { saveOrder } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 
@@ -43,13 +42,12 @@ function OrderPage() {
     setPaying(true);
     try {
       const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
-      const url = await createCheckout(lines, details);
-      saveOrder({ data: { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) } }).catch((e) =>
-        console.error("Order save failed", e),
-      );
-      window.open(url, "_blank");
+      const r = await saveOrder({ data: { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) } });
+      if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
+      setPlaced(total);
+      clear();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't start payment. Please try again.");
+      setError(e instanceof Error ? e.message : "Couldn't place your order. Please try again.");
     } finally {
       setPaying(false);
     }
