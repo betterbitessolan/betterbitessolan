@@ -29,6 +29,7 @@ function OrderPage() {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
+  const [placed, setPlaced] = useState<number | null>(null);
 
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
@@ -66,7 +67,13 @@ function OrderPage() {
       <main style={{ maxWidth: 1080, margin: "0 auto", padding: "16px 24px 80px" }}>
         <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(32px,4vw,48px)", margin: "0 0 24px" }}>Your order</h1>
 
-        {lines.length === 0 ? (
+        {placed !== null ? (
+          <div style={{ ...card, textAlign: "center" }}>
+            <h2 style={{ ...display, fontSize: 28, margin: "0 0 8px" }}>Thank you! Your order is placed.</h2>
+            <p style={{ fontSize: 18, margin: "0 0 16px" }}>Please keep ₹{placed} ready — pay by cash or UPI on delivery. We'll call you if we need anything.</p>
+            <Link to="/" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Back to home</Link>
+          </div>
+        ) : lines.length === 0 ? (
           <div style={{ ...card, textAlign: "center" }}>
             <p style={{ fontSize: 18, margin: "0 0 16px" }}>Your order is empty.</p>
             <Link to="/" hash="menu" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Browse the menu</Link>
@@ -123,9 +130,9 @@ function OrderPage() {
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
               <button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
-                {paying ? "Opening secure checkout…" : `Proceed to payment · ₹${total}`}
+                {paying ? "Placing order…" : `Place order · ₹${total}`}
               </button>
-              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Secure checkout opens in a new tab. You can pay online there.</p>
+              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Pay by cash or UPI when your order arrives.</p>
               <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>
             </aside>
           </div>
