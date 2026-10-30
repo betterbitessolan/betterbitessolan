@@ -63,7 +63,7 @@ function Index() {
                     <strong className="[font-size:13px] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">Contact</strong>
                     <a href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">WhatsApp +91 98162 14926</a>
                     <a href="https://instagram.com/betterbites_solan" rel="noopener" target="_blank">Instagram @betterbites_solan</a>
-                    <span>Zomato: Better Bites, Solan</span>
+                    <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank">Zomato: Better Bites, Solan</a>
                   </div>
                 </div>
               </div>
@@ -223,7 +223,7 @@ function ImportedSectionHungryForSomethingBetter() {
       </div>
       <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>WhatsApp +91 98162 14926 · Open 7:30 AM- 8:30 PM</p>
       <div className="flex-wrap justify-center items-center [gap:10px] pt-[10px]" style={{ display: "flex" }} aria-label="Also available on">
-        <span className="items-center [gap:8px] [font-size:15px] [font-weight:700] [padding:8px_16px]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px" }}>Now on Zomato</span>
+        <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank" className="items-center [gap:8px] [font-size:15px] [font-weight:700] [padding:8px_16px]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px" }}>Now on Zomato</a>
         <span className="[font-size:13px] [font-weight:600] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">Coming soon</span>
         <span className="items-center [gap:8px] [color:rgb(23,_48,_31)] [font-size:15px] [font-weight:600] [padding:8px_16px]" style={{ display: "inline-flex", border: "1.5px dashed rgb(185, 174, 153)", borderRadius: "999px" }}>Swiggy</span>
         <span className="items-center [gap:8px] [color:rgb(23,_48,_31)] [font-size:15px] [font-weight:600] [padding:8px_16px]" style={{ display: "inline-flex", border: "1.5px dashed rgb(185, 174, 153)", borderRadius: "999px" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></svg>Pay online with UPI &amp; cards</span>
