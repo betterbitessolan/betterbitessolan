@@ -14,7 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          address: string
+          ai_issues: string[]
+          ai_status: string
+          ai_summary: string | null
+          confirmed_at: string | null
+          created_at: string
+          customer_name: string
+          delivery_area: string | null
+          id: string
+          items: Json
+          needs_attention: boolean
+          note: string
+          phone: string
+          staff_confirmed: boolean
+          staff_note: string | null
+          total: number
+        }
+        Insert: {
+          address: string
+          ai_issues?: string[]
+          ai_status?: string
+          ai_summary?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          customer_name: string
+          delivery_area?: string | null
+          id?: string
+          items?: Json
+          needs_attention?: boolean
+          note?: string
+          phone: string
+          staff_confirmed?: boolean
+          staff_note?: string | null
+          total?: number
+        }
+        Update: {
+          address?: string
+          ai_issues?: string[]
+          ai_status?: string
+          ai_summary?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          customer_name?: string
+          delivery_area?: string | null
+          id?: string
+          items?: Json
+          needs_attention?: boolean
+          note?: string
+          phone?: string
+          staff_confirmed?: boolean
+          staff_note?: string | null
+          total?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
