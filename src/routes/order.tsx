@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { ADDONS } from "@/lib/menu";
 import { createCheckout } from "@/lib/shopify";
+import { saveOrder } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/order")({
@@ -41,7 +42,11 @@ function OrderPage() {
     setError("");
     setPaying(true);
     try {
-      const url = await createCheckout(lines, { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() });
+      const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
+      const url = await createCheckout(lines, details);
+      saveOrder({ data: { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) } }).catch((e) =>
+        console.error("Order save failed", e),
+      );
       window.open(url, "_blank");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't start payment. Please try again.");
