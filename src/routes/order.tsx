@@ -1,0 +1,136 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useCart } from "@/lib/cart";
+import { ADDONS, WHATSAPP_NUMBER } from "@/lib/menu";
+import logo from "@/assets/logo.jpg.asset.json";
+
+export const Route = createFileRoute("/order")({
+  head: () => ({
+    meta: [
+      { title: "Your order — Better Bites" },
+      { name: "description", content: "Review your Better Bites order, add extras and proceed to payment." },
+      { property: "og:title", content: "Your order — Better Bites" },
+      { property: "og:description", content: "Review your Better Bites order and proceed to payment." },
+    ],
+  }),
+  component: OrderPage,
+});
+
+const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
+const card = { background: "rgb(255,255,255)", border: "1px solid rgb(236,227,211)", borderRadius: 24, padding: 24 } as const;
+const input = { width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 16, padding: "12px 14px", borderRadius: 12, border: "1px solid rgb(214,203,184)", background: "rgb(255,255,255)", color: "rgb(23,48,31)" } as const;
+
+function OrderPage() {
+  const { lines, setQty, add, total, clear } = useCart();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+
+  const items = lines.filter((l) => l.kind === "item");
+  const addons = lines.filter((l) => l.kind === "addon");
+
+  function placeOrder() {
+    if (!name.trim() || !/^\+?\d[\d\s]{8,14}$/.test(phone.trim()) || !address.trim()) {
+      setError("Please fill in your name, a valid phone number and delivery address.");
+      return;
+    }
+    setError("");
+    const body = [
+      "Hi Better Bites! New order:",
+      ...lines.map((l) => `• ${l.qty} × ${l.name}${l.option ? ` (${l.option})` : ""} — ₹${l.price * l.qty}`),
+      `Total: ₹${total}`,
+      "",
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      `Address: ${address}`,
+      note ? `Note: ${note}` : "",
+    ].filter(Boolean).join("\n");
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`, "_blank", "noopener");
+  }
+
+  return (
+    <div style={{ minHeight: "100vh", background: "rgb(251,247,239)", color: "rgb(23,48,31)", fontFamily: '"DM Sans", system-ui, sans-serif' }}>
+      <header style={{ maxWidth: 1080, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+        <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
+          <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
+          <span style={{ ...display, fontWeight: 800, fontSize: 24 }}>Better Bites</span>
+        </Link>
+        <Link to="/" hash="menu" style={{ fontWeight: 600, color: "rgb(31,90,53)" }}>← Back to menu</Link>
+      </header>
+
+      <main style={{ maxWidth: 1080, margin: "0 auto", padding: "16px 24px 80px" }}>
+        <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(32px,4vw,48px)", margin: "0 0 24px" }}>Your order</h1>
+
+        {lines.length === 0 ? (
+          <div style={{ ...card, textAlign: "center" }}>
+            <p style={{ fontSize: 18, margin: "0 0 16px" }}>Your order is empty.</p>
+            <Link to="/" hash="menu" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Browse the menu</Link>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+            <div style={{ flex: "2 1 520px", display: "flex", flexDirection: "column", gap: 24 }}>
+              <section style={card}>
+                <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Items</h2>
+                {items.length === 0 && <p style={{ color: "rgb(90,99,87)" }}>No dishes yet — add one from the menu.</p>}
+                {[...items, ...addons].map((l) => (
+                  <div key={l.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderTop: "1px solid rgb(241,232,216)" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600 }}>{l.name}{l.option ? ` · ${l.option}` : ""}</div>
+                      <div style={{ fontSize: 14, color: "rgb(90,99,87)" }}>{l.kind === "addon" ? "Add-on · " : ""}₹{l.price} each</div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <button type="button" aria-label={`Remove one ${l.name}`} onClick={() => setQty(l.key, l.qty - 1)} style={qtyBtn}>−</button>
+                      <span style={{ minWidth: 20, textAlign: "center", fontWeight: 600 }}>{l.qty}</span>
+                      <button type="button" aria-label={`Add one ${l.name}`} onClick={() => setQty(l.key, l.qty + 1)} style={qtyBtn}>+</button>
+                      <span style={{ minWidth: 60, textAlign: "right", fontWeight: 700 }}>₹{l.price * l.qty}</span>
+                    </div>
+                  </div>
+                ))}
+              </section>
+
+              <section style={card}>
+                <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Add extras</h2>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  {ADDONS.map((a) => (
+                    <button key={a.id} type="button" onClick={() => add({ id: a.id, name: a.name, price: a.price, kind: "addon" })}
+                      style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, padding: "8px 14px", borderRadius: 999, border: "1px solid rgb(31,90,53)", background: "rgb(230,239,227)", color: "rgb(23,48,31)" }}>
+                      + {a.name} ₹{a.price}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section style={card}>
+                <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Delivery details</h2>
+                <div style={{ display: "grid", gap: 12 }}>
+                  <label>Name<input style={input} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+                  <label>Phone<input style={input} value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
+                  <label>Address<textarea style={{ ...input, minHeight: 80 }} value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
+                  <label>Cooking request (optional)<input style={input} value={note} maxLength={200} placeholder="e.g. less honey" onChange={(e) => setNote(e.target.value)} /></label>
+                </div>
+              </section>
+            </div>
+
+            <aside style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
+              <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Summary</h2>
+              <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
+              <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{total}</span></div>
+              {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
+              <button type="button" onClick={placeOrder} disabled={items.length === 0}
+                style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
+                Proceed to payment · ₹{total}
+              </button>
+              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Online payment is coming soon. For now your order is sent to us on WhatsApp and we'll share payment details.</p>
+              <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>
+            </aside>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+const qtyBtn = { cursor: "pointer", width: 32, height: 32, borderRadius: 999, border: "1px solid rgb(214,203,184)", background: "rgb(251,247,239)", fontSize: 18, fontFamily: "inherit", color: "rgb(23,48,31)" } as const;
+const row = { display: "flex", justifyContent: "space-between", padding: "4px 0" } as const;
