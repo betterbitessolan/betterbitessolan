@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { ADDONS } from "@/lib/menu";
+import { gstBreakdown } from "@/lib/gst";
 import { saveOrder } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 
@@ -33,6 +34,7 @@ function OrderPage() {
 
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
+  const sum = gstBreakdown(total);
 
   async function placeOrder() {
     if (!name.trim() || !/^\+?\d[\d\s]{8,14}$/.test(phone.trim()) || !address.trim()) {
@@ -45,7 +47,7 @@ function OrderPage() {
       const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
       const r = await saveOrder({ data: { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) } });
       if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
-      setPlaced(total);
+      setPlaced(sum.total);
       clear();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't place your order. Please try again.");
@@ -126,11 +128,13 @@ function OrderPage() {
             <aside style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
               <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Summary</h2>
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
-              <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{total}</span></div>
+              <div style={row}><span>CGST @ 2.5%</span><span>₹{sum.cgst}</span></div>
+              <div style={row}><span>SGST @ 2.5%</span><span>₹{sum.sgst}</span></div>
+              <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
               <button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
-                {paying ? "Placing order…" : `Place order · ₹${total}`}
+                {paying ? "Placing order…" : `Place order · ₹${sum.total}`}
               </button>
               <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Pay by cash or UPI when your order arrives.</p>
               <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>

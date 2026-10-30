@@ -100,7 +100,7 @@ function OrderCard({ o }: { o: Order }) {
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div>
           <strong style={{ fontSize: 18 }}>{o.customer_name}</strong> · {o.phone}
-          <div style={{ fontSize: 13, color: "rgb(90,99,87)" }}>{new Date(o.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} · ₹{o.total}</div>
+          <div style={{ fontSize: 13, color: "rgb(90,99,87)" }}>{new Date(o.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} · ₹{o.total} incl. 5% GST</div>
         </div>
         <div style={{ display: "flex", gap: 6, alignItems: "flex-start", flexWrap: "wrap" }}>
           <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 13, fontWeight: 700, background: "rgb(241,236,224)", color: areaColor }}>
