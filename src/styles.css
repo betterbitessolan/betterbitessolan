@@ -142,3 +142,44 @@
     color: var(--color-foreground);
   }
 }
+
+/* site-import tokens: begin (generated; re-import replaces this block) */
+/* Imported clone roles use prefixed Tailwind utilities
+   (bg-site-import-primary, text-site-import-foreground, …); edit the
+   --site-import-* variables to restyle the clone. Unprefixed roles theme new UI. */
+:root {
+  --background: oklch(0.97703 0.01141 84.58);
+  --site-import-background: oklch(0.97703 0.01141 84.58);
+  --foreground: oklch(0 0 0);
+  --site-import-foreground: oklch(0 0 0);
+  --primary: oklch(0.28317 0.04437 153);
+  --site-import-primary: oklch(0.28317 0.04437 153);
+  --primary-foreground: oklch(0.985 0 0);
+  --site-import-primary-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.91862 0.02351 82.12);
+  --site-import-accent: oklch(0.91862 0.02351 82.12);
+  --border: oklch(0.75432 0.0318 83.61);
+  --site-import-border: oklch(0.75432 0.0318 83.61);
+  --muted-foreground: oklch(0.48809 0.02185 137.84);
+  --site-import-muted-foreground: oklch(0.48809 0.02185 137.84);
+  --card: oklch(1 0 0);
+  --site-import-card: oklch(1 0 0);
+  --muted: oklch(0.94203 0.01858 137.8);
+  --site-import-muted: oklch(0.94203 0.01858 137.8);
+}
+/* Design tokens captured from the imported site, registered as Tailwind
+   utilities (bg-<name>, text-<name>, font-<name>). var() values live in
+   the imported stylesheet's :root. */
+@theme inline {
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --color-site-import-background: var(--site-import-background);
+  --color-site-import-foreground: var(--site-import-foreground);
+  --color-site-import-primary: var(--site-import-primary);
+  --color-site-import-primary-foreground: var(--site-import-primary-foreground);
+  --color-site-import-accent: var(--site-import-accent);
+  --color-site-import-border: var(--site-import-border);
+  --color-site-import-muted-foreground: var(--site-import-muted-foreground);
+  --color-site-import-card: var(--site-import-card);
+  --color-site-import-muted: var(--site-import-muted);
+}
+/* site-import tokens: end */
