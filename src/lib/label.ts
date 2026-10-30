@@ -21,7 +21,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 export function printLabel(o: LabelOrder, logoUrl: string) {
   const items = (o.items as { name: string; option?: string; qty: number; price: number }[]) ?? [];
-  const quote = QUOTES[parseInt(o.id.slice(0, 2), 16) % QUOTES.length];
+  const quote = QUOTES[parseInt(o.id.slice(0, 2), 16) % QUOTES.length] ?? QUOTES[0]!;
   const rows = items
     .map((i) => `<tr><td>${i.qty}×</td><td>${esc(i.name)}${i.option ? ` (${esc(i.option)})` : ""}</td><td style="text-align:right">₹${i.qty * i.price}</td></tr>`)
     .join("");
