@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import logo from "@/assets/logo.jpg.asset.json";
+import bestProtein from "@/assets/best-protein-bowl.jpg";
+import bestChia from "@/assets/best-chia.jpg";
+import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
 
 export const Route = createFileRoute("/")({
@@ -58,9 +61,9 @@ function Index() {
                   </div>
                   <div className="flex-col [gap:10px] [font-size:15px]" style={{ display: "flex" }}>
                     <strong className="[font-size:13px] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">Contact</strong>
-                    <a href="https://wa.me/918261069900?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">WhatsApp +91 82610 69900</a>
-                    <span>[EMAIL]</span>
-                    <span>Instagram [@HANDLE]</span>
+                    <a href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">WhatsApp +91 98162 14926</a>
+                    <a href="https://instagram.com/betterbites_solan" rel="noopener" target="_blank">Instagram @betterbites_solan</a>
+                    <span>Zomato: Better Bites, Solan</span>
                   </div>
                 </div>
               </div>
@@ -83,7 +86,7 @@ function ImportedSectionHealthyFoodThatActually() {
         <h1 className="[font-weight:800] [font-size:clamp(44px,_6vw,_80px)] [line-height:0.98] [letter-spacing:-0.035em]" style={{ margin: "0px", fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>Healthy food that actually tastes <span className="[color:rgb(47,_107,_63)]">better.</span></h1>
         <p className="[font-size:19px] [line-height:1.6] [color:rgb(79,_90,_76)] max-w-[520px]" style={{ margin: "0px" }}>Fruit bowls, oat bowls, rice cakes and multigrain sandwiches — made with real ingredients, natural sweeteners and zero preservatives. Delivered fresh to your door.</p>
         <div className="flex-wrap [gap:14px] items-center" style={{ display: "flex" }}>
-          <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:16px_30px] [border-radius:999px] [font-weight:600] [font-size:17px] items-center [gap:10px] min-h-[52px] box-border"} style={{ background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="https://wa.me/918261069900?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">Order now
+          <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:16px_30px] [border-radius:999px] [font-weight:600] [font-size:17px] items-center [gap:10px] min-h-[52px] box-border"} style={{ background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">Order now
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
           <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:15px_28px] [font-weight:600] [font-size:17px] min-h-[52px] box-border items-center"} style={{ color: "rgb(23, 48, 31)", borderRadius: "999px", border: "1.5px solid rgb(23, 48, 31)", display: "inline-flex" }} href="#menu">See the menu</a>
         </div>
@@ -104,7 +107,7 @@ function ImportedSectionHealthyFoodThatActually() {
       </div>
       <div className="[flex:1_1_460px] [min-width:0px] [grid-template-columns:repeat(2,_minmax(0px,_1fr))] [gap:16px]" style={{ display: "grid" }}>
         <div className="[grid-column:span_2] relative [border-radius:28px] [overflow:hidden]" style={{ background: "rgb(241, 232, 216)", height: "340px" }}>
-          <img className="[width:100%] object-cover" style={{ height: "100%", display: "block" }} src="/site-assets/e2d79e03ed3899ba.webp" alt="Protein fruit bowl with Greek yogurt, strawberries, blueberries, banana and nuts" />
+          <img className="[width:100%] object-cover" style={{ height: "100%", display: "block" }} src={bestProtein} alt="Protein fruit bowl with Greek yogurt, strawberries, blueberries, banana and nuts" />
           <div className="absolute left-[18px] bottom-[18px] [border-radius:16px] [padding:12px_16px] items-center [gap:14px] [box-shadow:rgba(23,_48,_31,_0.14)_0px_8px_24px]" style={{ background: "rgb(255, 255, 255)", display: "flex" }}>
             <div className="flex-col [gap:2px]" style={{ display: "flex" }}>
               <span className="[font-size:12px] [font-weight:600] [letter-spacing:0.08em] uppercase [color:rgb(90,_99,_87)]">Bestseller</span>
@@ -114,10 +117,10 @@ function ImportedSectionHealthyFoodThatActually() {
           </div>
         </div>
         <div className="[border-radius:24px] [overflow:hidden]" style={{ background: "rgb(241, 232, 216)", height: "200px" }}>
-          <img className="[width:100%] object-cover" style={{ height: "100%", display: "block" }} src="/site-assets/300daeaffe46c395.webp" alt="Chia pudding fruit bowl in a glass jar" />
+          <img className="[width:100%] object-cover" style={{ height: "100%", display: "block" }} src={bestChia} alt="Chia pudding fruit bowl in a glass jar" />
         </div>
         <div className="[border-radius:24px] [overflow:hidden]" style={{ background: "rgb(241, 232, 216)", height: "200px" }}>
-          <img className="[width:100%] object-cover" style={{ height: "100%", display: "block" }} src="/site-assets/883a5ba0635d6bf2.webp" alt="Chocolate oats fruit bowl with chocolate drizzle" />
+          <img className="[width:100%] object-cover" style={{ height: "100%", display: "block" }} src={bestChoco} alt="Chocolate oats fruit bowl with chocolate drizzle" />
         </div>
       </div>
     </section>
@@ -215,13 +218,13 @@ function ImportedSectionHungryForSomethingBetter() {
       <h2 className="[font-weight:800] [font-size:clamp(38px,_5vw,_68px)] [line-height:1] [letter-spacing:-0.035em] max-w-[820px]" style={{ margin: "0px", fontFamily: "\"Bricolage Grotesque\", sans-serif" }}>Hungry for something <span className="[color:rgb(47,_107,_63)]">better?</span></h2>
       <p className="[font-size:18px] [line-height:1.6] [color:rgb(79,_90,_76)] max-w-[560px]" style={{ margin: "0px" }}>Order your bowl now — made fresh and delivered across [YOUR DELIVERY AREA].</p>
       <div className="flex-wrap justify-center [gap:14px] pt-[6px]" style={{ display: "flex" }}>
-        <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:18px_34px] [border-radius:999px] [font-weight:600] [font-size:18px] items-center [gap:10px] min-h-[56px] box-border"} style={{ background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="https://wa.me/918261069900?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">Order on WhatsApp
+        <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:18px_34px] [border-radius:999px] [font-weight:600] [font-size:18px] items-center [gap:10px] min-h-[56px] box-border"} style={{ background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">Order on WhatsApp
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
-      <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>WhatsApp +91 82610 69900 · Open [OPENING HOURS]</p>
-      <div className="flex-wrap justify-center items-center [gap:10px] pt-[10px]" style={{ display: "flex" }} aria-label="Coming soon">
+      <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>WhatsApp +91 98162 14926 · Open [OPENING HOURS]</p>
+      <div className="flex-wrap justify-center items-center [gap:10px] pt-[10px]" style={{ display: "flex" }} aria-label="Also available on">
+        <span className="items-center [gap:8px] [font-size:15px] [font-weight:700] [padding:8px_16px]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px" }}>Now on Zomato</span>
         <span className="[font-size:13px] [font-weight:600] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">Coming soon</span>
-        <span className="items-center [gap:8px] [color:rgb(23,_48,_31)] [font-size:15px] [font-weight:600] [padding:8px_16px]" style={{ display: "inline-flex", border: "1.5px dashed rgb(185, 174, 153)", borderRadius: "999px" }}>Zomato</span>
         <span className="items-center [gap:8px] [color:rgb(23,_48,_31)] [font-size:15px] [font-weight:600] [padding:8px_16px]" style={{ display: "inline-flex", border: "1.5px dashed rgb(185, 174, 153)", borderRadius: "999px" }}>Swiggy</span>
         <span className="items-center [gap:8px] [color:rgb(23,_48,_31)] [font-size:15px] [font-weight:600] [padding:8px_16px]" style={{ display: "inline-flex", border: "1.5px dashed rgb(185, 174, 153)", borderRadius: "999px" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h4" /></svg>Pay online with UPI &amp; cards</span>
       </div>

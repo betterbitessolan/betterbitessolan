@@ -53,4 +53,4 @@ export const ADDONS: AddOn[] = [
   { id: "honey", name: "Honey", price: 20 },
 ];
 
-export const WHATSAPP_NUMBER = "918261069900";
+export const WHATSAPP_NUMBER = "919816214926";
