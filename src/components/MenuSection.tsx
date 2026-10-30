@@ -1,0 +1,145 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { MENU, ADDONS, type Category, type MenuItem } from "@/lib/menu";
+import { useCart } from "@/lib/cart";
+
+const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
+const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Rice cakes", "Sandwiches"];
+
+function MenuCard({ item }: { item: MenuItem }) {
+  const { add, lines } = useCart();
+  const [option, setOption] = useState(item.options?.[0]);
+  const inCart = lines.filter((l) => l.id === item.id).reduce((s, l) => s + l.qty, 0);
+  return (
+    <article
+      className="bb-card flex flex-col overflow-hidden hover:-translate-y-[3px] hover:shadow-[rgba(23,48,31,0.1)_0px_14px_34px]"
+      style={{ background: "rgb(255,255,255)", borderRadius: 24, border: "1px solid rgb(236,227,211)" }}
+    >
+      <div style={{ background: "rgb(241,232,216)", height: 200, overflow: "hidden" }}>
+        <img src={item.image} alt={item.name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      </div>
+      <div style={{ padding: "20px 20px 22px", gap: 10, display: "flex", flexDirection: "column", flex: "1 1 0%" }}>
+        <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
+        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{item.name}</h3>
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
+        {item.options && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} role="radiogroup" aria-label="Choose base">
+            {item.options.map((o) => (
+              <button
+                key={o}
+                type="button"
+                role="radio"
+                aria-checked={option === o}
+                onClick={() => setOption(o)}
+                style={{
+                  cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, padding: "6px 14px", borderRadius: 999,
+                  border: "1px solid rgb(31,90,53)",
+                  background: option === o ? "rgb(31,90,53)" : "transparent",
+                  color: option === o ? "rgb(255,255,255)" : "rgb(23,48,31)",
+                }}
+              >
+                {o}
+              </button>
+            ))}
+          </div>
+        )}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 6 }}>
+          <span style={{ ...display, fontWeight: 700, fontSize: 22 }}>₹{item.price}</span>
+          <button
+            type="button"
+            className="bb-btn hover:-translate-y-px"
+            onClick={() => add({ id: item.id, name: item.name, price: item.price, kind: "item", option })}
+            aria-label={`Add ${item.name} to order`}
+            style={{ cursor: "pointer", border: 0, fontFamily: "inherit", fontWeight: 600, fontSize: 15, padding: "10px 18px", borderRadius: 999, minHeight: 44, background: inCart ? "rgb(31,90,53)" : "rgb(230,239,227)", color: inCart ? "rgb(255,255,255)" : "rgb(23,48,31)" }}
+          >
+            {inCart ? `Added · ${inCart}` : "+ Add"}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function MenuSection() {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const items = filter === "All" ? MENU : MENU.filter((m) => m.category === filter);
+  return (
+    <section id="menu" style={{ maxWidth: 1240, margin: "0 auto", padding: "96px 24px 40px", display: "flex", flexDirection: "column", gap: 36 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
+          <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>The menu</span>
+          <h2 style={{ ...display, margin: 0, fontWeight: 800, fontSize: "clamp(34px,4vw,52px)", lineHeight: 1.04, letterSpacing: "-0.03em" }}>Fresh bowls, happier moods.</h2>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "rgb(79,90,76)" }}>Everything is made to order. Pick a favourite, then make it yours with add-ons.</p>
+        </div>
+        <div role="group" aria-label="Filter menu" style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: 6, borderRadius: 999, background: "rgb(241,232,216)" }}>
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+              style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 600, padding: "10px 18px", minHeight: 44, border: 0, borderRadius: 999, background: filter === f ? "rgb(23,48,31)" : "transparent", color: filter === f ? "rgb(255,255,255)" : "rgb(23,48,31)" }}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 24 }}>
+        {items.map((i) => (
+          <MenuCard key={i.id} item={i} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function AddOnsSection() {
+  const { add, lines } = useCart();
+  return (
+    <section id="addons" style={{ padding: "0 24px" }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto", background: "rgb(23,48,31)", color: "rgb(251,247,239)", borderRadius: 32, padding: "56px 48px", display: "flex", flexWrap: "wrap", gap: 40, alignItems: "center", boxSizing: "border-box" }}>
+        <div style={{ flex: "1 1 340px", minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+          <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(244,193,93)" }}>Add-ons</span>
+          <h2 style={{ ...display, margin: 0, fontWeight: 800, fontSize: "clamp(32px,3.6vw,46px)", lineHeight: 1.05, letterSpacing: "-0.03em" }}>Make it yours.</h2>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "rgb(201,214,197)" }}>Add a little extra to any bowl, rice cake or sandwich. Tap to add to your order.</p>
+          <Link to="/order" style={{ color: "rgb(244,193,93)", fontWeight: 600 }}>View your order →</Link>
+        </div>
+        <div style={{ flex: "2 1 520px", minWidth: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 }}>
+          {ADDONS.map((a) => {
+            const qty = lines.find((l) => l.id === a.id)?.qty ?? 0;
+            return (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => add({ id: a.id, name: a.name, price: a.price, kind: "addon" })}
+                aria-label={`Add ${a.name} to order`}
+                className="bb-btn hover:-translate-y-px"
+                style={{ cursor: "pointer", fontFamily: "inherit", color: "inherit", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderRadius: 16, padding: "14px 18px", minHeight: 56, background: qty ? "rgb(47,107,63)" : "rgb(36,69,47)", border: "1px solid rgb(58,95,68)" }}
+              >
+                <span style={{ fontWeight: 500, fontSize: 16 }}>{a.name}{qty ? ` ×${qty}` : ""}</span>
+                <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <strong style={{ color: "rgb(244,193,93)" }}>₹{a.price}</strong>
+                  <span aria-hidden style={{ width: 26, height: 26, borderRadius: 999, background: "rgb(244,193,93)", color: "rgb(23,48,31)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>+</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function CartButton() {
+  const { count, total } = useCart();
+  if (!count) return null;
+  return (
+    <Link
+      to="/order"
+      style={{ position: "fixed", right: 20, bottom: 20, zIndex: 50, display: "inline-flex", alignItems: "center", gap: 12, padding: "14px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", fontWeight: 600, textDecoration: "none", boxShadow: "rgba(23,48,31,0.3) 0px 10px 30px" }}
+    >
+      View order · {count} item{count > 1 ? "s" : ""} · ₹{total}
+    </Link>
+  );
+}
