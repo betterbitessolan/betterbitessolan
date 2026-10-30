@@ -2,6 +2,8 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { confirmOrder, listOrders, recheckOrder, staffLock, staffUnlock } from "@/lib/orders.functions";
+import { printLabel } from "@/lib/label";
+import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/staff")({
   head: () => ({
@@ -119,6 +121,7 @@ function OrderCard({ o }: { o: Order }) {
         <ul style={{ margin: "0 0 8px", paddingLeft: 20, color: "rgb(140,70,0)", fontSize: 14 }}>{o.ai_issues.map((i) => <li key={i}>{i}</li>)}</ul>
       )}
       {o.staff_confirmed && o.staff_note && <p style={{ fontSize: 14 }}>Staff note: {o.staff_note}</p>}
+      <button style={{ ...ghost, marginTop: 8, marginRight: 8 }} onClick={() => printLabel(o, new URL(logo.url, window.location.origin).href)}>Print label</button>
       {flagged && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
           <input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Called customer, flat 3B near temple"
