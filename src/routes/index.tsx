@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import logo from "@/assets/logo.jpg.asset.json";
 import capturedCSS from "../styles/site.css?raw";
