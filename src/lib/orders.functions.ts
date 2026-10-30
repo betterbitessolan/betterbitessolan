@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useSession } from "@tanstack/react-start/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { gstBreakdown } from "./gst";
 
 type StaffSession = { staff?: boolean };
 
@@ -62,7 +63,8 @@ export const saveOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
-    const total = data.items.reduce((s, i) => s + i.qty * i.price, 0);
+    const subtotal = data.items.reduce((s, i) => s + i.qty * i.price, 0);
+    const { total } = gstBreakdown(subtotal);
     const { data: row, error } = await db
       .from("orders")
       .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items: data.items, total })
