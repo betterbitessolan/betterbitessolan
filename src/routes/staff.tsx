@@ -106,6 +106,9 @@ function OrderCard({ o }: { o: Order }) {
           <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 13, fontWeight: 700, background: "rgb(241,236,224)", color: areaColor }}>
             {o.ai_status === "pending" ? "Checking…" : o.delivery_area ?? "No area"}
           </span>
+          <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 13, fontWeight: 700, background: o.payment_status === "paid" ? "rgb(230,239,227)" : "rgb(241,236,224)" }}>
+            {o.payment_method === "online" ? (o.payment_status === "paid" ? "Paid online" : "Online payment not completed") : "Cash/UPI on delivery"}
+          </span>
           {o.staff_confirmed ? (
             <span style={{ padding: "4px 10px", borderRadius: 999, fontSize: 13, fontWeight: 700, background: "rgb(230,239,227)" }}>Confirmed</span>
           ) : o.needs_attention ? (

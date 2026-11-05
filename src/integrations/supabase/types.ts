@@ -28,7 +28,11 @@ export type Database = {
           items: Json
           needs_attention: boolean
           note: string
+          payment_method: string
+          payment_status: string
           phone: string
+          razorpay_order_id: string | null
+          razorpay_payment_id: string | null
           staff_confirmed: boolean
           staff_note: string | null
           total: number
@@ -46,7 +50,11 @@ export type Database = {
           items?: Json
           needs_attention?: boolean
           note?: string
+          payment_method?: string
+          payment_status?: string
           phone: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
           staff_confirmed?: boolean
           staff_note?: string | null
           total?: number
@@ -64,7 +72,11 @@ export type Database = {
           items?: Json
           needs_attention?: boolean
           note?: string
+          payment_method?: string
+          payment_status?: string
           phone?: string
+          razorpay_order_id?: string | null
+          razorpay_payment_id?: string | null
           staff_confirmed?: boolean
           staff_note?: string | null
           total?: number

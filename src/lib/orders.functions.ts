@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useSession } from "@tanstack/react-start/server";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { gstBreakdown } from "./gst";
 
@@ -58,6 +58,73 @@ const OrderInput = z.object({
     .min(1)
     .max(40),
 });
+
+async function priceItems(raw: z.infer<typeof OrderInput>["items"]) {
+  const { MENU, ADDONS } = await import("./menu");
+  return raw.map((i) => {
+    const dish = MENU.find((m) => m.name === i.name);
+    if (dish) {
+      if (dish.options ? !i.option || !dish.options.includes(i.option) : i.option) throw new Error("Invalid item option");
+      return { name: dish.name, option: i.option, qty: i.qty, price: dish.price };
+    }
+    const addon = ADDONS.find((a) => a.name === i.name);
+    if (addon && !i.option) return { name: addon.name, qty: i.qty, price: addon.price };
+    throw new Error("Unknown item");
+  });
+}
+
+function rzpAuth() {
+  const id = process.env["RAZORPAY_KEY_ID"];
+  const secret = process.env["RAZORPAY_KEY_SECRET"];
+  if (!id || !secret) throw new Error("Online payment is not set up yet.");
+  return { id, secret, header: "Basic " + btoa(`${id}:${secret}`) };
+}
+
+export const startOnlinePayment = createServerFn({ method: "POST" })
+  .inputValidator((d) => OrderInput.parse(d))
+  .handler(async ({ data }) => {
+    const items = await priceItems(data.items);
+    const { total } = gstBreakdown(items.reduce((s, i) => s + i.qty * i.price, 0));
+    const db = await admin();
+    const { data: row, error } = await db
+      .from("orders")
+      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items, total, payment_method: "online", payment_status: "pending" })
+      .select("id")
+      .single();
+    if (error || !row) throw new Error("Couldn't start your order. Please try again.");
+    const auth = rzpAuth();
+    const res = await fetch("https://api.razorpay.com/v1/orders", {
+      method: "POST",
+      headers: { Authorization: auth.header, "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: total * 100, currency: "INR", receipt: row.id.slice(0, 40) }),
+    });
+    if (!res.ok) {
+      console.error("Razorpay order failed", res.status, await res.text());
+      throw new Error("Couldn't start online payment. Please try again or choose cash/UPI on delivery.");
+    }
+    const rzp = (await res.json()) as { id: string; amount: number };
+    await db.from("orders").update({ razorpay_order_id: rzp.id }).eq("id", row.id);
+    return { orderId: row.id, keyId: auth.id, rzpOrderId: rzp.id, amount: rzp.amount, total };
+  });
+
+export const confirmOnlinePayment = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ orderId: z.string().uuid(), razorpay_order_id: z.string().max(64), razorpay_payment_id: z.string().max(64), razorpay_signature: z.string().max(128) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const auth = rzpAuth();
+    const db = await admin();
+    const { data: o } = await db.from("orders").select("razorpay_order_id, customer_name, phone, address, note, payment_status").eq("id", data.orderId).single();
+    if (!o || o.razorpay_order_id !== data.razorpay_order_id) return { ok: false as const };
+    const expected = createHmac("sha256", auth.secret).update(`${data.razorpay_order_id}|${data.razorpay_payment_id}`).digest();
+    const given = Buffer.from(data.razorpay_signature, "hex");
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return { ok: false as const };
+    if (o.payment_status !== "paid") {
+      await db.from("orders").update({ payment_status: "paid", razorpay_payment_id: data.razorpay_payment_id }).eq("id", data.orderId);
+      await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
+    }
+    return { ok: true as const };
+  });
 
 export const saveOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))

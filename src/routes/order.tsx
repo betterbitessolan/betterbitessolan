@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { ADDONS } from "@/lib/menu";
 import { gstBreakdown } from "@/lib/gst";
-import { saveOrder } from "@/lib/orders.functions";
+import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/order")({
@@ -31,6 +31,8 @@ function OrderPage() {
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [placed, setPlaced] = useState<number | null>(null);
+  const [method, setMethod] = useState<"online" | "cod">("online");
+  const [paidOnline, setPaidOnline] = useState(false);
 
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
@@ -45,8 +47,28 @@ function OrderPage() {
     setPaying(true);
     try {
       const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
-      const r = await saveOrder({ data: { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) } });
-      if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
+      const payload = { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
+      if (method === "online") {
+        const o = await startOnlinePayment({ data: payload });
+        await loadRazorpay();
+        await new Promise<void>((resolve, reject) => {
+          const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
+            key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: "Healthy meal order",
+            prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
+            handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+              const v = await confirmOnlinePayment({ data: { orderId: o.orderId, ...resp } });
+              v.ok ? resolve() : reject(new Error("We couldn't verify your payment. If money was deducted, please call us."));
+            },
+            modal: { ondismiss: () => reject(new Error("Payment cancelled. You can try again or choose cash/UPI on delivery.")) },
+          });
+          rzp.open();
+        });
+        setPaidOnline(true);
+      } else {
+        const r = await saveOrder({ data: payload });
+        if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
+        setPaidOnline(false);
+      }
       setPlaced(sum.total);
       clear();
     } catch (e) {
@@ -72,7 +94,7 @@ function OrderPage() {
         {placed !== null ? (
           <div style={{ ...card, textAlign: "center" }}>
             <h2 style={{ ...display, fontSize: 28, margin: "0 0 8px" }}>Thank you! Your order is placed.</h2>
-            <p style={{ fontSize: 18, margin: "0 0 16px" }}>Please keep ₹{placed} ready — pay by cash or UPI on delivery. We'll call you if we need anything.</p>
+            <p style={{ fontSize: 18, margin: "0 0 16px" }}>{paidOnline ? `Payment of ₹${placed} received. We'll call you if we need anything.` : `Please keep ₹${placed} ready — pay by cash or UPI on delivery. We'll call you if we need anything.`}</p>
             <Link to="/" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Back to home</Link>
           </div>
         ) : lines.length === 0 ? (
@@ -131,12 +153,17 @@ function OrderPage() {
               <div style={row}><span>CGST @ 2.5%</span><span>₹{sum.cgst}</span></div>
               <div style={row}><span>SGST @ 2.5%</span><span>₹{sum.sgst}</span></div>
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
+              <fieldset style={{ border: 0, padding: 0, margin: "12px 0 0", display: "grid", gap: 8 }}>
+                <legend style={{ fontWeight: 600, marginBottom: 6 }}>Payment</legend>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "online"} onChange={() => setMethod("online")} /> Pay online now (UPI, card, net banking)</label>
+                <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "cod"} onChange={() => setMethod("cod")} /> Cash or UPI on delivery</label>
+              </fieldset>
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
               <button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
-                {paying ? "Placing order…" : `Place order · ₹${sum.total}`}
+                {paying ? "Please wait…" : method === "online" ? `Pay ₹${sum.total}` : `Place order · ₹${sum.total}`}
               </button>
-              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>Pay by cash or UPI when your order arrives.</p>
+              <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>{method === "online" ? "Secure payment by Razorpay." : "Pay by cash or UPI when your order arrives."}</p>
               <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>
             </aside>
           </div>
@@ -148,3 +175,14 @@ function OrderPage() {
 
 const qtyBtn = { cursor: "pointer", width: 32, height: 32, borderRadius: 999, border: "1px solid rgb(214,203,184)", background: "rgb(251,247,239)", fontSize: 18, fontFamily: "inherit", color: "rgb(23,48,31)" } as const;
 const row = { display: "flex", justifyContent: "space-between", padding: "4px 0" } as const;
+
+function loadRazorpay() {
+  return new Promise<void>((resolve, reject) => {
+    if ((window as unknown as { Razorpay?: unknown }).Razorpay) return resolve();
+    const el = document.createElement("script");
+    el.src = "https://checkout.razorpay.com/v1/checkout.js";
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error("Couldn't load the payment window. Check your internet and try again."));
+    document.body.appendChild(el);
+  });
+}
