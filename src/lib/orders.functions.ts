@@ -62,8 +62,20 @@ const OrderInput = z.object({
 export const saveOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
+    const { MENU, ADDONS } = await import("./menu");
+    const items = data.items.map((i) => {
+      const dish = MENU.find((m) => m.name === i.name);
+      if (dish) {
+        if (dish.options ? !i.option || !dish.options.includes(i.option) : i.option) throw new Error("Invalid item option");
+        return { name: dish.name, option: i.option, qty: i.qty, price: dish.price };
+      }
+      const addon = ADDONS.find((a) => a.name === i.name);
+      if (addon && !i.option) return { name: addon.name, qty: i.qty, price: addon.price };
+      throw new Error("Unknown item");
+    });
+    data = { ...data, items };
     const db = await admin();
-    const subtotal = data.items.reduce((s, i) => s + i.qty * i.price, 0);
+    const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
     const { total } = gstBreakdown(subtotal);
     const { data: row, error } = await db
       .from("orders")
