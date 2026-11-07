@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Plus, Pencil, Trash2, Save, LogOut, Utensils, Ticket, Settings, KeyRound } from 'lucide-react';
+import { Plus, Pencil, Trash2, Save, LogOut, Utensils, Ticket, Settings, KeyRound, ClipboardList } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { checkAdmin, changeAdminPassword } from '@/lib/admin.functions';
+import { OrderManagement } from '@/components/OrderManagement';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,18 +14,18 @@ import type { Database } from '@/integrations/supabase/types';
 
 export const Route = createFileRoute('/_authenticated/admin')({
   loader: () => checkAdmin(),
-  head: () => ({ meta: [{ title: 'Admin panel — Better Bites' }, { name: 'description', content: 'Manage Better Bites menu items, discount coupons, service charges and administrator password.' }, { property: 'og:title', content: 'Admin panel — Better Bites' }, { property: 'og:description', content: 'Better Bites menu and store management.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'Team panel — Better Bites' }, { name: 'description', content: 'Manage Better Bites orders, menu items, discount coupons, service charges and password.' }, { property: 'og:title', content: 'Team panel — Better Bites' }, { property: 'og:description', content: 'Better Bites orders and store management.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   component: AdminPanel,
 });
 type Item = Database['public']['Tables']['menu_items']['Row'];
 type Coupon = Database['public']['Tables']['coupons']['Row'];
 const blankItem: Item = { id: '', name: '', price: 0, category: 'Bowls', description: '', image: '', options: [], active: true, sort_order: 0 };
 const blankCoupon: Coupon = { code: '', kind: 'percent', value: 10, min_order: 0, expires_at: null, active: true };
-const sections = [{ id: 'menu', name: 'Menu', icon: Utensils }, { id: 'coupons', name: 'Coupons', icon: Ticket }, { id: 'settings', name: 'Service charge', icon: Settings }, { id: 'password', name: 'Password', icon: KeyRound }] as const;
+const sections = [{ id: 'orders', name: 'Orders', icon: ClipboardList }, { id: 'menu', name: 'Menu', icon: Utensils }, { id: 'coupons', name: 'Coupons', icon: Ticket }, { id: 'settings', name: 'Service charge', icon: Settings }, { id: 'password', name: 'Password', icon: KeyRound }] as const;
 
 function AdminPanel() {
   const qc = useQueryClient(); const navigate = useNavigate();
-  const [section, setSection] = useState<string>('menu');
+  const [section, setSection] = useState<string>('orders');
   const [search, setSearch] = useState(''); const [message, setMessage] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const [item, setItem] = useState<Item | null>(null); const [coupon, setCoupon] = useState<Coupon | null>(null); const [editingCoupon, setEditingCoupon] = useState(false);
   const [charge, setCharge] = useState<string | null>(null); const [current, setCurrent] = useState(''); const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState('');
@@ -46,7 +47,7 @@ function AdminPanel() {
   }
   const visible = menu.data?.filter(i => i.name.toLowerCase().includes(search.toLowerCase())) ?? [];
   return <div className="min-h-screen bg-card font-sans text-foreground">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4"><Link to="/" className="flex items-center gap-3 text-xl font-bold"><img src={logo.url} alt="Better Bites" className="size-12 rounded-full" />Better Bites <span className="text-sm font-normal text-muted-foreground">Admin</span></Link><div className="flex items-center gap-2"><Button asChild variant="outline"><Link to="/staff">Staff orders</Link></Button><Button variant="ghost" onClick={async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }}><LogOut />Sign out</Button></div></header>
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4"><Link to="/" className="flex items-center gap-3 text-xl font-bold"><img src={logo.url} alt="Better Bites" className="size-12 rounded-full" />Better Bites <span className="text-sm font-normal text-muted-foreground">Team panel</span></Link><div className="flex items-center gap-2"><Button variant="ghost" onClick={async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/auth', replace: true }); }}><LogOut />Sign out</Button></div></header>
     <div className="mx-auto grid max-w-7xl md:grid-cols-[220px_1fr]"><nav aria-label="Admin navigation" className="flex flex-wrap gap-2 border-b p-5 md:flex-col md:border-b-0 md:border-r">{sections.map(s => <Button key={s.id} variant={section === s.id ? 'default' : 'ghost'} className="justify-start" onClick={() => { setSection(s.id); setError(''); setMessage(''); }}><s.icon />{s.name}</Button>)}</nav>
     <main className="min-w-0 p-5 md:p-10"><div className="mb-7 flex flex-wrap items-center justify-between gap-4"><h1 className="text-3xl font-bold">{sections.find(s => s.id === section)?.name}</h1>{section === 'menu' && <Button onClick={() => setItem({ ...blankItem, sort_order: menu.data?.length ?? 0 })}><Plus />Add item</Button>}{section === 'coupons' && <Button onClick={() => { setCoupon(blankCoupon); setEditingCoupon(false); }}><Plus />Add coupon</Button>}</div>
     {message && <p role="status" className="mb-5 border-l-4 border-primary bg-muted p-3 text-primary">{message}</p>}{(error || menu.error || coupons.error || settings.error) && <p role="alert" className="mb-5 text-destructive">{error || 'Store information could not load. Please refresh.'}</p>}

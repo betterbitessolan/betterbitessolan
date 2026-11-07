@@ -1,24 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { useSession } from "@tanstack/react-start/server";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { calculatePricing } from "./pricing";
-
-type StaffSession = { staff?: boolean };
-
-function sessionConfig() {
-  return {
-    password: process.env["SESSION_SECRET"]!,
-    name: "bb-staff",
-    maxAge: 60 * 60 * 12,
-    cookie: { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" },
-  };
-}
-
-async function isStaff() {
-  const s = await useSession<StaffSession>(sessionConfig());
-  return !!s.data.staff;
-}
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -172,45 +156,35 @@ export const saveOrder = createServerFn({ method: "POST" })
     return { ok: true as const, id: row.id, total: pricing.total };
   });
 
-export const staffUnlock = createServerFn({ method: "POST" })
-  .inputValidator((d: { pin: string }) => ({ pin: String(d.pin).slice(0, 64) }))
-  .handler(async ({ data }) => {
-    const expected = process.env["STAFF_PIN"];
-    if (!expected) return { ok: false as const, error: "Staff PIN is not set up yet." };
-    const a = createHash("sha256").update(data.pin).digest();
-    const b = createHash("sha256").update(expected).digest();
-    if (!timingSafeEqual(a, b)) return { ok: false as const, error: "Wrong PIN." };
-    const s = await useSession<StaffSession>(sessionConfig());
-    await s.update({ staff: true });
-    return { ok: true as const };
+export const listOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { requirePanelAdmin } = await import('./panel-access.server');
+    await requirePanelAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
+    if (error) throw new Error("Orders could not load.");
+    return { orders: data ?? [] };
   });
 
-export const staffLock = createServerFn({ method: "POST" }).handler(async () => {
-  const s = await useSession<StaffSession>(sessionConfig());
-  await s.clear();
-  return { ok: true };
-});
-
-export const listOrders = createServerFn({ method: "GET" }).handler(async () => {
-  if (!(await isStaff())) return { staff: false as const, orders: [] };
-  const db = await admin();
-  const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
-  return { staff: true as const, orders: data ?? [] };
-});
-
 export const confirmOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid(), note: z.string().max(300).default("") }).parse(d))
-  .handler(async ({ data }) => {
-    if (!(await isStaff())) throw new Error("Not allowed");
+  .handler(async ({ data, context }) => {
+    const { requirePanelAdmin } = await import("./panel-access.server");
+    await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    await db.from("orders").update({ staff_confirmed: true, staff_note: data.note || null, confirmed_at: new Date().toISOString() }).eq("id", data.id);
+    const { error } = await db.from("orders").update({ staff_confirmed: true, staff_note: data.note || null, confirmed_at: new Date().toISOString() }).eq("id", data.id);
+    if (error) throw new Error("Order could not be confirmed.");
     return { ok: true };
   });
 
 export const recheckOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
-  .handler(async ({ data }) => {
-    if (!(await isStaff())) throw new Error("Not allowed");
+  .handler(async ({ data, context }) => {
+    const { requirePanelAdmin } = await import("./panel-access.server");
+    await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
     const { data: o } = await db.from("orders").select("customer_name, phone, address, note").eq("id", data.id).single();
     if (!o) throw new Error("Order not found");
