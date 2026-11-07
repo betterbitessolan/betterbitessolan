@@ -4,6 +4,7 @@ import { catalogOptions } from "@/lib/catalog";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/subscription")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () => ({
     meta: [

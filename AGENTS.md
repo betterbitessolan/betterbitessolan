@@ -14,3 +14,5 @@
 - Checkout discounts reduce item subtotal, then flat service charges are added before the existing GST calculation; save the breakdown on each order so later settings edits cannot change historical labels.
 
 - Orders and store management share the authenticated /admin panel; legacy /staff redirects there. Order RPCs independently require a server-validated admin role, with no PIN fallback.
+
+- Sitemap URLs derive from required route-level sitemap decisions; exclude the authenticated subtree, sign-in, redirects, and checkout, and omit lastmod without authoritative page timestamps.

@@ -8,10 +8,12 @@ import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/order
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/order")({
+  staticData: { sitemap: false },
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () => ({
     meta: [
       { title: "Your order — Better Bites" },
+      { name: "robots", content: "noindex" },
       { name: "description", content: "Review your Better Bites order, add extras and place it for delivery in Solan." },
       { property: "og:title", content: "Your order — Better Bites" },
       { property: "og:description", content: "Review your Better Bites order and place it for delivery." },

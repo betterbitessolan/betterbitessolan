@@ -13,6 +13,7 @@ import logo from '@/assets/logo.jpg.asset.json';
 import type { Database } from '@/integrations/supabase/types';
 
 export const Route = createFileRoute('/_authenticated/admin')({
+  staticData: { sitemap: false },
   loader: () => checkAdmin(),
   head: () => ({ meta: [{ title: 'Team panel — Better Bites' }, { name: 'description', content: 'Manage Better Bites orders, menu items, discount coupons, service charges and password.' }, { property: 'og:title', content: 'Team panel — Better Bites' }, { property: 'og:description', content: 'Better Bites orders and store management.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   component: AdminPanel,

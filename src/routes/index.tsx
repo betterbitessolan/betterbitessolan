@@ -13,13 +13,13 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Better Bites — Healthy bowls, rice cakes & sandwiches" },
       { name: "description", content: "Order fresh protein bowls, peanut butter rice cakes and sandwiches from Better Bites, a healthy cloud kitchen." },
-      { property: "og:title", content: "Better Bites — Goodness in every bite" },
-      { property: "og:description", content: "Fresh protein bowls, rice cakes and sandwiches, made to order." },
+      { property: "og:title", content: "Better Bites Solan — Fresh bowls, rice cakes & sandwiches" },
+      { property: "og:description", content: "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered in Solan." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
+  staticData: { sitemap: true, importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });
 
