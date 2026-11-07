@@ -12,7 +12,7 @@ export const Route = createFileRoute("/subscription")({
   head: () => ({
     meta: [
       { title: "Gym Lovers Monthly Meal Plan — Better Bites Solan" },
-      { name: "description", content: "High-protein monthly meal subscription for gym lovers in Solan. 26 fresh meals a month, delivered daily. Rated 4.8★." },
+      { name: "description", content: "High-protein monthly meal subscription for gym lovers in Solan. 26 fresh meals a month, delivered daily." },
       { property: "og:title", content: "Gym Lovers Monthly Meal Plan — Better Bites" },
       { property: "og:description", content: "Protein bowls, PB sandwiches and rice cakes on a 26-day plan, delivered fresh across Solan." },
       { property: "og:type", content: "website" },
@@ -41,18 +41,6 @@ const WEEK = [
   { day: "Fri", meal: "Choco Protein PB Rice Cake", id: "choc-protein-pb-rice-cake", focus: "Light, quick carbs" },
   { day: "Sat", meal: "Protein Fruit Bowl", id: "protein-fruit-bowl", focus: "Refuel after a heavy week" },
 ];
-
-const REVIEWS = [
-  { name: "Rohit S.", tag: "Powerlifter, Chambaghat", text: "Muscle Builder plan is a game changer. The protein oats bowl after my morning session keeps me full till lunch. Gained 2 kg lean in a month." },
-  { name: "Ananya T.", tag: "Student, Shoolini University", text: "Finally healthy food in Solan that actually tastes good. Fresh fruits every single day and always on time." },
-  { name: "Vikram K.", tag: "CrossFit, Saproon", text: "Beast Mode = two solid meals sorted. The chocolate protein sandwich is unreal. Worth every rupee." },
-  { name: "Neha P.", tag: "Yoga & running, Mall Road", text: "Loved that I could pause on travel days. Lean Start helped me stop skipping breakfast." },
-  { name: "Arjun M.", tag: "Gym trainer, Kotlanala", text: "I recommend it to all my clients now. Clean ingredients, real portions, no junk." },
-];
-
-function Stars({ size = 18 }: { size?: number }) {
-  return <span aria-label="5 out of 5 stars" style={{ color: gold, fontSize: size, letterSpacing: 2 }}>★★★★★</span>;
-}
 
 function loadRazorpay() {
   return new Promise<void>((resolve, reject) => {
@@ -87,11 +75,6 @@ function SubscriptionPage() {
             <span style={{ display: "inline-flex", gap: 8, alignItems: "center", background: gold, color: ink, fontWeight: 700, fontSize: 13, padding: "6px 14px", borderRadius: 999, letterSpacing: "0.06em", textTransform: "uppercase" }}>★ Star Seller · Gym Lovers Plan</span>
             <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(38px,5.5vw,68px)", lineHeight: 1.02, margin: "18px 0 16px", letterSpacing: "-0.03em" }}>Train hard.<br />We'll handle the protein.</h1>
             <p style={{ fontSize: 19, lineHeight: 1.55, opacity: 0.85, maxWidth: 520, margin: "0 0 24px" }}>A monthly high-protein meal plan built from our bestselling bowls, sandwiches and rice cakes — fresh every morning, delivered across Solan.</p>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
-              <Stars size={22} />
-              <strong style={{ fontSize: 20 }}>4.8</strong>
-              <span style={{ opacity: 0.75 }}>from 120+ happy subscribers</span>
-            </div>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <a href="#plans" style={{ padding: "14px 26px", borderRadius: 999, background: gold, color: ink, fontWeight: 700, textDecoration: "none" }}>See plans</a>
               <a href="#week" style={{ padding: "14px 26px", borderRadius: 999, border: `1px solid ${cream}`, color: cream, fontWeight: 600, textDecoration: "none" }}>Weekly diet chart</a>
@@ -161,25 +144,8 @@ function SubscriptionPage() {
         </div>
       </section>
 
-      {/* Reviews */}
-      <section style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 16, marginBottom: 32 }}>
-          <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: 0 }}>Loved by Solan's gym crowd</h2>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}><Stars size={24} /><strong style={{ ...display, fontSize: 32 }}>4.8</strong><span style={{ color: muted }}>/ 5</span></div>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 20 }}>
-          {REVIEWS.map((r) => (
-            <figure key={r.name} style={{ margin: 0, background: "rgb(255,255,255)", border: `1px solid ${line}`, borderRadius: 24, padding: 24, display: "flex", flexDirection: "column", gap: 12 }}>
-              <Stars />
-              <blockquote style={{ margin: 0, fontSize: 17, lineHeight: 1.55, flex: 1 }}>"{r.text}"</blockquote>
-              <figcaption><strong>{r.name}</strong><div style={{ fontSize: 14, color: muted }}>{r.tag}</div></figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
       {/* CTA */}
-      <section style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px 96px" }}>
+      <section style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px 96px" }}>
         <div style={{ background: green, color: cream, borderRadius: 32, padding: "48px 32px", textAlign: "center" }}>
           <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", margin: "0 0 10px" }}>Start Monday. Feel it by Friday.</h2>
           <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions? WhatsApp +91 98162 14926 · Open 8:30 AM – 7:00 PM</p>

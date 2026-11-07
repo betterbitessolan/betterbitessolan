@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://betterbitessolan.lovable.app/sitemap.xml
+Sitemap: https://dailybetterbites.com/sitemap.xml

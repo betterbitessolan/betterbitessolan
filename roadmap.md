@@ -8,3 +8,5 @@
 - [x] Fix homepage social preview location
 - [x] Add and verify a router-derived public sitemap and robots reference
 - [x] Generate and attach an animated Apple Messages sharing preview
+- [ ] Remove invented ratings, subscriber count and testimonials
+- [ ] Correct and verify sitemap and crawler instructions for dailybetterbites.com

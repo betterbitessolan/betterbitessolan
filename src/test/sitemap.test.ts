@@ -10,12 +10,13 @@ describe('public sitemap', () => {
     expect(sitemapStaticPaths(router)).toEqual(['/', '/subscription']);
   });
   it('uses the published domain without invented modification dates', () => {
-    const xml = sitemapXML('https://betterbitessolan.lovable.app', [{ path: '/' }, { path: '/subscription' }]);
-    expect(xml).toContain('<loc>https://betterbitessolan.lovable.app/subscription</loc>');
+    const xml = sitemapXML('https://dailybetterbites.com', [{ path: '/' }, { path: '/subscription' }]);
+    expect(xml).toContain('<loc>https://dailybetterbites.com/</loc>');
+    expect(xml).toContain('<loc>https://dailybetterbites.com/subscription</loc>');
     expect(xml).not.toContain('<lastmod>');
   });
   it('rejects external and query-bearing paths', () => {
-    expect(() => sitemapXML('https://betterbitessolan.lovable.app', [{ path: '//example.com' }])).toThrow('Invalid sitemap path');
-    expect(() => sitemapXML('https://betterbitessolan.lovable.app', [{ path: '/?private=true' }])).toThrow('Invalid sitemap path');
+    expect(() => sitemapXML('https://dailybetterbites.com', [{ path: '//example.com' }])).toThrow('Invalid sitemap path');
+    expect(() => sitemapXML('https://dailybetterbites.com', [{ path: '/?private=true' }])).toThrow('Invalid sitemap path');
   });
 });

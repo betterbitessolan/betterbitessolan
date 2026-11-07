@@ -59,7 +59,7 @@ function Index() {
             <section style={{ maxWidth: 1240, margin: "0 auto", padding: "48px 24px 0" }}>
               <a href="/subscription" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, background: "rgb(23,48,31)", color: "rgb(251,247,239)", borderRadius: 28, padding: "28px 32px", textDecoration: "none", border: "2px solid rgb(232,163,23)" }}>
                 <div>
-                  <div style={{ color: "rgb(232,163,23)", fontWeight: 800, fontSize: 13, letterSpacing: "0.08em" }}>★ STAR SELLER · 4.8 ★★★★★</div>
+                  <div style={{ color: "rgb(232,163,23)", fontWeight: 800, fontSize: 13, letterSpacing: "0.08em" }}>★ STAR SELLER</div>
                   <div style={{ fontFamily: "\"Bricolage Grotesque\", sans-serif", fontWeight: 800, fontSize: 30 }}>Gym Lovers Monthly Plan</div>
                   <div style={{ opacity: 0.8 }}>26 high-protein meals a month from ₹2,999</div>
                 </div>

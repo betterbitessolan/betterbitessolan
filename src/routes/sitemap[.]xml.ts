@@ -3,7 +3,7 @@ import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapStaticPaths, sitemapXML, type SitemapEntry } from "@/lib/sitemap";
 
 // The published public site origin, never the editor preview.
-const BASE_URL = "https://betterbitessolan.lovable.app";
+const BASE_URL = "https://dailybetterbites.com";
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
