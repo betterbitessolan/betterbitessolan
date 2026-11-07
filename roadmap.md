@@ -1,4 +1,4 @@
-- [ ] Secure username-only admin access and password change
-- [ ] Live menu and add-on management
-- [ ] Coupon management and service charges in checkout and saved orders
-- [ ] Verify admin edits, checkout pricing, and access controls
+- [x] Secure username-only admin access and password change
+- [x] Live menu and add-on management
+- [x] Coupon management and service charges in checkout and saved orders
+- [x] Verify admin edits, checkout pricing, and access controls
