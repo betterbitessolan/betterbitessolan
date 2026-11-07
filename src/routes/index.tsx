@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
-import { AdminAccess } from '@/components/AdminAccess';
 import { catalogOptions } from "@/lib/catalog";
 import logo from "@/assets/logo.jpg.asset.json";
 import bestProtein from "@/assets/best-protein-bowl.jpg";
@@ -42,7 +41,6 @@ function Index() {
                 <a className={"[&:hover]:underline-offset-4"} href="#how">How it works</a>
                 <a className={"[&:hover]:underline-offset-4"} href="#addons">Add-ons</a>
                 <a className={"[&:hover]:underline-offset-4"} href="#contact">Contact</a>
-                <AdminAccess />
                 <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:underline-offset-4 [&:hover]:[transform:translateY(-1px)] [padding:12px_22px] [border-radius:999px] [font-weight:600] min-h-[44px] box-border items-center"} style={{ textDecoration: "none", background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="/order">Order now</a>
               </nav>
             </header>

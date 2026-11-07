@@ -2,3 +2,6 @@
 - [x] Live menu and add-on management
 - [x] Coupon management and service charges in checkout and saved orders
 - [x] Verify admin edits, checkout pricing, and access controls
+- [x] Merge orders into the admin panel using admin login for everyone
+- [x] Remove public website panel links and redirect the old staff URL
+- [x] Verify merged panel access and order review
