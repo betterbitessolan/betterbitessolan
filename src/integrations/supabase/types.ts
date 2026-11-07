@@ -14,16 +14,82 @@ export type Database = {
   }
   public: {
     Tables: {
+      coupons: {
+        Row: {
+          active: boolean
+          code: string
+          expires_at: string | null
+          kind: string
+          min_order: number
+          value: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          expires_at?: string | null
+          kind: string
+          min_order?: number
+          value: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          expires_at?: string | null
+          kind?: string
+          min_order?: number
+          value?: number
+        }
+        Relationships: []
+      }
+      menu_items: {
+        Row: {
+          active: boolean
+          category: string
+          description: string
+          id: string
+          image: string
+          name: string
+          options: string[]
+          price: number
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          category: string
+          description?: string
+          id: string
+          image?: string
+          name: string
+          options?: string[]
+          price: number
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          description?: string
+          id?: string
+          image?: string
+          name?: string
+          options?: string[]
+          price?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           address: string
           ai_issues: string[]
           ai_status: string
           ai_summary: string | null
+          cgst: number | null
           confirmed_at: string | null
+          coupon_code: string | null
           created_at: string
           customer_name: string
           delivery_area: string | null
+          discount: number
           id: string
           items: Json
           needs_attention: boolean
@@ -33,8 +99,11 @@ export type Database = {
           phone: string
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
+          service_charge: number
+          sgst: number | null
           staff_confirmed: boolean
           staff_note: string | null
+          subtotal: number | null
           total: number
         }
         Insert: {
@@ -42,10 +111,13 @@ export type Database = {
           ai_issues?: string[]
           ai_status?: string
           ai_summary?: string | null
+          cgst?: number | null
           confirmed_at?: string | null
+          coupon_code?: string | null
           created_at?: string
           customer_name: string
           delivery_area?: string | null
+          discount?: number
           id?: string
           items?: Json
           needs_attention?: boolean
@@ -55,8 +127,11 @@ export type Database = {
           phone: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
+          service_charge?: number
+          sgst?: number | null
           staff_confirmed?: boolean
           staff_note?: string | null
+          subtotal?: number | null
           total?: number
         }
         Update: {
@@ -64,10 +139,13 @@ export type Database = {
           ai_issues?: string[]
           ai_status?: string
           ai_summary?: string | null
+          cgst?: number | null
           confirmed_at?: string | null
+          coupon_code?: string | null
           created_at?: string
           customer_name?: string
           delivery_area?: string | null
+          discount?: number
           id?: string
           items?: Json
           needs_attention?: boolean
@@ -77,9 +155,60 @@ export type Database = {
           phone?: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
+          service_charge?: number
+          sgst?: number | null
           staff_confirmed?: boolean
           staff_note?: string | null
+          subtotal?: number | null
           total?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          id: string
+          username: string
+        }
+        Insert: {
+          id: string
+          username: string
+        }
+        Update: {
+          id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      store_settings: {
+        Row: {
+          id: number
+          service_charge: number
+        }
+        Insert: {
+          id: number
+          service_charge?: number
+        }
+        Update: {
+          id?: number
+          service_charge?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -88,10 +217,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -218,6 +353,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

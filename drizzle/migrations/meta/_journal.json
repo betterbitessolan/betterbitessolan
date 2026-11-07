@@ -15,6 +15,13 @@
       "when": 1793906182278,
       "tag": "0001_add_payment_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794037212981,
+      "tag": "0002_admin_catalog_and_pricing",
+      "breakpoints": true
     }
   ]
 }
