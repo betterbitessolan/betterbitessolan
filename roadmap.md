@@ -5,3 +5,5 @@
 - [x] Merge orders into the admin panel using admin login for everyone
 - [x] Remove public website panel links and redirect the old staff URL
 - [x] Verify merged panel access and order review
+- [x] Fix homepage social preview location
+- [x] Add and verify a router-derived public sitemap and robots reference

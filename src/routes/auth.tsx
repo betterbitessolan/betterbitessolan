@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import logo from '@/assets/logo.jpg.asset.json';
 
 export const Route = createFileRoute('/auth')({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: 'Team sign-in — Better Bites' }, { name: 'description', content: 'Secure Better Bites team sign-in.' }, { property: 'og:title', content: 'Team sign-in — Better Bites' }, { property: 'og:description', content: 'Secure Better Bites team sign-in.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' }] }),
   component: AdminLogin,
 });
