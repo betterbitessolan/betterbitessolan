@@ -55,10 +55,12 @@ function OrderPage() {
     setError("");
     setPaying(true);
     try {
+      let confirmedTotal = sum.total;
       const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
       const payload = { ...details, couponCode: coupon?.code, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
       if (method === "online") {
         const o = await startOnlinePayment({ data: payload });
+        confirmedTotal = o.total;
         await loadRazorpay();
         await new Promise<void>((resolve, reject) => {
           const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
@@ -76,9 +78,10 @@ function OrderPage() {
       } else {
         const r = await saveOrder({ data: payload });
         if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
+        confirmedTotal = r.total;
         setPaidOnline(false);
       }
-      setPlaced(sum.total);
+      setPlaced(confirmedTotal);
       clear();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't place your order. Please try again.");
