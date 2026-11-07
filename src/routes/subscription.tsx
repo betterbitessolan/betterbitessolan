@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MENU, WHATSAPP_NUMBER } from "@/lib/menu";
+import { catalogOptions } from "@/lib/catalog";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/subscription")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () => ({
     meta: [
       { title: "Gym Lovers Monthly Meal Plan — Better Bites Solan" },

@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
-import { ADDONS } from "@/lib/menu";
-import { gstBreakdown } from "@/lib/gst";
+import { calculatePricing } from "@/lib/pricing";
+import { catalogOptions, useCatalog } from "@/lib/catalog";
+import { previewCoupon } from "@/lib/orders.functions";
 import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/order")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () => ({
     meta: [
       { title: "Your order — Better Bites" },
@@ -33,10 +35,15 @@ function OrderPage() {
   const [placed, setPlaced] = useState<number | null>(null);
   const [method, setMethod] = useState<"online" | "cod">("online");
   const [paidOnline, setPaidOnline] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<Parameters<typeof calculatePricing>[2]>(null);
+  const [couponMessage, setCouponMessage] = useState("");
+  const { addons: ADDONS, serviceCharge } = useCatalog();
 
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
-  const sum = gstBreakdown(total);
+  let sum = calculatePricing(total, serviceCharge);
+  try { sum = calculatePricing(total, serviceCharge, coupon); } catch {}
 
   async function placeOrder() {
     if (!name.trim() || !/^\+?\d[\d\s]{8,14}$/.test(phone.trim()) || !address.trim()) {
@@ -47,7 +54,7 @@ function OrderPage() {
     setPaying(true);
     try {
       const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
-      const payload = { ...details, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
+      const payload = { ...details, couponCode: coupon?.code, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
       if (method === "online") {
         const o = await startOnlinePayment({ data: payload });
         await loadRazorpay();
@@ -150,9 +157,16 @@ function OrderPage() {
             <aside style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
               <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Summary</h2>
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
+              {sum.discount > 0 && <div style={row}><span>Discount ({sum.coupon_code})</span><span>−₹{sum.discount}</span></div>}
+              {sum.service_charge > 0 && <div style={row}><span>Service charge</span><span>₹{sum.service_charge}</span></div>}
               <div style={row}><span>CGST @ 2.5%</span><span>₹{sum.cgst}</span></div>
               <div style={row}><span>SGST @ 2.5%</span><span>₹{sum.sgst}</span></div>
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
+              <form onSubmit={async (e) => { e.preventDefault(); setCouponMessage(""); try { const c = await previewCoupon({ data: { code: couponInput, subtotal: total } }); setCoupon(c); setCouponMessage(`${c.code} applied.`); } catch (err) { setCoupon(null); setCouponMessage(err instanceof Error ? err.message : "Coupon unavailable."); } }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                <input aria-label="Coupon code" style={input} value={couponInput} maxLength={40} placeholder="Coupon code" onChange={(e) => setCouponInput(e.target.value.toUpperCase())} />
+                <button type="submit" style={{ ...qtyBtn, width: "auto", borderRadius: 12, padding: "0 14px", fontSize: 15 }}>Apply</button>
+              </form>
+              {couponMessage && <p role="status" style={{ fontSize: 13, margin: "6px 0 0" }}>{couponMessage}</p>}
               <fieldset style={{ border: 0, padding: 0, margin: "12px 0 0", display: "grid", gap: 8 }}>
                 <legend style={{ fontWeight: 600, marginBottom: 6 }}>Payment</legend>
                 <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "online"} onChange={() => setMethod("online")} /> Pay online now (UPI, card, net banking)</label>

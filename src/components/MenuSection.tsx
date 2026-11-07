@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { MENU, ADDONS, type Category, type MenuItem } from "@/lib/menu";
+import { type Category, type MenuItem } from "@/lib/menu";
+import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
@@ -62,7 +63,8 @@ function MenuCard({ item }: { item: MenuItem }) {
 
 export function MenuSection() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
-  const items = filter === "All" ? MENU : MENU.filter((m) => m.category === filter);
+  const { menu } = useCatalog();
+  const items = filter === "All" ? menu : menu.filter((m) => m.category === filter);
   return (
     <section id="menu" style={{ maxWidth: 1240, margin: "0 auto", padding: "96px 24px 40px", display: "flex", flexDirection: "column", gap: 36 }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
@@ -96,6 +98,7 @@ export function MenuSection() {
 
 export function AddOnsSection() {
   const { add, lines } = useCart();
+  const { addons } = useCatalog();
   return (
     <section id="addons" style={{ padding: "0 24px" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", background: "rgb(23,48,31)", color: "rgb(251,247,239)", borderRadius: 32, padding: "56px 48px", display: "flex", flexWrap: "wrap", gap: 40, alignItems: "center", boxSizing: "border-box" }}>
@@ -106,7 +109,7 @@ export function AddOnsSection() {
           <Link to="/order" style={{ color: "rgb(244,193,93)", fontWeight: 600 }}>View your order →</Link>
         </div>
         <div style={{ flex: "2 1 520px", minWidth: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 }}>
-          {ADDONS.map((a) => {
+          {addons.map((a) => {
             const qty = lines.find((l) => l.id === a.id)?.qty ?? 0;
             return (
               <button

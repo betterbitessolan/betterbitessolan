@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
+import { catalogOptions } from "@/lib/catalog";
 import logo from "@/assets/logo.jpg.asset.json";
 import bestProtein from "@/assets/best-protein-bowl.jpg";
 import bestChia from "@/assets/best-chia.jpg";
@@ -7,6 +8,7 @@ import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () => ({
     meta: [
       { title: "Better Bites — Healthy bowls, rice cakes & sandwiches" },
