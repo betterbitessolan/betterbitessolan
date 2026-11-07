@@ -156,7 +156,7 @@ function SubscriptionPage() {
               <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 8px", display: "grid", gap: 10, flex: 1 }}>
                 {p.perks.map((k) => <li key={k} style={{ display: "flex", gap: 10 }}><span style={{ color: p.star ? gold : green, fontWeight: 800 }}>✓</span>{k}</li>)}
               </ul>
-              <a href={waLink(p.name, p.price)} target="_blank" rel="noreferrer" style={{ textAlign: "center", padding: "14px 20px", borderRadius: 999, background: p.star ? gold : green, color: p.star ? ink : "rgb(255,255,255)", fontWeight: 700, textDecoration: "none" }}>Subscribe on WhatsApp</a>
+              <a href={waLink(p.name, p.price)} target="_blank" rel="noreferrer" style={{ textAlign: "center", padding: "14px 20px", borderRadius: 999, background: p.star ? gold : green, color: p.star ? ink : "rgb(255,255,255)", fontWeight: 700, textDecoration: "none" }}>Order your Plan</a>
             </div>
           ))}
         </div>
