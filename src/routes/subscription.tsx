@@ -36,7 +36,7 @@ const PLANS = [
     tag: "For beginners & cutting",
     meals: "1 meal a day · 26 days",
     price: 2999,
-    worth: 3640,
+    worth: 3900,
     protein: "15–20 g protein / meal",
     perks: ["Rotating PB sandwiches, rice cakes & overnight oats", "Pre- or post-workout timing", "Free delivery in Solan", "Pause anytime (up to 4 days)"],
     star: false,
