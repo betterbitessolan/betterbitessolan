@@ -7,4 +7,4 @@
 - [x] Verify merged panel access and order review
 - [x] Fix homepage social preview location
 - [x] Add and verify a router-derived public sitemap and robots reference
-- [ ] Generate and attach an animated Apple Messages sharing preview
+- [x] Generate and attach an animated Apple Messages sharing preview
