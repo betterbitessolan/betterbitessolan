@@ -248,7 +248,13 @@ function ImportedSectionHungryForSomethingBetter() {
       </div>
       <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>WhatsApp +91 98162 14926 · Open 7:30 AM- 8:30 PM</p>
       <div className="flex-wrap justify-center items-center [gap:10px] pt-[10px]" style={{ display: "flex" }} aria-label="Also available on">
-        <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank" className="items-center [gap:8px] [font-size:15px] [font-weight:700] [padding:8px_16px]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px" }}>Now on Zomato</a>
+        <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank" aria-label="Order Better Bites on Zomato" className="bb-btn [&:hover]:[transform:translateY(-2px)] [&:hover]:[box-shadow:rgba(226,55,68,0.45)_0px_10px_28px] items-center [gap:14px] [padding:16px_34px] min-h-[64px] [text-decoration:none] [transition:all_.2s]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px", boxShadow: "rgba(226,55,68,0.3) 0px 6px 18px" }}>
+          <span className="flex flex-col items-start [line-height:1.1]">
+            <span className="[font-size:12px] [font-weight:600] [letter-spacing:0.08em] uppercase [opacity:0.9]">Now on</span>
+            <span className="[font-size:30px] [font-weight:800] [font-style:italic] [letter-spacing:-0.03em]" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>zomato</span>
+          </span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
       </div>
     </section>
   );
