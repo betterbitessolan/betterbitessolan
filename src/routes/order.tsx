@@ -15,6 +15,8 @@ export const Route = createFileRoute("/order")({
       { name: "description", content: "Review your Better Bites order, add extras and place it for delivery in Solan." },
       { property: "og:title", content: "Your order — Better Bites" },
       { property: "og:description", content: "Review your Better Bites order and place it for delivery." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: OrderPage,

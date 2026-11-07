@@ -5,5 +5,5 @@ export function calculatePricing(subtotal: number, serviceCharge: number, coupon
   if (coupon && (!coupon.active || subtotal < coupon.min_order || (coupon.expires_at && Date.parse(coupon.expires_at) <= now))) throw new Error('This coupon is unavailable or the minimum order has not been met.');
   const discount = coupon ? Math.min(subtotal, coupon.kind === 'percent' ? Math.round(subtotal * coupon.value / 100) : coupon.value) : 0;
   const tax = gstBreakdown(subtotal - discount + serviceCharge);
-  return { subtotal, discount, service_charge: serviceCharge, ...tax, coupon_code: coupon?.code ?? null };
+  return { subtotal, discount, service_charge: serviceCharge, cgst: tax.cgst, sgst: tax.sgst, total: tax.total, coupon_code: coupon?.code ?? null };
 }

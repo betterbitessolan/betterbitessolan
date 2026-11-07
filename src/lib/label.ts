@@ -17,15 +17,21 @@ type LabelOrder = {
   note: string;
   total: number;
   items: unknown;
+  discount?: number;
+  service_charge?: number;
+  cgst?: number | null;
+  sgst?: number | null;
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
 export function printLabel(o: LabelOrder, logoUrl: string) {
   const items = (o.items as { name: string; option?: string; qty: number; price: number }[]) ?? [];
-  const quote = QUOTES[parseInt(o.id.slice(0, 2), 16) % QUOTES.length] ?? QUOTES[0]!;
+  const quote = QUOTES[parseInt(o.id.slice(0, 2), 16) % QUOTES.length] ?? 'Eat well, live well, be well.';
   const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
-  const { cgst, sgst } = gstBreakdown(subtotal);
+  const fallbackTax = gstBreakdown(subtotal - (o.discount ?? 0) + (o.service_charge ?? 0));
+  const cgst = o.cgst ?? fallbackTax.cgst;
+  const sgst = o.sgst ?? fallbackTax.sgst;
   const rows = items
     .map((i) => `<tr><td>${i.qty}×</td><td>${esc(i.name)}${i.option ? ` (${esc(i.option)})` : ""}</td><td style="text-align:right">₹${i.qty * i.price}</td></tr>`)
     .join("");
@@ -42,7 +48,7 @@ export function printLabel(o: LabelOrder, logoUrl: string) {
   <div class="h"><img src="${logoUrl}" alt=""><div><b>Better Bites</b><small>Goodness in Every Bite · Solan · +91 98162 14926</small></div></div>
   <h3>Deliver to</h3><p><b>${esc(o.customer_name)}</b> · ${esc(o.phone)}</p><p>${esc(o.address)}</p>
   <h3>Order #${o.id.slice(0, 8).toUpperCase()} · ${new Date(o.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</h3>
-  <table>${rows}<tr><td></td><td>Subtotal</td><td style="text-align:right">₹${subtotal}</td></tr><tr><td></td><td>CGST @ 2.5%</td><td style="text-align:right">₹${cgst}</td></tr><tr><td></td><td>SGST @ 2.5%</td><td style="text-align:right">₹${sgst}</td></tr><tr class="t"><td></td><td>Total (cash / UPI on delivery)</td><td style="text-align:right">₹${o.total}</td></tr></table>
+  <table>${rows}<tr><td></td><td>Subtotal</td><td style="text-align:right">₹${subtotal}</td></tr>${o.discount ? `<tr><td></td><td>Discount</td><td style="text-align:right">−₹${o.discount}</td></tr>` : ''}${o.service_charge ? `<tr><td></td><td>Service charge</td><td style="text-align:right">₹${o.service_charge}</td></tr>` : ''}<tr><td></td><td>CGST @ 2.5%</td><td style="text-align:right">₹${cgst}</td></tr><tr><td></td><td>SGST @ 2.5%</td><td style="text-align:right">₹${sgst}</td></tr><tr class="t"><td></td><td>Total</td><td style="text-align:right">₹${o.total}</td></tr></table>
   ${o.note ? `<p style="font-size:12px;margin-top:4px">Note: ${esc(o.note)}</p>` : ""}
   <p class="th">Thank you for choosing Better Bites! 💚 Follow us @betterbites_solan</p>
   <div class="q">“${esc(quote)}”</div>

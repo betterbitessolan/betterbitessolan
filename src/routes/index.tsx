@@ -15,6 +15,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Order fresh protein bowls, peanut butter rice cakes and sandwiches from Better Bites, a healthy cloud kitchen." },
       { property: "og:title", content: "Better Bites — Goodness in every bite" },
       { property: "og:description", content: "Fresh protein bowls, rice cakes and sandwiches, made to order." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
