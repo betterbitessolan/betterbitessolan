@@ -246,7 +246,7 @@ function ImportedSectionHungryForSomethingBetter() {
         <a className={"bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:[transform:translateY(-1px)] [text-decoration:none] [padding:18px_34px] [border-radius:999px] [font-weight:600] [font-size:18px] items-center [gap:10px] min-h-[56px] box-border"} style={{ background: "rgb(31, 90, 53)", color: "rgb(255, 255, 255)", display: "inline-flex" }} href="/order">Order now
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
       </div>
-      <p className="[font-size:15px] [color:rgb(90,_99,_87)]" style={{ margin: "0px" }}>Open 8:30 AM- 7:00 PM</p>
+      <p className="text-[16px] font-bold text-destructive" style={{ margin: "0px" }}>Open 8:30 AM- 7:00 PM</p>
       <div className="flex-wrap justify-center items-center [gap:10px] pt-[10px]" style={{ display: "flex" }} aria-label="Also available on">
         <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank" aria-label="Order Better Bites on Zomato" className="bb-btn [&:hover]:[transform:translateY(-2px)] [&:hover]:[box-shadow:rgba(226,55,68,0.45)_0px_10px_28px] items-center [gap:14px] [padding:16px_34px] min-h-[64px] [text-decoration:none] [transition:all_.2s]" style={{ display: "inline-flex", background: "rgb(226, 55, 68)", color: "rgb(255, 255, 255)", borderRadius: "999px", boxShadow: "rgba(226,55,68,0.3) 0px 6px 18px" }}>
           <span className="flex flex-col items-start [line-height:1.1]">
