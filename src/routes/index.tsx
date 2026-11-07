@@ -15,6 +15,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Order fresh protein bowls, peanut butter rice cakes and sandwiches from Better Bites, a healthy cloud kitchen." },
       { property: "og:title", content: "Better Bites Solan — Fresh bowls, rice cakes & sandwiches" },
       { property: "og:description", content: "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered in Solan." },
+      { property: "og:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
+      { name: "twitter:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
