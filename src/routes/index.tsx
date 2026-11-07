@@ -6,6 +6,9 @@ import bestProtein from "@/assets/best-protein-bowl.jpg";
 import bestChia from "@/assets/best-chia.jpg";
 import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
+import ogPreview from "@/assets/og-preview.mp4.asset.json";
+
+const ogVideoUrl = `https://betterbitessolan.lovable.app${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
@@ -17,6 +20,11 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered in Solan." },
       { property: "og:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
       { name: "twitter:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
+      { property: "og:video", content: ogVideoUrl },
+      { property: "og:video:secure_url", content: ogVideoUrl },
+      { property: "og:video:type", content: "video/mp4" },
+      { property: "og:video:width", content: "1200" },
+      { property: "og:video:height", content: "630" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
