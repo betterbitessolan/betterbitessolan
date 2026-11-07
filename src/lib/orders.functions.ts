@@ -117,6 +117,51 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
     return { orderId: row.id, keyId: auth.id, rzpOrderId: rzp.id, amount: rzp.amount, total };
   });
 
+const PlanInput = z.object({
+  planId: z.enum(["lean", "muscle", "beast"]),
+  name: z.string().trim().min(1).max(80),
+  phone: z.string().trim().min(8).max(16),
+  address: z.string().trim().min(1).max(300),
+});
+
+export const startPlanPayment = createServerFn({ method: "POST" })
+  .inputValidator((d) => PlanInput.parse(d))
+  .handler(async ({ data }) => {
+    const { getPlan } = await import("./plans");
+    const plan = getPlan(data.planId);
+    if (!plan) throw new Error("Unknown plan.");
+    const pricing = calculatePricing(plan.price, 0);
+    const db = await admin();
+    const { data: row, error } = await db
+      .from("orders")
+      .insert({
+        customer_name: data.name,
+        phone: data.phone,
+        address: data.address,
+        note: `Monthly subscription: ${plan.name} (${plan.meals})`,
+        items: [{ name: `${plan.name} Monthly Plan`, qty: 1, price: plan.price }],
+        ...pricing,
+        payment_method: "online",
+        payment_status: "pending",
+      })
+      .select("id")
+      .single();
+    if (error || !row) throw new Error("Couldn't start your plan order. Please try again.");
+    const auth = rzpAuth();
+    const res = await fetch("https://api.razorpay.com/v1/orders", {
+      method: "POST",
+      headers: { Authorization: auth.header, "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: pricing.total * 100, currency: "INR", receipt: row.id.slice(0, 40) }),
+    });
+    if (!res.ok) {
+      console.error("Razorpay order failed", res.status, await res.text());
+      throw new Error("Couldn't start online payment. Please try again.");
+    }
+    const rzp = (await res.json()) as { id: string; amount: number };
+    await db.from("orders").update({ razorpay_order_id: rzp.id }).eq("id", row.id);
+    return { orderId: row.id, keyId: auth.id, rzpOrderId: rzp.id, amount: rzp.amount, total: pricing.total };
+  });
+
 export const confirmOnlinePayment = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ orderId: z.string().uuid(), razorpay_order_id: z.string().max(64), razorpay_payment_id: z.string().max(64), razorpay_signature: z.string().max(128) }).parse(d),

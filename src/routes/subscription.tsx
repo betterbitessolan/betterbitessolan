@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MENU, WHATSAPP_NUMBER } from "@/lib/menu";
+import { useState } from "react";
+import { MENU } from "@/lib/menu";
+import { PLANS, type PlanId } from "@/lib/plans";
 import { catalogOptions } from "@/lib/catalog";
+import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 
 export const Route = createFileRoute("/subscription")({
@@ -26,44 +29,9 @@ const muted = "rgb(90,99,87)";
 const cream = "rgb(251,247,239)";
 const line = "rgb(236,227,211)";
 const gold = "rgb(232,163,23)";
+const input = { width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 16, padding: "12px 14px", borderRadius: 12, border: "1px solid rgb(214,203,184)", background: "rgb(255,255,255)", color: ink } as const;
 
 const img = (id: string) => MENU.find((m) => m.id === id)?.image ?? "";
-
-const PLANS = [
-  {
-    id: "lean",
-    name: "Lean Start",
-    tag: "For beginners & cutting",
-    meals: "1 meal a day · 26 days",
-    price: 2999,
-    worth: 3900,
-    protein: "15–20 g protein / meal",
-    perks: ["Rotating PB sandwiches, rice cakes & overnight oats", "Pre- or post-workout timing", "Free delivery in Solan", "Pause anytime (up to 4 days)"],
-    star: false,
-  },
-  {
-    id: "muscle",
-    name: "Muscle Builder",
-    tag: "Star Seller · most loved",
-    meals: "1 protein bowl a day · 26 days",
-    price: 4499,
-    worth: 5200,
-    protein: "25–30 g protein / meal",
-    perks: ["Protein Fruit, Oats & Muesli bowls on rotation", "1 free add-on daily (PB, nuts or chia)", "Free delivery in Solan", "Pause anytime (up to 6 days)", "Weekly menu on WhatsApp"],
-    star: true,
-  },
-  {
-    id: "beast",
-    name: "Beast Mode",
-    tag: "For bulking & 2-a-day training",
-    meals: "2 meals a day · 52 meals",
-    price: 7799,
-    worth: 9100,
-    protein: "45–55 g protein / day",
-    perks: ["Protein bowl + Choco Protein PB sandwich daily", "1 free add-on daily", "Priority morning delivery", "Pause anytime (up to 8 days)"],
-    star: false,
-  },
-];
 
 const WEEK = [
   { day: "Mon", meal: "Protein Oats Bowl", id: "protein-oats-bowl", focus: "Slow carbs for leg day" },
@@ -82,16 +50,26 @@ const REVIEWS = [
   { name: "Arjun M.", tag: "Gym trainer, Kotlanala", text: "I recommend it to all my clients now. Clean ingredients, real portions, no junk." },
 ];
 
-function waLink(plan: string, price: number) {
-  const msg = `Hi Better Bites! I'd like to subscribe to the ${plan} monthly plan (₹${price} + GST). Please share the start date.`;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-}
-
 function Stars({ size = 18 }: { size?: number }) {
   return <span aria-label="5 out of 5 stars" style={{ color: gold, fontSize: size, letterSpacing: 2 }}>★★★★★</span>;
 }
 
+function loadRazorpay() {
+  return new Promise<void>((resolve, reject) => {
+    if ((window as unknown as { Razorpay?: unknown }).Razorpay) return resolve();
+    const el = document.createElement("script");
+    el.src = "https://checkout.razorpay.com/v1/checkout.js";
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error("Couldn't load the payment window. Check your internet and try again."));
+    document.body.appendChild(el);
+  });
+}
+
 function SubscriptionPage() {
+  const [checkoutPlan, setCheckoutPlan] = useState<PlanId | null>(null);
+  const [paid, setPaid] = useState<{ plan: string; total: number } | null>(null);
+  const plan = checkoutPlan ? PLANS.find((p) => p.id === checkoutPlan) : null;
+
   return (
     <div style={{ minHeight: "100vh", background: cream, color: ink, fontFamily: '"DM Sans", system-ui, sans-serif' }}>
       <header style={{ maxWidth: 1240, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
@@ -140,7 +118,7 @@ function SubscriptionPage() {
       {/* Plans */}
       <section id="plans" style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px" }}>
         <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: "0 0 8px", textAlign: "center" }}>Pick your plan</h2>
-        <p style={{ color: muted, textAlign: "center", margin: "0 0 40px", fontSize: 18 }}>Monday to Saturday delivery · Pay by cash or UPI · Prices + 5% GST</p>
+        <p style={{ color: muted, textAlign: "center", margin: "0 0 40px", fontSize: 18 }}>Monday to Saturday delivery · Pay online by UPI, card or net banking · Prices + 5% GST</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 24, alignItems: "stretch" }}>
           {PLANS.map((p) => (
             <div key={p.id} style={{ position: "relative", background: p.star ? ink : "rgb(255,255,255)", color: p.star ? cream : ink, border: p.star ? `2px solid ${gold}` : `1px solid ${line}`, borderRadius: 28, padding: 28, display: "flex", flexDirection: "column", gap: 14, boxShadow: p.star ? "0 24px 60px -20px rgba(23,48,31,0.5)" : "none", transform: p.star ? "scale(1.03)" : "none" }}>
@@ -156,7 +134,7 @@ function SubscriptionPage() {
               <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 8px", display: "grid", gap: 10, flex: 1 }}>
                 {p.perks.map((k) => <li key={k} style={{ display: "flex", gap: 10 }}><span style={{ color: p.star ? gold : green, fontWeight: 800 }}>✓</span>{k}</li>)}
               </ul>
-              <a href={waLink(p.name, p.price)} target="_blank" rel="noreferrer" style={{ textAlign: "center", padding: "14px 20px", borderRadius: 999, background: p.star ? gold : green, color: p.star ? ink : "rgb(255,255,255)", fontWeight: 700, textDecoration: "none" }}>Order your Plan</a>
+              <button type="button" onClick={() => setCheckoutPlan(p.id)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, textAlign: "center", padding: "14px 20px", borderRadius: 999, border: 0, background: p.star ? gold : green, color: p.star ? ink : "rgb(255,255,255)", fontWeight: 700 }}>Order your Plan</button>
             </div>
           ))}
         </div>
@@ -204,10 +182,98 @@ function SubscriptionPage() {
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px 96px" }}>
         <div style={{ background: green, color: cream, borderRadius: 32, padding: "48px 32px", textAlign: "center" }}>
           <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", margin: "0 0 10px" }}>Start Monday. Feel it by Friday.</h2>
-          <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Message us on WhatsApp +91 98162 14926 · Open 7:30 AM – 8:30 PM</p>
-          <a href={waLink("Muscle Builder", 4499)} target="_blank" rel="noreferrer" style={{ display: "inline-flex", padding: "16px 30px", borderRadius: 999, background: gold, color: ink, fontWeight: 800, textDecoration: "none" }}>Get the Star Seller plan</a>
+          <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions? WhatsApp +91 98162 14926 · Open 8:30 AM – 7:00 PM</p>
+          <button type="button" onClick={() => setCheckoutPlan("muscle")} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 17, display: "inline-flex", padding: "16px 30px", borderRadius: 999, border: 0, background: gold, color: ink, fontWeight: 800 }}>Get the Star Seller plan</button>
         </div>
       </section>
+
+      {plan && (
+        <PlanCheckout
+          plan={plan}
+          onClose={() => setCheckoutPlan(null)}
+          onPaid={(total) => { setPaid({ plan: plan.name, total }); setCheckoutPlan(null); }}
+        />
+      )}
+
+      {paid && (
+        <div role="dialog" aria-modal="true" style={{ position: "fixed", inset: 0, background: "rgba(23,48,31,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, zIndex: 50 }}>
+          <div style={{ background: "rgb(255,255,255)", borderRadius: 24, padding: 32, maxWidth: 440, width: "100%", textAlign: "center" }}>
+            <h2 style={{ ...display, fontSize: 26, margin: "0 0 10px" }}>You're subscribed! 🎉</h2>
+            <p style={{ fontSize: 17, margin: "0 0 20px" }}>Payment of ₹{paid.total.toLocaleString("en-IN")} received for the {paid.plan} plan. We'll call you to fix your start date and delivery time.</p>
+            <button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number]; onClose: () => void; onPaid: (total: number) => void }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [error, setError] = useState("");
+  const [paying, setPaying] = useState(false);
+  const gst = Math.round(plan.price * 0.05);
+  const total = plan.price + gst;
+
+  async function pay() {
+    if (!name.trim() || !/^\+?\d[\d\s]{8,14}$/.test(phone.trim()) || !address.trim()) {
+      setError("Please fill in your name, a valid phone number and delivery address.");
+      return;
+    }
+    setError("");
+    setPaying(true);
+    try {
+      const details = { name: name.trim(), phone: phone.trim(), address: address.trim() };
+      const o = await startPlanPayment({ data: { planId: plan.id, ...details } });
+      await loadRazorpay();
+      await new Promise<void>((resolve, reject) => {
+        const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
+          key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: `${plan.name} monthly plan`,
+          prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
+          handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+            const v = await confirmOnlinePayment({ data: { orderId: o.orderId, ...resp } });
+            v.ok ? resolve() : reject(new Error("We couldn't verify your payment. If money was deducted, please call us."));
+          },
+          modal: { ondismiss: () => reject(new Error("Payment cancelled. You can try again anytime.")) },
+        });
+        rzp.open();
+      });
+      onPaid(o.total);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't start payment. Please try again.");
+    } finally {
+      setPaying(false);
+    }
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Order the ${plan.name} plan`} style={{ position: "fixed", inset: 0, background: "rgba(23,48,31,0.55)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, zIndex: 50 }}>
+      <div style={{ background: "rgb(255,255,255)", borderRadius: 24, padding: 28, maxWidth: 460, width: "100%", maxHeight: "90vh", overflowY: "auto" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+          <div>
+            <h2 style={{ ...display, fontSize: 24, margin: "0 0 4px" }}>{plan.name} plan</h2>
+            <p style={{ color: muted, margin: 0, fontSize: 14 }}>{plan.meals}</p>
+          </div>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ cursor: "pointer", border: `1px solid ${line}`, background: cream, borderRadius: 999, width: 34, height: 34, fontSize: 16, fontFamily: "inherit" }}>✕</button>
+        </div>
+        <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Name<input style={{ ...input, marginTop: 4 }} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Phone<input style={{ ...input, marginTop: 4 }} value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Delivery address<textarea style={{ ...input, marginTop: 4, minHeight: 70 }} value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
+        </div>
+        <div style={{ borderTop: `1px solid ${line}`, marginTop: 18, paddingTop: 12, display: "grid", gap: 4, fontSize: 15 }}>
+          <div style={{ display: "flex", justifyContent: "space-between" }}><span>Plan price</span><span>₹{plan.price.toLocaleString("en-IN")}</span></div>
+          <div style={{ display: "flex", justifyContent: "space-between" }}><span>GST @ 5%</span><span>₹{gst.toLocaleString("en-IN")}</span></div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 18 }}><span>Total</span><span>₹{total.toLocaleString("en-IN")}</span></div>
+        </div>
+        {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14, margin: "10px 0 0" }}>{error}</p>}
+        <button type="button" onClick={pay} disabled={paying} style={{ marginTop: 16, width: "100%", cursor: paying ? "wait" : "pointer", opacity: paying ? 0.7 : 1, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>
+          {paying ? "Please wait…" : `Pay ₹${total.toLocaleString("en-IN")}`}
+        </button>
+        <p style={{ fontSize: 13, color: muted, marginTop: 10, textAlign: "center" }}>Secure payment by Razorpay — UPI, cards & net banking.</p>
+      </div>
     </div>
   );
 }
