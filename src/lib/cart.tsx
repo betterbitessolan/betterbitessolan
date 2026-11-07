@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useCatalog } from './catalog';
 
 export interface CartLine {
   key: string; // id + option
@@ -29,6 +30,7 @@ export function cartTotal(lines: CartLine[]) {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const { menu, addons } = useCatalog();
 
   useEffect(() => {
     try {
@@ -53,9 +55,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const setQty = (key: string, qty: number) =>
     setLines((prev) => (qty <= 0 ? prev.filter((p) => p.key !== key) : prev.map((p) => (p.key === key ? { ...p, qty } : p))));
 
+  const currentLines = lines.map(line => {
+    const entry = [...menu, ...addons].find(i => i.id === line.id);
+    return entry ? { ...line, name: entry.name, price: entry.price } : line;
+  });
   return (
     <Ctx.Provider
-      value={{ lines, add, setQty, clear: () => setLines([]), count: lines.reduce((s, l) => s + l.qty, 0), total: cartTotal(lines) }}
+      value={{ lines: currentLines, add, setQty, clear: () => setLines([]), count: currentLines.reduce((s, l) => s + l.qty, 0), total: cartTotal(currentLines) }}
     >
       {children}
     </Ctx.Provider>

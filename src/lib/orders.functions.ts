@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useSession } from "@tanstack/react-start/server";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { gstBreakdown } from "./gst";
+import { calculatePricing } from "./pricing";
 
 type StaffSession = { staff?: boolean };
 
@@ -53,6 +53,7 @@ const OrderInput = z.object({
   phone: z.string().trim().min(8).max(16),
   address: z.string().trim().min(1).max(300),
   note: z.string().trim().max(200).default(""),
+  couponCode: z.string().trim().max(40).optional(),
   items: z
     .array(z.object({ name: z.string().max(120), option: z.string().max(60).optional(), qty: z.number().int().min(1).max(50), price: z.number().int().min(0).max(5000) }))
     .min(1)
@@ -60,18 +61,42 @@ const OrderInput = z.object({
 });
 
 async function priceItems(raw: z.infer<typeof OrderInput>["items"]) {
-  const { MENU, ADDONS } = await import("./menu");
+  const db = await admin();
+  const { data: catalog, error } = await db.from('menu_items').select('*').eq('active', true);
+  if (error || !catalog) throw new Error('Menu unavailable.');
   return raw.map((i) => {
-    const dish = MENU.find((m) => m.name === i.name);
+    const dish = catalog.find((m) => m.name === i.name);
     if (dish) {
-      if (dish.options ? !i.option || !dish.options.includes(i.option) : i.option) throw new Error("Invalid item option");
+      if (dish.options.length ? !i.option || !dish.options.includes(i.option) : i.option) throw new Error("Invalid item option");
       return { name: dish.name, option: i.option, qty: i.qty, price: dish.price };
     }
-    const addon = ADDONS.find((a) => a.name === i.name);
-    if (addon && !i.option) return { name: addon.name, qty: i.qty, price: addon.price };
     throw new Error("Unknown item");
   });
 }
+
+async function orderPricing(items: { qty: number; price: number }[], code?: string) {
+  const db = await admin();
+  const { data: settings, error } = await db.from('store_settings').select('service_charge').eq('id', 1).single();
+  if (error || !settings) throw new Error('Checkout unavailable.');
+  const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
+  let coupon = null;
+  if (code) {
+    const r = await db.from('coupons').select('*').eq('code', code.toUpperCase()).single();
+    if (r.error || !r.data) throw new Error('Coupon not found.');
+    coupon = r.data;
+  }
+  return calculatePricing(subtotal, settings.service_charge, coupon);
+}
+
+export const previewCoupon = createServerFn({ method: 'POST' })
+  .inputValidator((d) => z.object({ code: z.string().trim().min(1).max(40), subtotal: z.number().int().min(0).max(10000000) }).parse(d))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: coupon } = await db.from('coupons').select('*').eq('code', data.code.toUpperCase()).single();
+    if (!coupon) throw new Error('Coupon not found.');
+    calculatePricing(data.subtotal, 0, coupon);
+    return coupon;
+  });
 
 function rzpAuth() {
   const id = process.env["RAZORPAY_KEY_ID"];
@@ -84,11 +109,12 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
     const items = await priceItems(data.items);
-    const { total } = gstBreakdown(items.reduce((s, i) => s + i.qty * i.price, 0));
+    const pricing = await orderPricing(items, data.couponCode);
+    const { total } = pricing;
     const db = await admin();
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items, total, payment_method: "online", payment_status: "pending" })
+      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Couldn't start your order. Please try again.");
@@ -129,24 +155,13 @@ export const confirmOnlinePayment = createServerFn({ method: "POST" })
 export const saveOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
-    const { MENU, ADDONS } = await import("./menu");
-    const items = data.items.map((i) => {
-      const dish = MENU.find((m) => m.name === i.name);
-      if (dish) {
-        if (dish.options ? !i.option || !dish.options.includes(i.option) : i.option) throw new Error("Invalid item option");
-        return { name: dish.name, option: i.option, qty: i.qty, price: dish.price };
-      }
-      const addon = ADDONS.find((a) => a.name === i.name);
-      if (addon && !i.option) return { name: addon.name, qty: i.qty, price: addon.price };
-      throw new Error("Unknown item");
-    });
+    const items = await priceItems(data.items);
     data = { ...data, items };
     const db = await admin();
-    const subtotal = items.reduce((s, i) => s + i.qty * i.price, 0);
-    const { total } = gstBreakdown(subtotal);
+    const pricing = await orderPricing(items, data.couponCode);
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items: data.items, total })
+      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items: data.items, ...pricing })
       .select("id")
       .single();
     if (error || !row) {
@@ -154,7 +169,7 @@ export const saveOrder = createServerFn({ method: "POST" })
       return { ok: false as const };
     }
     await runReview(row.id, data);
-    return { ok: true as const, id: row.id };
+    return { ok: true as const, id: row.id, total: pricing.total };
   });
 
 export const staffUnlock = createServerFn({ method: "POST" })

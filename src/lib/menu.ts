@@ -20,7 +20,7 @@ export interface MenuItem {
   price: number;
   category: Category;
   image: string;
-  options?: string[]; // required single choice
+  options?: string[] | undefined; // required single choice
 }
 
 export const MENU: MenuItem[] = [
