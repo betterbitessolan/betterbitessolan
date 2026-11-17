@@ -86,7 +86,7 @@ function Index() {
                   </div>
                   <div className="flex-col [gap:10px] [font-size:15px]" style={{ display: "flex" }}>
                     <strong className="[font-size:13px] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">Contact</strong>
-                    <a href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">WhatsApp +91 98162 14926</a>
+                    <a href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order." rel="noopener" target="_blank">WhatsApp +91 70186 14926</a>
                     <a href="https://instagram.com/betterbites_solan" rel="noopener" target="_blank">Instagram @betterbites_solan</a>
                     <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank">Zomato: Better Bites, Solan</a>
                   </div>
