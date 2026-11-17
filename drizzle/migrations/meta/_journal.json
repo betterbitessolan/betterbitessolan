@@ -22,6 +22,13 @@
       "when": 1794037212981,
       "tag": "0002_admin_catalog_and_pricing",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794902490654,
+      "tag": "0003_restrict_store_settings_read",
+      "breakpoints": true
     }
   ]
 }
