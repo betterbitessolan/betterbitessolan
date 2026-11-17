@@ -44,35 +44,47 @@ export type Database = {
       menu_items: {
         Row: {
           active: boolean
+          carbs: number | null
           category: string
           description: string
+          fat: number | null
           id: string
           image: string
+          kcal: number | null
           name: string
           options: string[]
           price: number
+          protein: number | null
           sort_order: number
         }
         Insert: {
           active?: boolean
+          carbs?: number | null
           category: string
           description?: string
+          fat?: number | null
           id: string
           image?: string
+          kcal?: number | null
           name: string
           options?: string[]
           price: number
+          protein?: number | null
           sort_order?: number
         }
         Update: {
           active?: boolean
+          carbs?: number | null
           category?: string
           description?: string
+          fat?: number | null
           id?: string
           image?: string
+          kcal?: number | null
           name?: string
           options?: string[]
           price?: number
+          protein?: number | null
           sort_order?: number
         }
         Relationships: []
