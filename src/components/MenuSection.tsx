@@ -5,7 +5,7 @@ import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
-const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Rice cakes", "Sandwiches"];
+const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Rice cakes"];
 
 function MenuCard({ item }: { item: MenuItem }) {
   const { add, lines } = useCart();
@@ -23,6 +23,21 @@ function MenuCard({ item }: { item: MenuItem }) {
         <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
         <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{item.name}</h3>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
+        {item.kcal != null && (
+          <div aria-label="Nutrition per serving" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+            {[
+              { v: item.kcal, l: "kcal", bg: "rgb(31,90,53)", fg: "rgb(255,255,255)" },
+              { v: `${item.protein ?? 0}g`, l: "Protein", bg: "rgb(230,239,227)", fg: "rgb(23,48,31)" },
+              { v: `${item.carbs ?? 0}g`, l: "Carbs", bg: "rgb(252,241,205)", fg: "rgb(92,64,10)" },
+              { v: `${item.fat ?? 0}g`, l: "Good fat", bg: "rgb(246,226,212)", fg: "rgb(120,58,26)" },
+            ].map((m) => (
+              <div key={m.l} style={{ background: m.bg, color: m.fg, borderRadius: 12, padding: "8px 4px", textAlign: "center" }}>
+                <div style={{ ...display, fontWeight: 800, fontSize: 17, lineHeight: 1 }}>{m.v}</div>
+                <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", marginTop: 4 }}>{m.l}</div>
+              </div>
+            ))}
+          </div>
+        )}
         {item.options && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} role="radiogroup" aria-label="Choose base">
             {item.options.map((o) => (
@@ -71,7 +86,12 @@ export function MenuSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
           <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>The menu</span>
           <h2 style={{ ...display, margin: 0, fontWeight: 800, fontSize: "clamp(34px,4vw,52px)", lineHeight: 1.04, letterSpacing: "-0.03em" }}>Fresh bowls, happier moods.</h2>
-          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "rgb(79,90,76)" }}>Everything is made to order. Pick a favourite, then make it yours with add-ons.</p>
+          <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "rgb(79,90,76)" }}>Everything is made to order. Macros on every item — eat clean, train hard.</p>
+          <ul aria-label="Our promise" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {["0% Preservatives", "No refined sugar", "Macros on every item", "Made fresh daily", "Gym-bag ready"].map((t) => (
+              <li key={t} style={{ fontSize: 13, fontWeight: 700, padding: "6px 12px", borderRadius: 999, background: t.startsWith("0%") ? "rgb(31,90,53)" : "rgb(230,239,227)", color: t.startsWith("0%") ? "rgb(255,255,255)" : "rgb(23,48,31)" }}>{t}</li>
+            ))}
+          </ul>
         </div>
         <div role="group" aria-label="Filter menu" style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: 6, borderRadius: 999, background: "rgb(241,232,216)" }}>
           {FILTERS.map((f) => (
@@ -120,7 +140,7 @@ export function AddOnsSection() {
                 className="bb-btn hover:-translate-y-px"
                 style={{ cursor: "pointer", fontFamily: "inherit", color: "inherit", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderRadius: 16, padding: "14px 18px", minHeight: 56, background: qty ? "rgb(47,107,63)" : "rgb(36,69,47)", border: "1px solid rgb(58,95,68)" }}
               >
-                <span style={{ fontWeight: 500, fontSize: 16 }}>{a.name}{qty ? ` ×${qty}` : ""}</span>
+                <span style={{ fontWeight: 500, fontSize: 16 }}>{a.name}{qty ? ` ×${qty}` : ""}{a.protein ? <small style={{ display: "block", fontSize: 12, color: "rgb(201,214,197)" }}>+{a.protein} g protein</small> : null}</span>
                 <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <strong style={{ color: "rgb(244,193,93)" }}>₹{a.price}</strong>
                   <span aria-hidden style={{ width: 26, height: 26, borderRadius: 999, background: "rgb(244,193,93)", color: "rgb(23,48,31)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>+</span>

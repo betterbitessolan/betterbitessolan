@@ -11,7 +11,7 @@ import bb10 from "@/assets/menu/bb10.jpg.asset.json";
 import bb11 from "@/assets/menu/bb11.jpg.asset.json";
 import bb12 from "@/assets/menu/bb12.jpg.asset.json";
 
-export type Category = "Bowls" | "Rice cakes" | "Sandwiches";
+export type Category = "Bowls" | "Rice cakes" | "Sandwiches" | "Subs";
 
 export interface MenuItem {
   id: string;
@@ -21,6 +21,10 @@ export interface MenuItem {
   category: Category;
   image: string;
   options?: string[] | undefined; // required single choice
+  kcal?: number | null;
+  protein?: number | null;
+  carbs?: number | null;
+  fat?: number | null;
 }
 
 export const MENU: MenuItem[] = [
@@ -42,6 +46,7 @@ export interface AddOn {
   id: string;
   name: string;
   price: number;
+  protein?: number | null;
 }
 
 export const ADDONS: AddOn[] = [
