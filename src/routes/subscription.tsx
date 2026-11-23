@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MENU } from "@/lib/menu";
 import { PLANS, type PlanId } from "@/lib/plans";
+import { PLAN_DETAILS } from "@/lib/plan-details";
 import { catalogOptions } from "@/lib/catalog";
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
@@ -33,14 +34,6 @@ const input = { width: "100%", boxSizing: "border-box", fontFamily: "inherit", f
 
 const img = (id: string) => MENU.find((m) => m.id === id)?.image ?? "";
 
-const WEEK = [
-  { day: "Mon", meal: "Protein Oats Bowl", id: "protein-oats-bowl", focus: "Slow carbs for leg day" },
-  { day: "Tue", meal: "Protein Fruit Bowl", id: "protein-fruit-bowl", focus: "Vitamins + recovery" },
-  { day: "Wed", meal: "Chocolate Protein PB Sandwich", id: "choc-protein-pb-sandwich", focus: "Pre-workout fuel" },
-  { day: "Thu", meal: "Protein Muesli Bowl", id: "protein-muesli-bowl", focus: "Fibre + steady energy" },
-  { day: "Fri", meal: "Choco Protein PB Rice Cake", id: "choc-protein-pb-rice-cake", focus: "Light, quick carbs" },
-  { day: "Sat", meal: "Protein Fruit Bowl", id: "protein-fruit-bowl", focus: "Refuel after a heavy week" },
-];
 
 function loadRazorpay() {
   return new Promise<void>((resolve, reject) => {
@@ -77,7 +70,7 @@ function SubscriptionPage() {
             <p style={{ fontSize: 19, lineHeight: 1.55, opacity: 0.85, maxWidth: 520, margin: "0 0 24px" }}>A monthly high-protein meal plan built from our bestselling bowls, sandwiches and rice cakes — fresh every morning, delivered across Solan.</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <a href="#plans" style={{ padding: "14px 26px", borderRadius: 999, background: gold, color: ink, fontWeight: 700, textDecoration: "none" }}>See plans</a>
-              <a href="#week" style={{ padding: "14px 26px", borderRadius: 999, border: `1px solid ${cream}`, color: cream, fontWeight: 600, textDecoration: "none" }}>Weekly diet chart</a>
+              <a href="#week" style={{ padding: "14px 26px", borderRadius: 999, border: `1px solid ${cream}`, color: cream, fontWeight: 600, textDecoration: "none" }}>Full meal calendars</a>
             </div>
           </div>
           <div style={{ flex: "1 1 360px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
@@ -90,7 +83,7 @@ function SubscriptionPage() {
 
       {/* Stats */}
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "48px 24px 0", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
-        {[["26", "fresh meals / month"], ["30 g", "protein per bowl"], ["₹173", "per meal on Muscle Builder"], ["0", "refined sugar or junk"]].map(([n, l]) => (
+        {[["26", "fresh meals / month"], ["30 g", "avg protein per bowl"], ["₹173", "per meal on Muscle Builder"], ["0", "refined sugar or junk"]].map(([n, l]) => (
           <div key={l} style={{ background: "rgb(255,255,255)", border: `1px solid ${line}`, borderRadius: 20, padding: 20 }}>
             <div style={{ ...display, fontWeight: 800, fontSize: 34, color: green }}>{n}</div>
             <div style={{ color: muted }}>{l}</div>
@@ -123,32 +116,13 @@ function SubscriptionPage() {
         </div>
       </section>
 
-      {/* Weekly chart */}
-      <section id="week" style={{ background: "rgb(230,239,227)" }}>
-        <div style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px" }}>
-          <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: "0 0 8px" }}>Your weekly gym diet chart</h2>
-          <p style={{ color: muted, margin: "0 0 32px", fontSize: 18 }}>Sample week on the Muscle Builder plan. Eat within 60 minutes of training for best recovery.</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16 }}>
-            {WEEK.map((w) => (
-              <div key={w.day} style={{ background: "rgb(255,255,255)", borderRadius: 20, overflow: "hidden", border: `1px solid ${line}` }}>
-                <img src={img(w.id)} alt={w.meal} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
-                <div style={{ padding: 16 }}>
-                  <div style={{ fontWeight: 800, color: green, fontSize: 13, letterSpacing: "0.08em" }}>{w.day.toUpperCase()}</div>
-                  <div style={{ fontWeight: 700, margin: "4px 0" }}>{w.meal}</div>
-                  <div style={{ fontSize: 14, color: muted }}>{w.focus}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p style={{ fontSize: 13, color: muted, marginTop: 20 }}>Protein values are approximate. For medical conditions or allergies, please check with us before subscribing.</p>
-        </div>
-      </section>
+      <PlanCalendars onOrder={setCheckoutPlan} />
 
       {/* CTA */}
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px 96px" }}>
         <div style={{ background: green, color: cream, borderRadius: 32, padding: "48px 32px", textAlign: "center" }}>
           <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", margin: "0 0 10px" }}>Start Monday. Feel it by Friday.</h2>
-          <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions? WhatsApp +91 98162 14926 · Open 8:30 AM – 7:00 PM</p>
+          <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions, pauses, swaps? WhatsApp +91 70186 14926 · Open 7:30 AM – 7:30 PM</p>
           <button type="button" onClick={() => setCheckoutPlan("muscle")} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 17, display: "inline-flex", padding: "16px 30px", borderRadius: 999, border: 0, background: gold, color: ink, fontWeight: 800 }}>Get the Star Seller plan</button>
         </div>
       </section>
@@ -241,5 +215,69 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
         <p style={{ fontSize: 13, color: muted, marginTop: 10, textAlign: "center" }}>Secure payment by Razorpay — UPI, cards & net banking.</p>
       </div>
     </div>
+  );
+}
+
+function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
+  const [tab, setTab] = useState<PlanId>("muscle");
+  const plan = PLANS.find((p) => p.id === tab)!;
+  const d = PLAN_DETAILS[tab];
+  return (
+    <section id="week" style={{ background: "rgb(230,239,227)" }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px" }}>
+        <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: "0 0 8px" }}>Your 26-day meal calendar</h2>
+        <p style={{ color: muted, margin: "0 0 24px", fontSize: 18 }}>Monday to Saturday · Sundays off. Pick a plan to see every day.</p>
+        <div role="tablist" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 28 }}>
+          {PLANS.map((p) => (
+            <button key={p.id} role="tab" aria-selected={tab === p.id} type="button" onClick={() => setTab(p.id)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 700, padding: "10px 20px", borderRadius: 999, border: `1px solid ${green}`, background: tab === p.id ? green : "rgb(255,255,255)", color: tab === p.id ? "rgb(255,255,255)" : green }}>{p.star ? "★ " : ""}{p.name}</button>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 16 }}>
+          <h3 style={{ ...display, fontWeight: 800, fontSize: 28, margin: 0 }}>{plan.name} <span style={{ color: green, fontWeight: 600, fontSize: 18 }}>· {d.motto}</span></h3>
+          <a href={d.pdf} target="_blank" rel="noopener" style={{ fontWeight: 700, color: green }}>Download PDF ↓</a>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12, marginBottom: 24 }}>
+          {d.stats.map(([n, l]) => (
+            <div key={l} style={{ background: ink, color: cream, borderRadius: 18, padding: 16 }}>
+              <div style={{ ...display, fontWeight: 800, fontSize: 26, color: gold }}>{n}</div>
+              <div style={{ fontSize: 14, opacity: 0.85 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 }}>
+          {d.days.map((x) => (
+            <div key={x.day} style={{ background: "rgb(255,255,255)", borderRadius: 16, overflow: "hidden", border: `1px solid ${line}` }}>
+              <img src={img(x.id)} alt={x.meal} loading="lazy" style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />
+              <div style={{ padding: 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 800, letterSpacing: "0.06em" }}>
+                  <span style={{ color: muted }}>DAY {x.day} · {x.dow}</span><span style={{ color: green }}>{x.protein} g</span>
+                </div>
+                <div style={{ fontWeight: 700, margin: "4px 0 0", fontSize: 15 }}>{x.meal}</div>
+                {"extra" in x && x.extra && <div style={{ fontSize: 13, color: muted }}>{x.extra}</div>}
+                {tab === "beast" && <div style={{ fontSize: 13, color: muted }}>+ Choc Protein PB Sandwich</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24, marginTop: 32 }}>
+          <div style={{ background: "rgb(255,255,255)", borderRadius: 20, padding: 20, border: `1px solid ${line}`, overflowX: "auto" }}>
+            <h4 style={{ ...display, fontSize: 20, margin: "0 0 12px" }}>What's in each {d.unit === "bowl" ? "bowl" : "meal"}</h4>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+              <thead><tr style={{ textAlign: "left", color: muted }}><th style={{ padding: "6px 4px" }}>Meal</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Good fat</th></tr></thead>
+              <tbody>{d.macros.map(([m, k, p, c, f]) => <tr key={m} style={{ borderTop: `1px solid ${line}` }}><td style={{ padding: "8px 4px", fontWeight: 600 }}>{m}</td><td>{k}</td><td style={{ color: green, fontWeight: 700 }}>{p} g</td><td>{c} g</td><td>{f} g</td></tr>)}</tbody>
+            </table>
+            <p style={{ fontSize: 13, color: muted, margin: "12px 0 0" }}>{d.macroNote}</p>
+          </div>
+          <div style={{ background: "rgb(255,255,255)", borderRadius: 20, padding: 20, border: `1px solid ${line}` }}>
+            <h4 style={{ ...display, fontSize: 20, margin: "0 0 12px" }}>Get the most from it</h4>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
+              {d.tips.map((t) => <li key={t} style={{ display: "flex", gap: 10 }}><span style={{ color: green, fontWeight: 800 }}>✓</span>{t}</li>)}
+            </ul>
+            <button type="button" onClick={() => onOrder(tab)} style={{ marginTop: 18, cursor: "pointer", fontFamily: "inherit", fontSize: 16, padding: "12px 22px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)", fontWeight: 700 }}>Order {plan.name}</button>
+          </div>
+        </div>
+        <p style={{ fontSize: 13, color: muted, marginTop: 20 }}>Nutrition values are approximate. Meals contain dairy, nuts and gluten.</p>
+      </div>
+    </section>
   );
 }
