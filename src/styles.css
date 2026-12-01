@@ -183,3 +183,25 @@
   --color-site-import-muted: var(--site-import-muted);
 }
 /* site-import tokens: end */
+
+/* Brand wordmark: the logo image shown in site headers/footers in place of
+   the plain "Better Bites" text. Sized by height so the artwork keeps its
+   aspect ratio; a white glow lifts it off the cream background. */
+@utility bb-wordmark {
+  height: 48px;
+  width: auto;
+  display: block;
+  filter: saturate(1.25) contrast(1.08)
+    drop-shadow(0 0 1px rgba(255, 255, 255, 0.95))
+    drop-shadow(0 0 2px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 2px 8px rgba(255, 255, 255, 0.6));
+  transition: transform 220ms ease, filter 220ms ease;
+
+  @media (max-width: 640px) {
+    height: 36px;
+  }
+
+  &:hover {
+    transform: scale(1.04);
+  }
+}

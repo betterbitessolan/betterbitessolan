@@ -5,7 +5,7 @@ import { calculatePricing } from "@/lib/pricing";
 import { catalogOptions, useCatalog } from "@/lib/catalog";
 import { previewCoupon } from "@/lib/orders.functions";
 import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/orders.functions";
-import logo from "@/assets/logo.jpg.asset.json";
+import wordmark from "@/assets/logo-wordmark.png.asset.json";
 
 export const Route = createFileRoute("/order")({
   staticData: { sitemap: false },
@@ -96,8 +96,7 @@ function OrderPage() {
     <div style={{ minHeight: "100vh", background: "rgb(251,247,239)", color: "rgb(23,48,31)", fontFamily: '"DM Sans", system-ui, sans-serif' }}>
       <header style={{ maxWidth: 1080, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
-          <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
-          <span style={{ ...display, fontWeight: 800, fontSize: 24 }}>Better Bites</span>
+          <img src={wordmark.url} alt="Better Bites" width={640} height={299} loading="eager" decoding="async" className="bb-wordmark" />
         </Link>
         <Link to="/" hash="menu" style={{ fontWeight: 600, color: "rgb(31,90,53)" }}>← Back to menu</Link>
       </header>

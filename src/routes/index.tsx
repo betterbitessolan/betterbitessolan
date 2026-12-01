@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import { catalogOptions } from "@/lib/catalog";
-import logo from "@/assets/logo.jpg.asset.json";
+import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import bestProtein from "@/assets/best-protein-bowl.jpg";
 import bestChia from "@/assets/best-chia.jpg";
 import bestChoco from "@/assets/best-choco-oats.jpg";
@@ -61,18 +61,14 @@ function Index() {
                 href="#top"
               >
                 <img
-                  src={logo.url}
-                  alt="Better Bites logo"
-                  width="56"
-                  height="56"
-                  style={{ borderRadius: "999px", display: "block" }}
+                  src={wordmark.url}
+                  alt="Better Bites"
+                  width="640"
+                  height="299"
+                  loading="eager"
+                  decoding="async"
+                  className="bb-wordmark"
                 />
-                <span
-                  className="[font-weight:800] [font-size:24px] [letter-spacing:-0.02em]"
-                  style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
-                >
-                  Better Bites
-                </span>
               </a>
               <nav
                 className="bb-nav flex-wrap items-center [gap:28px] [font-size:16px] [font-weight:500]"
@@ -162,12 +158,15 @@ function Index() {
                 style={{ margin: "0px auto", display: "flex" }}
               >
                 <div className="flex-col [gap:10px] max-w-[320px]" style={{ display: "flex" }}>
-                  <span
-                    className="[font-weight:800] [font-size:24px] [letter-spacing:-0.02em]"
-                    style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
-                  >
-                    Better Bites
-                  </span>
+                  <img
+                    src={wordmark.url}
+                    alt="Better Bites"
+                    width="640"
+                    height="299"
+                    loading="lazy"
+                    decoding="async"
+                    className="bb-wordmark"
+                  />
                   <span className="[font-size:15px] [color:rgb(90,_99,_87)] [line-height:1.6]">
                     Clean food. Good mood. A healthy cloud kitchen serving fresh bowls, rice cakes and sandwiches.
                   </span>
