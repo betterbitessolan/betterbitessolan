@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import { catalogOptions } from "@/lib/catalog";
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
+import logo from "@/assets/logo.jpg.asset.json";
 import bestProtein from "@/assets/best-protein-bowl.jpg";
 import bestChia from "@/assets/best-chia.jpg";
 import bestChoco from "@/assets/best-choco-oats.jpg";
@@ -60,6 +61,13 @@ function Index() {
                 style={{ display: "flex", color: "rgb(23, 48, 31)" }}
                 href="#top"
               >
+                <img
+                  src={logo.url}
+                  alt="Better Bites logo"
+                  width="56"
+                  height="56"
+                  style={{ borderRadius: "999px", display: "block" }}
+                />
                 <img
                   src={wordmark.url}
                   alt="Better Bites"
@@ -158,15 +166,24 @@ function Index() {
                 style={{ margin: "0px auto", display: "flex" }}
               >
                 <div className="flex-col [gap:10px] max-w-[320px]" style={{ display: "flex" }}>
-                  <img
-                    src={wordmark.url}
-                    alt="Better Bites"
-                    width="640"
-                    height="299"
-                    loading="eager"
-                    decoding="async"
-                    className="bb-wordmark"
-                  />
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <img
+                      src={logo.url}
+                      alt="Better Bites logo"
+                      width="56"
+                      height="56"
+                      style={{ borderRadius: "999px", display: "block" }}
+                    />
+                    <img
+                      src={wordmark.url}
+                      alt="Better Bites"
+                      width="640"
+                      height="299"
+                      loading="eager"
+                      decoding="async"
+                      className="bb-wordmark"
+                    />
+                  </div>
                   <span className="[font-size:15px] [color:rgb(90,_99,_87)] [line-height:1.6]">
                     Clean food. Good mood. A healthy cloud kitchen serving fresh bowls, rice cakes and sandwiches.
                   </span>

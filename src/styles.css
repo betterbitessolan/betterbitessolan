@@ -193,7 +193,7 @@
   max-width: 100%;
   display: block;
   flex: none;
-  align-self: flex-start;
+  align-self: center;
   filter: saturate(1.25) contrast(1.08)
     drop-shadow(0 0 1px rgba(255, 255, 255, 0.95))
     drop-shadow(0 0 2px rgba(255, 255, 255, 0.85))
