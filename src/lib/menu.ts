@@ -33,11 +33,11 @@ export interface MenuItem {
 }
 
 export const NEW_MENU_ITEMS: MenuItem[] = [
-  { id: "jumbo-organic-avocado-sandwich", name: "Jumbo Organic Avocado Sandwich", category: "Sandwiches", price: 240, image: avocadoSandwich.url, description: "Organic avocado spread, lettuce, tomato and red onion on grilled multigrain bread." },
-  { id: "jumbo-paneer-crunch-sandwich", name: "Jumbo Paneer Crunch Sandwich", category: "Sandwiches", price: 200, image: paneerSandwich.url, description: "Grilled paneer cubes, bell peppers, lettuce and creamy sauce." },
-  { id: "jumbo-veg-corn-delight-sandwich", name: "Jumbo Veg & Corn Delight Sandwich", category: "Sandwiches", price: 200, image: cornSandwich.url, description: "Sweet corn, bell peppers, onion, lettuce and creamy sauce." },
-  { id: "paneer-crunch-wrap", name: "Paneer Crunch Wrap", category: "Wraps", price: 160, image: paneerWrap.url, description: "A vegetarian wrap with paneer and crunchy vegetables." },
-  { id: "veg-corn-burst-wrap", name: "Veg & Corn Burst Wrap", category: "Wraps", price: 130, image: cornWrap.url, description: "A vegetarian wrap with sweet corn and vegetables." },
+  { id: "jumbo-organic-avocado-sandwich", name: "Jumbo Organic Avocado Sandwich", category: "Sandwiches", price: 240, image: avocadoSandwich.url, description: "Organic avocado spread, lettuce, tomato and red onion on grilled multigrain bread.", kcal: 460, protein: 13, carbs: 52, fat: 22 },
+  { id: "jumbo-paneer-crunch-sandwich", name: "Jumbo Paneer Crunch Sandwich", category: "Sandwiches", price: 200, image: paneerSandwich.url, description: "Grilled paneer cubes, bell peppers, lettuce and creamy sauce.", kcal: 540, protein: 26, carbs: 48, fat: 27 },
+  { id: "jumbo-veg-corn-delight-sandwich", name: "Jumbo Veg & Corn Delight Sandwich", category: "Sandwiches", price: 200, image: cornSandwich.url, description: "Sweet corn, bell peppers, onion, lettuce and creamy sauce.", kcal: 460, protein: 15, carbs: 62, fat: 17 },
+  { id: "paneer-crunch-wrap", name: "Paneer Crunch Wrap", category: "Wraps", price: 160, image: paneerWrap.url, description: "A vegetarian wrap with paneer and crunchy vegetables.", kcal: 430, protein: 20, carbs: 42, fat: 20 },
+  { id: "veg-corn-burst-wrap", name: "Veg & Corn Burst Wrap", category: "Wraps", price: 130, image: cornWrap.url, description: "A vegetarian wrap with sweet corn and vegetables.", kcal: 360, protein: 11, carbs: 50, fat: 12 },
 ];
 
 export const MENU: MenuItem[] = [
@@ -72,4 +72,4 @@ export const ADDONS: AddOn[] = [
   { id: "honey", name: "Honey", price: 20 },
 ];
 
-export const WHATSAPP_NUMBER = "919816214926";
+export const WHATSAPP_NUMBER = "917018614926";

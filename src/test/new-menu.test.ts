@@ -15,13 +15,21 @@ describe('new vegetarian menu items', () => {
     expect(item?.category).toBe(category);
   });
 
-  it('contains exactly five items with no invented nutrition', () => {
+  it('contains exactly five items', () => {
     expect(NEW_MENU_ITEMS).toHaveLength(5);
-    for (const item of NEW_MENU_ITEMS) {
-      expect(item.kcal ?? null).toBeNull();
-      expect(item.protein ?? null).toBeNull();
-      expect(item.carbs ?? null).toBeNull();
-      expect(item.fat ?? null).toBeNull();
-    }
+  });
+
+  it.each([
+    ['jumbo-organic-avocado-sandwich', 460, 13, 52, 22],
+    ['jumbo-paneer-crunch-sandwich', 540, 26, 48, 27],
+    ['jumbo-veg-corn-delight-sandwich', 460, 15, 62, 17],
+    ['paneer-crunch-wrap', 430, 20, 42, 20],
+    ['veg-corn-burst-wrap', 360, 11, 50, 12],
+  ])('%s has the requested approximate nutrition', (id, kcal, protein, carbs, fat) => {
+    const item = NEW_MENU_ITEMS.find(entry => entry.id === id);
+    expect(item?.kcal).toBe(kcal);
+    expect(item?.protein).toBe(protein);
+    expect(item?.carbs).toBe(carbs);
+    expect(item?.fat).toBe(fat);
   });
 });

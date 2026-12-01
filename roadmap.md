@@ -14,3 +14,9 @@
 - [x] Add five vegetarian sandwiches/wraps with cropped photos and exact prices
 - [x] Verify customer cart/checkout, confirm live catalog availability for admin, and request publishing
 - [ ] Browser-check the signed-in admin menu manager — blocked: temporary test-account access was declined
+- [x] Add supplied nutrition for five new items and the approximate-values note
+- [x] Add FSSAI/GSTIN to customer footers, order summaries/confirmations, and printed labels
+- [x] Correct all WhatsApp order links to +91 70186 14926
+- [x] Update homepage sharing metadata, canonical URL, favicon, and Restaurant structured data
+- [x] Test and browser-check the requested updates
+- [x] Publish the requested updates

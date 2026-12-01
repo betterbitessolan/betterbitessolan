@@ -129,6 +129,7 @@ export function MenuSection() {
           <MenuCard key={i.id} item={i} />
         ))}
       </div>
+      <p style={{ margin: 0, fontSize: 13, color: "rgb(90,99,87)" }}>Nutrition values are approximate.</p>
     </section>
   );
 }

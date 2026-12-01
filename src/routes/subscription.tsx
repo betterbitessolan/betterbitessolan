@@ -128,6 +128,11 @@ function SubscriptionPage() {
         </div>
       </section>
 
+      <footer style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px 36px", fontSize: 13, color: muted }}>
+        <div>© 2026 Better Bites. All rights reserved.</div>
+        <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
+      </footer>
+
       {plan && (
         <PlanCheckout
           plan={plan}
@@ -141,6 +146,7 @@ function SubscriptionPage() {
           <div style={{ background: "rgb(255,255,255)", borderRadius: 24, padding: 32, maxWidth: 440, width: "100%", textAlign: "center" }}>
             <h2 style={{ ...display, fontSize: 26, margin: "0 0 10px" }}>You're subscribed! 🎉</h2>
             <p style={{ fontSize: 17, margin: "0 0 20px" }}>Payment of ₹{paid.total.toLocaleString("en-IN")} received for the {paid.plan} plan. We'll call you to fix your start date and delivery time.</p>
+            <p style={{ fontSize: 13, color: muted, margin: "0 0 20px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
             <button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</button>
           </div>
         </div>
@@ -208,6 +214,7 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
           <div style={{ display: "flex", justifyContent: "space-between" }}><span>Plan price</span><span>₹{plan.price.toLocaleString("en-IN")}</span></div>
           <div style={{ display: "flex", justifyContent: "space-between" }}><span>GST @ 5%</span><span>₹{gst.toLocaleString("en-IN")}</span></div>
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 18 }}><span>Total</span><span>₹{total.toLocaleString("en-IN")}</span></div>
+          <p style={{ fontSize: 12, color: muted, margin: "6px 0 0" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
         </div>
         {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14, margin: "10px 0 0" }}>{error}</p>}
         <button type="button" onClick={pay} disabled={paying} style={{ marginTop: 16, width: "100%", cursor: paying ? "wait" : "pointer", opacity: paying ? 0.7 : 1, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>
