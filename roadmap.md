@@ -13,7 +13,7 @@
 
 - [x] Add five vegetarian sandwiches/wraps with cropped photos and exact prices
 - [x] Verify customer cart/checkout, confirm live catalog availability for admin, and request publishing
-- [ ] Browser-check the signed-in admin menu manager — blocked: temporary test-account access was declined
+- [ ] Browser-check the signed-in admin menu manager — blocked: no matching editor account; temporary test-account access was previously declined
 - [x] Add supplied nutrition for five new items and the approximate-values note
 - [x] Add FSSAI/GSTIN to customer footers, order summaries/confirmations, and printed labels
 - [x] Correct all WhatsApp order links to +91 70186 14926
@@ -33,8 +33,8 @@
 - [x] Add four live-catalog combos with Breakfast/Snacking groups, exact prices, savings and calculated nutrition
 - [x] Add the Combos homepage section/filter and verify cart and server-priced checkout
 - [x] Run tests/build checks, browser-check the combos, and request publishing
-- [ ] Polish all pages for phone, tablet and desktop without changing content/pricing
-- [ ] Add mobile sticky category tabs, search, grouped lists and item detail sheets
-- [ ] Add swipeable launches/combos and thumb-friendly cart/checkout controls
-- [ ] Verify 360px, 390px, 768px and 1280px layouts and customer ordering; run tests
+- [x] Polish all pages for phone, tablet and desktop without changing content/pricing
+- [x] Add mobile sticky category tabs, search, grouped lists and item detail sheets
+- [x] Add swipeable launches/combos and thumb-friendly cart/checkout controls
+- [x] Verify public pages at 360px, 390px, 768px and 1280px; search, meal options, cart, quantity and totals; all 40 tests pass
 - [ ] Request publishing after the responsive checks
