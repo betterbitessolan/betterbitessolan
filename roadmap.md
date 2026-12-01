@@ -19,4 +19,4 @@
 - [x] Correct all WhatsApp order links to +91 70186 14926
 - [x] Update homepage sharing metadata, canonical URL, favicon, and Restaurant structured data
 - [x] Test and browser-check the requested updates
-- [ ] Publish the requested updates
+- [x] Publish the requested updates
