@@ -32,4 +32,4 @@
 - [x] Verify all requested surfaces and request publishing
 - [x] Add four live-catalog combos with Breakfast/Snacking groups, exact prices, savings and calculated nutrition
 - [x] Add the Combos homepage section/filter and verify cart and server-priced checkout
-- [ ] Run tests/build checks, browser-check the combos, and request publishing
+- [x] Run tests/build checks, browser-check the combos, and request publishing
