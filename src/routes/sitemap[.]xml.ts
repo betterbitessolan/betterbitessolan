@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapStaticPaths, sitemapXML, type SitemapEntry } from "@/lib/sitemap";
-import { PUBLIC_CONTENT_DATE } from "@/lib/public-content";
 
 // The published public site origin, never the editor preview.
 const BASE_URL = "https://dailybetterbites.com";
@@ -18,8 +17,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
         }
         const router = await getRouterInstance();
-        // All listed pages received this significant content update on the same date.
-        const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path, lastmod: PUBLIC_CONTENT_DATE }));
+        const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
         // Add queries for dynamic pages selected for SEO, using sitemapPathForLocation.
         if (entries.length === 0) {
           return new Response(
