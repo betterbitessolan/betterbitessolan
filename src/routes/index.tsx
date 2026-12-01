@@ -163,7 +163,7 @@ function Index() {
                     alt="Better Bites"
                     width="640"
                     height="299"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     className="bb-wordmark"
                   />
