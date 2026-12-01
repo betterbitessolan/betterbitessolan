@@ -42,7 +42,7 @@ function MenuCard({ item }: { item: MenuItem }) {
           <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
           {NEW_MENU_ITEMS.some(entry => entry.id === item.id) && <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">New</span>}
         </div>
-        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{isLaunchItem(item.id) && <VegMark />}{item.name}</h3>
+        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}><VegMark />{item.name}</h3>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
         {item.kcal != null && (
           <div aria-label="Nutrition per serving" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>

@@ -129,7 +129,7 @@ function OrderPage() {
                 {[...items, ...addons].map((l) => (
                   <div key={l.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderTop: "1px solid rgb(241,232,216)" }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600 }}>{l.name}{l.option ? ` · ${l.option}` : ""}</div>
+                      <div style={{ fontWeight: 600 }}><VegMark />{l.name}{l.option ? ` · ${l.option}` : ""}</div>
                       <div style={{ fontSize: 14, color: "rgb(90,99,87)" }}>{l.kind === "addon" ? "Add-on · " : ""}₹{l.price} each</div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

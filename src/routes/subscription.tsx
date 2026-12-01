@@ -263,9 +263,9 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 800, letterSpacing: "0.06em" }}>
                   <span style={{ color: muted }}>DAY {x.day} · {x.dow}</span><span style={{ color: green }}>{x.protein} g</span>
                 </div>
-                <div style={{ fontWeight: 700, margin: "4px 0 0", fontSize: 15 }}>{x.meal}</div>
-                {"extra" in x && x.extra && <div style={{ fontSize: 13, color: muted }}>{x.extra}</div>}
-                {tab === "beast" && <div style={{ fontSize: 13, color: muted }}>+ Choc Protein PB Sandwich</div>}
+                <div style={{ fontWeight: 700, margin: "4px 0 0", fontSize: 15 }}><VegMark />{x.meal}</div>
+                {"extra" in x && x.extra && <div style={{ fontSize: 13, color: muted }}><VegMark />{x.extra}</div>}
+                {tab === "beast" && <div style={{ fontSize: 13, color: muted }}><VegMark />+ Choc Protein PB Sandwich</div>}
               </div>
             </div>
           ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLaunchItems, isLaunchItem, ORDER_CHANNELS } from '../lib/homepage';
+import { getLaunchItems, isLaunchItem, ORDER_CHANNELS, RESTAURANT_SCHEMA } from '../lib/homepage';
 import { NEW_MENU_ITEMS } from '../lib/menu';
 
 describe('homepage ordering additions', () => {
