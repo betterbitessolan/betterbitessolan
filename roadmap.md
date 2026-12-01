@@ -29,4 +29,4 @@
 - [x] Test installation states and request publishing
 - [x] Add the vegetarian mark to every listed food item and add the menu legend
 - [x] Add VegetarianDiet to Restaurant structured data
-- [ ] Verify all requested surfaces and publish
+- [x] Verify all requested surfaces and request publishing
