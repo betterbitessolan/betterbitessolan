@@ -8,8 +8,8 @@ import bestChia from "@/assets/best-chia.jpg";
 import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
-import { HomepageFAQ, MobileOrderBar } from "@/components/HomepageAdditions";
-import { FAQ_SCHEMA } from "@/lib/homepage";
+import { HomepageFAQ, MobileOrderBar, VegMark } from "@/components/HomepageAdditions";
+import { FAQ_SCHEMA, RESTAURANT_SCHEMA } from "@/lib/homepage";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;

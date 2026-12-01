@@ -27,6 +27,35 @@ export const HOMEPAGE_FAQS = [
   { question: 'What are the Gym Lovers monthly plans?', answer: `${PLANS.map(plan => `${plan.name}: ${plan.meals}`).join('; ')}. The Gym Plans page includes meal calendars and plan details.` },
 ] as const;
 
+export const RESTAURANT_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: 'Better Bites',
+  url: 'https://dailybetterbites.com',
+  telephone: '+917018614926',
+  servesCuisine: 'healthy food',
+  suitableForDiet: 'https://schema.org/VegetarianDiet',
+  priceRange: 'Rs',
+  areaServed: { '@type': 'City', name: 'Solan' },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Solan',
+    addressRegion: 'Himachal Pradesh',
+    addressCountry: 'IN',
+  },
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '07:30',
+    closes: '19:30',
+  }],
+  sameAs: [
+    'https://instagram.com/betterbites_solan',
+    'https://zomato.onelink.me/xqzv/dbf351gm',
+    'https://www.swiggy.com/menu/1482686?source=sharing',
+  ],
+};
+
 export const FAQ_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',

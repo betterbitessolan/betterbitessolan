@@ -8,6 +8,7 @@ import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/order
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { VegMark } from "@/components/HomepageAdditions";
 
 export const Route = createFileRoute("/order")({
   staticData: { sitemap: false },

@@ -27,3 +27,6 @@
 - [x] Add manifest, round-logo app icons and iOS head tags without offline caching
 - [x] Add footer installation prompt / iPhone tip and installed-app hiding
 - [x] Test installation states and request publishing
+- [ ] Add the vegetarian mark to every listed food item and add the menu legend
+- [ ] Add VegetarianDiet to Restaurant structured data
+- [ ] Verify all requested surfaces and publish

@@ -5,7 +5,7 @@ import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
-import { getLaunchItems, isLaunchItem } from "@/lib/homepage";
+import { getLaunchItems } from "@/lib/homepage";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
 const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
