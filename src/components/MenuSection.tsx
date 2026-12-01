@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { NEW_MENU_ITEMS, type Category, type MenuItem } from "@/lib/menu";
 import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
+import { Button } from "@/components/ui/button";
+import { VegMark } from "@/components/HomepageAdditions";
+import { getLaunchItems, isLaunchItem } from "@/lib/homepage";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
 const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
@@ -13,6 +16,7 @@ function MenuCard({ item }: { item: MenuItem }) {
   const inCart = lines.filter((l) => l.id === item.id).reduce((s, l) => s + l.qty, 0);
   return (
     <article
+      id={`menu-item-${item.id}`}
       className="bb-card flex flex-col overflow-hidden hover:-translate-y-[3px] hover:shadow-[rgba(23,48,31,0.1)_0px_14px_34px]"
       style={{ background: "rgb(255,255,255)", borderRadius: 24, border: "1px solid rgb(236,227,211)" }}
     >
@@ -38,7 +42,7 @@ function MenuCard({ item }: { item: MenuItem }) {
           <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
           {NEW_MENU_ITEMS.some(entry => entry.id === item.id) && <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">New</span>}
         </div>
-        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{item.name}</h3>
+        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{isLaunchItem(item.id) && <VegMark />}{item.name}</h3>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
         {item.kcal != null && (
           <div aria-label="Nutrition per serving" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
@@ -98,6 +102,25 @@ export function MenuSection() {
   const { menu } = useCatalog();
   const items = filter === "All" ? menu : menu.filter((m) => m.category === filter);
   return (
+    <>
+      <section className="bb-launches" aria-labelledby="launch-heading">
+        <h2 id="launch-heading">New: Jumbo Sandwiches &amp; Wraps</h2>
+        <div className="bb-launch-list">
+          {getLaunchItems(menu).map(item => (
+            <article key={item.id} className="bb-launch-item">
+              <img src={item.image} alt={item.name} width={160} height={160} loading="eager" decoding="async" />
+              <div>
+                <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">New</span>
+                <h3><VegMark />{item.name}</h3>
+                <strong>₹{item.price}</strong>
+                <Button asChild variant="link" className="bb-launch-link">
+                  <a href={`#menu-item-${item.id}`} onClick={() => setFilter('All')}>See in menu →</a>
+                </Button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     <section id="menu" style={{ maxWidth: 1240, margin: "0 auto", padding: "96px 24px 40px", display: "flex", flexDirection: "column", gap: 36 }}>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
@@ -131,6 +154,7 @@ export function MenuSection() {
       </div>
       <p style={{ margin: 0, fontSize: 13, color: "rgb(90,99,87)" }}>Nutrition values are approximate.</p>
     </section>
+    </>
   );
 }
 
@@ -178,6 +202,7 @@ export function CartButton() {
   return (
     <Link
       to="/order"
+      className="bb-floating-cart"
       style={{ position: "fixed", right: 20, bottom: 20, zIndex: 50, display: "inline-flex", alignItems: "center", gap: 12, padding: "14px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", fontWeight: 600, textDecoration: "none", boxShadow: "rgba(23,48,31,0.3) 0px 10px 30px" }}
     >
       View order · {count} item{count > 1 ? "s" : ""} · ₹{total}

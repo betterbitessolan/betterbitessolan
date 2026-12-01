@@ -190,4 +190,48 @@ a:hover { color: rgb(47, 107, 63); }
   text-decoration: underline;
 }
 
+/* Additive homepage elements reuse the imported site's palette. */
+.bb-homepage {
+  --bb-ink: rgb(23, 48, 31);
+  --bb-green: rgb(31, 90, 53);
+  --bb-cream: rgb(251, 247, 239);
+  --bb-paper: rgb(255, 255, 255);
+  --bb-line: rgb(228, 218, 202);
+  --bb-muted: rgb(90, 99, 87);
+  --bb-zomato: rgb(226, 55, 68);
+  --bb-swiggy: rgb(252, 128, 25);
+}
+.bb-veg-mark { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.5px solid var(--bb-green); vertical-align: baseline; margin-right: 7px; flex: none; }
+.bb-veg-mark > span { width: 7px; height: 7px; border-radius: 50%; background: var(--bb-green); }
+.bb-launches { max-width: 1240px; margin: 0 auto; padding: 48px 24px 0; }
+.bb-launches h2, .bb-home-faq h2 { font-family: 'Bricolage Grotesque', sans-serif; color: var(--bb-ink); margin: 0 0 24px; font-weight: 800; }
+.bb-launches h2 { font-size: 24px; }
+.bb-launch-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.bb-launch-item { min-width: 0; background: var(--bb-paper); border: 1px solid var(--bb-line); border-radius: 8px; overflow: hidden; }
+.bb-launch-item img { display: block; width: 100%; height: 112px; object-fit: cover; }
+.bb-launch-item > div { padding: 12px; }
+.bb-launch-item h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; line-height: 1.35; margin: 10px 0 8px; min-height: 65px; color: var(--bb-ink); }
+.bb-launch-item strong { display: block; color: var(--bb-ink); }
+.bb-launch-link { padding: 0; font-size: 13px; color: var(--bb-green); }
+[id^='menu-item-'] { scroll-margin-top: 20px; }
+.bb-home-faq { max-width: 1240px; margin: 0 auto; padding: 72px 24px 0; }
+.bb-home-faq h2 { font-size: 32px; line-height: 1.15; }
+.bb-faq-item { border-bottom: 1px solid var(--bb-line); padding: 18px 0; color: var(--bb-ink); }
+.bb-faq-item summary { cursor: pointer; font-weight: 600; font-size: 17px; line-height: 1.5; }
+.bb-faq-item p { color: var(--bb-muted); line-height: 1.6; margin: 12px 0 0; max-width: 850px; }
+.bb-mobile-order-bar { display: none; }
+@media (max-width: 767px) {
+  .bb-homepage { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .bb-homepage:has(.bb-floating-cart) { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+  .bb-launch-list { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 8px; scroll-snap-type: x proximity; }
+  .bb-launch-item { flex: 0 0 180px; scroll-snap-align: start; }
+  .bb-mobile-order-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--bb-line); background: var(--bb-cream); }
+  .bb-mobile-channel { height: 44px; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 8px; color: var(--bb-paper); padding: 0 8px; }
+  .bb-channel-whatsapp { background: var(--bb-green); }
+  .bb-channel-zomato { background: var(--bb-zomato); }
+  .bb-channel-swiggy { background: var(--bb-swiggy); }
+  .bb-mobile-channel:hover { color: var(--bb-paper); background: var(--bb-ink); }
+  .bb-homepage .bb-floating-cart { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; max-width: calc(100% - 40px); box-sizing: border-box; }
+}
+
 

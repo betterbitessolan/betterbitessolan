@@ -20,3 +20,7 @@
 - [x] Update homepage sharing metadata, canonical URL, favicon, and Restaurant structured data
 - [x] Test and browser-check the requested updates
 - [x] Publish the requested updates
+- [x] Add homepage-only mobile order bar and content clearance
+- [x] Add live-catalog launch strip, menu jump links and five-item veg marks
+- [x] Update hero count and add matching visible FAQ / FAQPage data
+- [x] Verify homepage additions and request publishing

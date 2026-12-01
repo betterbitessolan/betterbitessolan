@@ -1,0 +1,37 @@
+import { NEW_MENU_ITEMS, type MenuItem } from './menu';
+import { PLANS } from './plans';
+
+export const ORDER_CHANNELS = [
+  { name: 'WhatsApp', href: 'https://wa.me/917018614926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order.', className: 'bb-channel-whatsapp' },
+  { name: 'Zomato', href: 'https://zomato.onelink.me/xqzv/dbf351gm', className: 'bb-channel-zomato' },
+  { name: 'Swiggy', href: 'https://www.swiggy.com/menu/1482686?source=sharing', className: 'bb-channel-swiggy' },
+] as const;
+
+export function isLaunchItem(id: string) {
+  return NEW_MENU_ITEMS.some(item => item.id === id);
+}
+
+export function getLaunchItems(menu: MenuItem[]) {
+  return NEW_MENU_ITEMS.flatMap(reference => {
+    const liveItem = menu.find(item => item.id === reference.id);
+    return liveItem ? [liveItem] : [];
+  });
+}
+
+export const HOMEPAGE_FAQS = [
+  { question: 'What are your opening hours?', answer: 'Better Bites is open every day from 7:30 AM to 7:30 PM.' },
+  { question: 'How can I order?', answer: 'Order on our website, through WhatsApp, or on Zomato and Swiggy.' },
+  { question: 'Is the food made fresh to order?', answer: 'Yes. Your order is prepared in our cloud kitchen only after you place it.' },
+  { question: 'Do you use preservatives or natural sweeteners?', answer: 'Our food has no preservatives. We use natural sweeteners such as honey and fruit, with no refined sugar.' },
+  { question: 'Where can I find the nutrition values?', answer: 'Calorie, protein, carbs and good-fat values are shown on every menu item. Nutrition values are approximate.' },
+  { question: 'What are the Gym Lovers monthly plans?', answer: `${PLANS.map(plan => `${plan.name}: ${plan.meals}`).join('; ')}. The Gym Plans page includes meal calendars and plan details.` },
+] as const;
+
+export const FAQ_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: HOMEPAGE_FAQS.map(faq => ({
+    '@type': 'Question', name: faq.question,
+    acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+  })),
+};
