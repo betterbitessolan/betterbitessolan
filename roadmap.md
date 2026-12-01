@@ -11,5 +11,6 @@
 - [x] Remove invented ratings, subscriber count and testimonials
 - [x] Correct and verify sitemap and crawler instructions for dailybetterbites.com
 
-- [ ] Add five vegetarian sandwiches/wraps with cropped photos and exact prices
-- [ ] Verify customer ordering, admin availability, and publish
+- [x] Add five vegetarian sandwiches/wraps with cropped photos and exact prices
+- [x] Verify customer cart/checkout, confirm live catalog availability for admin, and request publishing
+- [ ] Browser-check the signed-in admin menu manager — blocked: temporary test-account access was declined
