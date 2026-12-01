@@ -30,6 +30,6 @@
 - [x] Add the vegetarian mark to every listed food item and add the menu legend
 - [x] Add VegetarianDiet to Restaurant structured data
 - [x] Verify all requested surfaces and request publishing
-- [ ] Add four live-catalog combos with Breakfast/Snacking groups, exact prices, savings and calculated nutrition
-- [ ] Add the Combos homepage section/filter and verify cart and server-priced checkout
+- [x] Add four live-catalog combos with Breakfast/Snacking groups, exact prices, savings and calculated nutrition
+- [x] Add the Combos homepage section/filter and verify cart and server-priced checkout
 - [ ] Run tests/build checks, browser-check the combos, and request publishing
