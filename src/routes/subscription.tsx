@@ -8,6 +8,7 @@ import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
 
 export const Route = createFileRoute("/subscription")({
@@ -55,8 +56,8 @@ function SubscriptionPage() {
   const plan = checkoutPlan ? PLANS.find((p) => p.id === checkoutPlan) : null;
 
   return (
-    <div style={{ minHeight: "100vh", background: cream, color: ink, fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-      <header style={{ maxWidth: 1240, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+    <div className="bb-plans-page" style={{ minHeight: "100vh", background: cream, color: ink, fontFamily: '"DM Sans", system-ui, sans-serif' }}>
+      <header className="bb-page-header" style={{ maxWidth: 1240, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
           <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
           <img src={wordmark.url} alt="Better Bites" width={640} height={299} loading="eager" decoding="async" className="bb-wordmark" />
@@ -66,7 +67,7 @@ function SubscriptionPage() {
 
       {/* Hero */}
       <section style={{ background: ink, color: cream }}>
-        <div style={{ maxWidth: 1240, margin: "0 auto", padding: "64px 24px", display: "flex", flexWrap: "wrap", gap: 48, alignItems: "center" }}>
+        <div className="bb-plans-hero" style={{ maxWidth: 1240, margin: "0 auto", padding: "64px 24px", display: "flex", flexWrap: "wrap", gap: 48, alignItems: "center" }}>
           <div style={{ flex: "1 1 460px" }}>
             <span style={{ display: "inline-flex", gap: 8, alignItems: "center", background: gold, color: ink, fontWeight: 700, fontSize: 13, padding: "6px 14px", borderRadius: 999, letterSpacing: "0.06em", textTransform: "uppercase" }}>★ Star Seller · Gym Lovers Plan</span>
             <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(38px,5.5vw,68px)", lineHeight: 1.02, margin: "18px 0 16px", letterSpacing: "-0.03em" }}>Train hard.<br />We'll handle the protein.</h1>
@@ -78,7 +79,7 @@ function SubscriptionPage() {
           </div>
           <div style={{ flex: "1 1 360px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             {["protein-fruit-bowl", "protein-oats-bowl", "choc-protein-pb-sandwich", "protein-muesli-bowl"].map((id, i) => (
-              <img key={id} src={img(id)} alt={MENU.find((m) => m.id === id)?.name} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 24, transform: i % 2 ? "translateY(24px)" : "none" }} />
+              <img key={id} width={540} height={540} loading="lazy" decoding="async" src={img(id)} alt={MENU.find((m) => m.id === id)?.name} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 24, transform: i % 2 ? "translateY(24px)" : "none" }} />
             ))}
           </div>
         </div>
@@ -98,7 +99,7 @@ function SubscriptionPage() {
       <section id="plans" style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px" }}>
         <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: "0 0 8px", textAlign: "center" }}>Pick your plan</h2>
         <p style={{ color: muted, textAlign: "center", margin: "0 0 40px", fontSize: 18 }}>Monday to Saturday delivery · Pay online by UPI, card or net banking · Prices + 5% GST</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 24, alignItems: "stretch" }}>
+        <div className="bb-plan-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 24, alignItems: "stretch" }}>
           {PLANS.map((p) => (
             <div key={p.id} style={{ position: "relative", background: p.star ? ink : "rgb(255,255,255)", color: p.star ? cream : ink, border: p.star ? `2px solid ${gold}` : `1px solid ${line}`, borderRadius: 28, padding: 28, display: "flex", flexDirection: "column", gap: 14, boxShadow: p.star ? "0 24px 60px -20px rgba(23,48,31,0.5)" : "none", transform: p.star ? "scale(1.03)" : "none" }}>
               {p.star && <span style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", background: gold, color: ink, fontWeight: 800, fontSize: 13, padding: "6px 16px", borderRadius: 999, whiteSpace: "nowrap" }}>★ STAR SELLER</span>}
@@ -113,7 +114,7 @@ function SubscriptionPage() {
               <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 8px", display: "grid", gap: 10, flex: 1 }}>
                 {p.perks.map((k) => <li key={k} style={{ display: "flex", gap: 10 }}><span style={{ color: p.star ? gold : green, fontWeight: 800 }}>✓</span>{k}</li>)}
               </ul>
-              <button type="button" onClick={() => setCheckoutPlan(p.id)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, textAlign: "center", padding: "14px 20px", borderRadius: 999, border: 0, background: p.star ? gold : green, color: p.star ? ink : "rgb(255,255,255)", fontWeight: 700 }}>Order your Plan</button>
+              <Button type="button" onClick={() => setCheckoutPlan(p.id)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, textAlign: "center", padding: "14px 20px", borderRadius: 999, border: 0, background: p.star ? gold : green, color: p.star ? ink : "rgb(255,255,255)", fontWeight: 700 }}>Order your Plan</Button>
             </div>
           ))}
         </div>
@@ -126,7 +127,7 @@ function SubscriptionPage() {
         <div style={{ background: green, color: cream, borderRadius: 32, padding: "48px 32px", textAlign: "center" }}>
           <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", margin: "0 0 10px" }}>Start Monday. Feel it by Friday.</h2>
           <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions, pauses, swaps? WhatsApp +91 70186 14926 · Open 7:30 AM – 7:30 PM</p>
-          <button type="button" onClick={() => setCheckoutPlan("muscle")} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 17, display: "inline-flex", padding: "16px 30px", borderRadius: 999, border: 0, background: gold, color: ink, fontWeight: 800 }}>Get the Star Seller plan</button>
+          <Button type="button" onClick={() => setCheckoutPlan("muscle")} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 17, display: "inline-flex", padding: "16px 30px", borderRadius: 999, border: 0, background: gold, color: ink, fontWeight: 800 }}>Get the Star Seller plan</Button>
         </div>
       </section>
 
@@ -150,7 +151,7 @@ function SubscriptionPage() {
             <h2 style={{ ...display, fontSize: 26, margin: "0 0 10px" }}>You're subscribed! 🎉</h2>
             <p style={{ fontSize: 17, margin: "0 0 20px" }}>Payment of ₹{paid.total.toLocaleString("en-IN")} received for the {paid.plan} plan. We'll call you to fix your start date and delivery time.</p>
             <p style={{ fontSize: 13, color: muted, margin: "0 0 20px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
-            <button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</button>
+            <Button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</Button>
           </div>
         </div>
       )}
@@ -206,12 +207,12 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
             <h2 style={{ ...display, fontSize: 24, margin: "0 0 4px" }}>{plan.name} plan</h2>
             <p style={{ color: muted, margin: 0, fontSize: 14 }}>{plan.meals}</p>
           </div>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ cursor: "pointer", border: `1px solid ${line}`, background: cream, borderRadius: 999, width: 34, height: 34, fontSize: 16, fontFamily: "inherit" }}>✕</button>
+          <Button type="button" aria-label="Close" onClick={onClose} style={{ cursor: "pointer", border: `1px solid ${line}`, background: cream, borderRadius: 999, width: 34, height: 34, fontSize: 16, fontFamily: "inherit" }}>✕</Button>
         </div>
         <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
-          <label style={{ fontSize: 14, fontWeight: 600 }}>Name<input style={{ ...input, marginTop: 4 }} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-          <label style={{ fontSize: 14, fontWeight: 600 }}>Phone<input style={{ ...input, marginTop: 4 }} value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
-          <label style={{ fontSize: 14, fontWeight: 600 }}>Delivery address<textarea style={{ ...input, marginTop: 4, minHeight: 70 }} value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Name<input style={{ ...input, marginTop: 4 }} autoComplete="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Phone<input style={{ ...input, marginTop: 4 }} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Delivery address<textarea style={{ ...input, marginTop: 4, minHeight: 70 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
         </div>
         <div style={{ borderTop: `1px solid ${line}`, marginTop: 18, paddingTop: 12, display: "grid", gap: 4, fontSize: 15 }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}><span>Plan price</span><span>₹{plan.price.toLocaleString("en-IN")}</span></div>
@@ -220,9 +221,9 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
           <p style={{ fontSize: 12, color: muted, margin: "6px 0 0" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
         </div>
         {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14, margin: "10px 0 0" }}>{error}</p>}
-        <button type="button" onClick={pay} disabled={paying} style={{ marginTop: 16, width: "100%", cursor: paying ? "wait" : "pointer", opacity: paying ? 0.7 : 1, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>
+        <Button type="button" onClick={pay} disabled={paying} style={{ marginTop: 16, width: "100%", cursor: paying ? "wait" : "pointer", opacity: paying ? 0.7 : 1, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>
           {paying ? "Please wait…" : `Pay ₹${total.toLocaleString("en-IN")}`}
-        </button>
+        </Button>
         <p style={{ fontSize: 13, color: muted, marginTop: 10, textAlign: "center" }}>Secure payment by Razorpay — UPI, cards & net banking.</p>
       </div>
     </div>
@@ -231,7 +232,8 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
 
 function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
   const [tab, setTab] = useState<PlanId>("muscle");
-  const plan = PLANS.find((p) => p.id === tab)!;
+  const plan = PLANS.find((p) => p.id === tab);
+  if (!plan) return null;
   const d = PLAN_DETAILS[tab];
   return (
     <section id="week" style={{ background: "rgb(230,239,227)" }}>
@@ -240,14 +242,14 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
         <p style={{ color: muted, margin: "0 0 24px", fontSize: 18 }}>Monday to Saturday · Sundays off. Pick a plan to see every day.</p>
         <div role="tablist" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 28 }}>
           {PLANS.map((p) => (
-            <button key={p.id} role="tab" aria-selected={tab === p.id} type="button" onClick={() => setTab(p.id)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 700, padding: "10px 20px", borderRadius: 999, border: `1px solid ${green}`, background: tab === p.id ? green : "rgb(255,255,255)", color: tab === p.id ? "rgb(255,255,255)" : green }}>{p.star ? "★ " : ""}{p.name}</button>
+            <Button key={p.id} role="tab" aria-selected={tab === p.id} type="button" onClick={() => setTab(p.id)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 15, fontWeight: 700, padding: "10px 20px", borderRadius: 999, border: `1px solid ${green}`, background: tab === p.id ? green : "rgb(255,255,255)", color: tab === p.id ? "rgb(255,255,255)" : green }}>{p.star ? "★ " : ""}{p.name}</Button>
           ))}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 16 }}>
           <h3 style={{ ...display, fontWeight: 800, fontSize: 28, margin: 0 }}>{plan.name} <span style={{ color: green, fontWeight: 600, fontSize: 18 }}>· {d.motto}</span></h3>
           <a href={d.pdf} target="_blank" rel="noopener" style={{ fontWeight: 700, color: green }}>Download PDF ↓</a>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12, marginBottom: 24 }}>
+        <div className="bb-calendar-stats" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12, marginBottom: 24 }}>
           {d.stats.map(([n, l]) => (
             <div key={l} style={{ background: ink, color: cream, borderRadius: 18, padding: 16 }}>
               <div style={{ ...display, fontWeight: 800, fontSize: 26, color: gold }}>{n}</div>
@@ -255,10 +257,10 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
             </div>
           ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 }}>
+        <div className="bb-calendar-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 }}>
           {d.days.map((x) => (
             <div key={x.day} style={{ background: "rgb(255,255,255)", borderRadius: 16, overflow: "hidden", border: `1px solid ${line}` }}>
-              <img src={img(x.id)} alt={x.meal} loading="eager" decoding="async" width={320} height={200} onError={(e) => { const el = e.currentTarget; if (el.dataset["retried"]) return; el.dataset["retried"] = "1"; el.src = `${img(x.id)}${img(x.id).includes("?") ? "&" : "?"}r=1`; }} style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />
+              <img src={img(x.id)} alt={x.meal} loading="lazy" decoding="async" width={320} height={200} onError={(e) => { const el = e.currentTarget; if (el.dataset["retried"]) return; el.dataset["retried"] = "1"; el.src = `${img(x.id)}${img(x.id).includes("?") ? "&" : "?"}r=1`; }} style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />
               <div style={{ padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 800, letterSpacing: "0.06em" }}>
                   <span style={{ color: muted }}>DAY {x.day} · {x.dow}</span><span style={{ color: green }}>{x.protein} g</span>
@@ -270,7 +272,7 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
             </div>
           ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24, marginTop: 32 }}>
+        <div className="bb-calendar-details" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 24, marginTop: 32 }}>
           <div style={{ background: "rgb(255,255,255)", borderRadius: 20, padding: 20, border: `1px solid ${line}`, overflowX: "auto" }}>
             <h4 style={{ ...display, fontSize: 20, margin: "0 0 12px" }}>What's in each {d.unit === "bowl" ? "bowl" : "meal"}</h4>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
@@ -284,7 +286,7 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
             <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 10 }}>
               {d.tips.map((t) => <li key={t} style={{ display: "flex", gap: 10 }}><span style={{ color: green, fontWeight: 800 }}>✓</span>{t}</li>)}
             </ul>
-            <button type="button" onClick={() => onOrder(tab)} style={{ marginTop: 18, cursor: "pointer", fontFamily: "inherit", fontSize: 16, padding: "12px 22px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)", fontWeight: 700 }}>Order {plan.name}</button>
+            <Button type="button" onClick={() => onOrder(tab)} style={{ marginTop: 18, cursor: "pointer", fontFamily: "inherit", fontSize: 16, padding: "12px 22px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)", fontWeight: 700 }}>Order {plan.name}</Button>
           </div>
         </div>
         <p style={{ fontSize: 13, color: muted, marginTop: 20 }}>Nutrition values are approximate. Meals contain dairy, nuts and gluten.</p>

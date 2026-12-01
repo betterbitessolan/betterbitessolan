@@ -8,6 +8,7 @@ import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/order
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
 
 export const Route = createFileRoute("/order")({
@@ -96,8 +97,8 @@ function OrderPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "rgb(251,247,239)", color: "rgb(23,48,31)", fontFamily: '"DM Sans", system-ui, sans-serif' }}>
-      <header style={{ maxWidth: 1080, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+    <div className="bb-order-page" style={{ minHeight: "100vh", background: "rgb(251,247,239)", color: "rgb(23,48,31)", fontFamily: '"DM Sans", system-ui, sans-serif' }}>
+      <header className="bb-page-header" style={{ maxWidth: 1080, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
           <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
           <img src={wordmark.url} alt="Better Bites" width={640} height={299} loading="eager" decoding="async" className="bb-wordmark" />
@@ -121,21 +122,21 @@ function OrderPage() {
             <Link to="/" hash="menu" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Browse the menu</Link>
           </div>
         ) : (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
-            <div style={{ flex: "2 1 520px", display: "flex", flexDirection: "column", gap: 24 }}>
+          <div className="bb-order-layout" style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
+            <div className="bb-order-main" style={{ flex: "2 1 520px", display: "flex", flexDirection: "column", gap: 24 }}>
               <section style={card}>
                 <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Items</h2>
                 {items.length === 0 && <p style={{ color: "rgb(90,99,87)" }}>No dishes yet — add one from the menu.</p>}
                 {[...items, ...addons].map((l) => (
-                  <div key={l.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderTop: "1px solid rgb(241,232,216)" }}>
+                  <div key={l.key} className="bb-order-line" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderTop: "1px solid rgb(241,232,216)" }}>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 600 }}><VegMark />{l.name}{l.option ? ` · ${l.option}` : ""}</div>
                       <div style={{ fontSize: 14, color: "rgb(90,99,87)" }}>{l.kind === "addon" ? "Add-on · " : ""}₹{l.price} each</div>
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <button type="button" aria-label={`Remove one ${l.name}`} onClick={() => setQty(l.key, l.qty - 1)} style={qtyBtn}>−</button>
+                    <div className="bb-order-quantity" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <Button type="button" aria-label={`Remove one ${l.name}`} onClick={() => setQty(l.key, l.qty - 1)} style={qtyBtn}>−</Button>
                       <span style={{ minWidth: 20, textAlign: "center", fontWeight: 600 }}>{l.qty}</span>
-                      <button type="button" aria-label={`Add one ${l.name}`} onClick={() => setQty(l.key, l.qty + 1)} style={qtyBtn}>+</button>
+                      <Button type="button" aria-label={`Add one ${l.name}`} onClick={() => setQty(l.key, l.qty + 1)} style={qtyBtn}>+</Button>
                       <span style={{ minWidth: 60, textAlign: "right", fontWeight: 700 }}>₹{l.price * l.qty}</span>
                     </div>
                   </div>
@@ -146,26 +147,26 @@ function OrderPage() {
                 <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Add extras</h2>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {ADDONS.map((a) => (
-                    <button key={a.id} type="button" onClick={() => add({ id: a.id, name: a.name, price: a.price, kind: "addon" })}
+                    <Button key={a.id} type="button" onClick={() => add({ id: a.id, name: a.name, price: a.price, kind: "addon" })}
                       style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, padding: "8px 14px", borderRadius: 999, border: "1px solid rgb(31,90,53)", background: "rgb(230,239,227)", color: "rgb(23,48,31)" }}>
                       + <VegMark />{a.name} ₹{a.price}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </section>
 
-              <section style={card}>
+              <section id="delivery-details" style={card}>
                 <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Delivery details</h2>
                 <div style={{ display: "grid", gap: 12 }}>
-                  <label>Name<input style={input} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-                  <label>Phone<input style={input} value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
-                  <label>Address<textarea style={{ ...input, minHeight: 80 }} value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
+                  <label>Name<input style={input} autoComplete="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
+                  <label>Phone<input style={input} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
+                  <label>Address<textarea style={{ ...input, minHeight: 80 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
                   <label>Cooking request (optional)<input style={input} value={note} maxLength={200} placeholder="e.g. less honey" onChange={(e) => setNote(e.target.value)} /></label>
                 </div>
               </section>
             </div>
 
-            <aside style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
+            <aside className="bb-order-summary" style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
               <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Summary</h2>
               <div style={{ display: "grid", gap: 7, marginBottom: 12 }}>
                 {lines.map((l) => (
@@ -180,7 +181,7 @@ function OrderPage() {
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
               <form onSubmit={async (e) => { e.preventDefault(); setCouponMessage(""); try { const c = await previewCoupon({ data: { code: couponInput, subtotal: total } }); setCoupon(c); setCouponMessage(`${c.code} applied.`); } catch (err) { setCoupon(null); setCouponMessage(err instanceof Error ? err.message : "Coupon unavailable."); } }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
                 <input aria-label="Coupon code" style={input} value={couponInput} maxLength={40} placeholder="Coupon code" onChange={(e) => setCouponInput(e.target.value.toUpperCase())} />
-                <button type="submit" style={{ ...qtyBtn, width: "auto", borderRadius: 12, padding: "0 14px", fontSize: 15 }}>Apply</button>
+                <Button type="submit" style={{ ...qtyBtn, width: "auto", borderRadius: 12, padding: "0 14px", fontSize: 15 }}>Apply</Button>
               </form>
               {couponMessage && <p role="status" style={{ fontSize: 13, margin: "6px 0 0" }}>{couponMessage}</p>}
               <fieldset style={{ border: 0, padding: 0, margin: "12px 0 0", display: "grid", gap: 8 }}>
@@ -189,17 +190,18 @@ function OrderPage() {
                 <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "cod"} onChange={() => setMethod("cod")} /> Cash or UPI on delivery</label>
               </fieldset>
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
-              <button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
+              <Button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
                 {paying ? "Please wait…" : method === "online" ? `Pay ₹${sum.total}` : `Place order · ₹${sum.total}`}
-              </button>
+              </Button>
               <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>{method === "online" ? "Secure payment by Razorpay." : "Pay by cash or UPI when your order arrives."}</p>
               <p style={{ fontSize: 12, color: "rgb(90,99,87)", marginTop: 10 }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
-              <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>
+              <Button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</Button>
             </aside>
           </div>
         )}
       </main>
+      {lines.length > 0 && placed === null && <div className="bb-order-cart"><div><span>{lines.reduce((count, line) => count + line.qty, 0)} items</span><strong>₹{sum.total}</strong></div><Button onClick={() => { document.getElementById('delivery-details')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>Checkout</Button></div>}
       <footer style={{ maxWidth: 1080, margin: "0 auto", padding: "0 24px 36px", fontSize: 13, color: "rgb(90,99,87)" }}>
         <div>© 2026 Better Bites. All rights reserved.</div>
         <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
@@ -209,7 +211,7 @@ function OrderPage() {
   );
 }
 
-const qtyBtn = { cursor: "pointer", width: 32, height: 32, borderRadius: 999, border: "1px solid rgb(214,203,184)", background: "rgb(251,247,239)", fontSize: 18, fontFamily: "inherit", color: "rgb(23,48,31)" } as const;
+const qtyBtn = { cursor: "pointer", width: 44, height: 44, borderRadius: 999, border: "1px solid rgb(214,203,184)", background: "rgb(251,247,239)", fontSize: 18, fontFamily: "inherit", color: "rgb(23,48,31)" } as const;
 const row = { display: "flex", justifyContent: "space-between", padding: "4px 0" } as const;
 
 function loadRazorpay() {

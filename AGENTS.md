@@ -19,3 +19,4 @@
 
 - Sitemap URLs derive from required route-level sitemap decisions; exclude the authenticated subtree, sign-in, redirects, and checkout, and omit lastmod without authoritative page timestamps.
 - App installation is manifest-only, with a shared footer install control and no service worker or offline cache; live menus and prices must not be served from an app-shell cache.
+- Responsive menu browsing uses a shared MenuItemCard and global semantic styles; mobile detail sheets reuse the same live item and cart actions so alternate layouts cannot drift in pricing or options.
