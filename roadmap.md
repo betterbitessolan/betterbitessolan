@@ -24,3 +24,6 @@
 - [x] Add live-catalog launch strip, menu jump links and five-item veg marks
 - [x] Update hero count and add matching visible FAQ / FAQPage data
 - [x] Verify homepage additions and request publishing
+- [ ] Add manifest, round-logo app icons and iOS head tags without offline caching
+- [ ] Add footer installation prompt / iPhone tip and installed-app hiding
+- [ ] Test installation states and request publishing
