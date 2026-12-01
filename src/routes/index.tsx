@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import { catalogOptions } from "@/lib/catalog";
@@ -11,6 +11,8 @@ import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
 import { HomepageFAQ, MobileOrderBar, VegMark } from "@/components/HomepageAdditions";
 import { FAQ_SCHEMA, RESTAURANT_SCHEMA } from "@/lib/homepage";
+import { Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
@@ -53,6 +55,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const headerRef = useRef<HTMLElement>(null);
+  const [navigationOpen, setNavigationOpen] = useState(false);
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
@@ -97,7 +100,8 @@ function Index() {
                   className="bb-wordmark"
                 />
               </a>
-              <nav
+              <Button className="bb-nav-toggle" variant="ghost" size="icon" aria-label={navigationOpen ? "Close navigation" : "Open navigation"} aria-expanded={navigationOpen} aria-controls="main-navigation" onClick={() => setNavigationOpen(!navigationOpen)}>{navigationOpen ? <X /> : <Menu />}</Button>
+              <nav id="main-navigation" data-open={navigationOpen} onClick={() => setNavigationOpen(false)}
                 className="bb-nav flex-wrap items-center [gap:28px] [font-size:16px] [font-weight:500]"
                 style={{ display: "flex" }}
                 aria-label="Main"

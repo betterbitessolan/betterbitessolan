@@ -426,3 +426,26 @@ button { min-width: 44px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* Navigation and controls use explicit dimensions after the imported reset. */
+.bb-nav-toggle { display: none; }
+.bb-menu-tabs button, .bb-add-item, .bb-item-detail-trigger, .bb-nav-toggle { border: 0; }
+.bb-item-detail-trigger { color: transparent; }
+.bb-item-detail-trigger:focus-visible { outline: 2px solid var(--bb-green); outline-offset: -3px; }
+.bb-menu-tabs button { height: auto; }
+.bb-item-sheet { position: fixed !important; bottom: 0; left: 0; right: 0; }
+.bb-item-sheet > button { border: 0; }
+.bb-order-page p, .bb-plans-page p, .bb-homepage p, .bb-order-page label, .bb-plans-page label { font-size: 16px !important; }
+.bb-homepage .bb-compact-nutrition { font-size: 12px !important; }
+.bb-plans-page [role=dialog] button[aria-label=Close] { color: var(--bb-ink); }
+.bb-calendar-details table :where(th,td) { font-size: 16px; }
+.bb-homepage [class*="font-size:14px"], .bb-homepage [class*="font-size:15px"] { font-size: 16px !important; }
+.bb-order-page .bb-order-line > div:first-child > div:last-child { font-size: 16px !important; }
+.bb-order-page .bb-order-summary > div:first-of-type > div { font-size: 16px !important; }
+.bb-plans-page .bb-calendar-grid > div > div > div:not(:first-child) { font-size: 16px !important; }
+@media (max-width:767px) {
+  .bb-site-header { grid-template-columns: minmax(0,1fr) auto; padding: 10px 16px !important; gap: 8px !important; }
+  .bb-nav-toggle { display: inline-flex; width: 44px; height: 44px; color: var(--bb-ink); }
+  .bb-site-header nav { display: none !important; grid-column: 1 / -1; }
+  .bb-site-header nav[data-open=true] { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 12px !important; overflow: visible; }
+  .bb-site-header nav a { white-space: normal; margin: 0; }
+}
