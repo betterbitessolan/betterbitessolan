@@ -10,8 +10,13 @@ import bb9 from "@/assets/menu/bb9.jpg.asset.json";
 import bb10 from "@/assets/menu/bb10.jpg.asset.json";
 import bb11 from "@/assets/menu/bb11.jpg.asset.json";
 import bb12 from "@/assets/menu/bb12.jpg.asset.json";
+import avocadoSandwich from "@/assets/menu/jumbo-avocado-sandwich.webp.asset.json";
+import paneerSandwich from "@/assets/menu/jumbo-paneer-sandwich.webp.asset.json";
+import cornSandwich from "@/assets/menu/jumbo-veg-corn-sandwich.webp.asset.json";
+import paneerWrap from "@/assets/menu/paneer-crunch-wrap.webp.asset.json";
+import cornWrap from "@/assets/menu/veg-corn-burst-wrap.webp.asset.json";
 
-export type Category = "Bowls" | "Rice cakes" | "Sandwiches" | "Subs";
+export type Category = "Bowls" | "Rice cakes" | "Sandwiches" | "Subs" | "Wraps";
 
 export interface MenuItem {
   id: string;
@@ -27,7 +32,16 @@ export interface MenuItem {
   fat?: number | null;
 }
 
+export const NEW_MENU_ITEMS: MenuItem[] = [
+  { id: "jumbo-organic-avocado-sandwich", name: "Jumbo Organic Avocado Sandwich", category: "Sandwiches", price: 240, image: avocadoSandwich.url, description: "Organic avocado spread, lettuce, tomato and red onion on grilled multigrain bread." },
+  { id: "jumbo-paneer-crunch-sandwich", name: "Jumbo Paneer Crunch Sandwich", category: "Sandwiches", price: 200, image: paneerSandwich.url, description: "Grilled paneer cubes, bell peppers, lettuce and creamy sauce." },
+  { id: "jumbo-veg-corn-delight-sandwich", name: "Jumbo Veg & Corn Delight Sandwich", category: "Sandwiches", price: 200, image: cornSandwich.url, description: "Sweet corn, bell peppers, onion, lettuce and creamy sauce." },
+  { id: "paneer-crunch-wrap", name: "Paneer Crunch Wrap", category: "Wraps", price: 160, image: paneerWrap.url, description: "A vegetarian wrap with paneer and crunchy vegetables." },
+  { id: "veg-corn-burst-wrap", name: "Veg & Corn Burst Wrap", category: "Wraps", price: 130, image: cornWrap.url, description: "A vegetarian wrap with sweet corn and vegetables." },
+];
+
 export const MENU: MenuItem[] = [
+  ...NEW_MENU_ITEMS,
   { id: "protein-fruit-bowl", name: "Protein Fruit Bowl", category: "Bowls", price: 200, image: bb10.url, description: "Infused with granola, milk, banana, apple, strawberries, blueberries, peanut butter, almonds and chia seeds." },
   { id: "protein-oats-bowl", name: "Protein Oats Bowl", category: "Bowls", price: 200, image: bb9.url, description: "Rolled protein oats with protein powder, peanut butter, fresh fruits, and crunchy seeds and nuts." },
   { id: "protein-muesli-bowl", name: "Protein Muesli Bowl", category: "Bowls", price: 200, image: bb12.url, description: "A wholesome blend of protein-rich muesli, fresh seasonal fruits, banana, berries, crunchy nuts, chia seeds and milk." },

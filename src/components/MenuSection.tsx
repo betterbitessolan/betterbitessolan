@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { type Category, type MenuItem } from "@/lib/menu";
+import { NEW_MENU_ITEMS, type Category, type MenuItem } from "@/lib/menu";
 import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
-const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Rice cakes"];
+const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
 
 function MenuCard({ item }: { item: MenuItem }) {
   const { add, lines } = useCart();
@@ -34,7 +34,10 @@ function MenuCard({ item }: { item: MenuItem }) {
         />
       </div>
       <div style={{ padding: "20px 20px 22px", gap: 10, display: "flex", flexDirection: "column", flex: "1 1 0%" }}>
-        <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
+        <div className="flex items-center justify-between gap-2">
+          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
+          {NEW_MENU_ITEMS.some(entry => entry.id === item.id) && <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">New</span>}
+        </div>
         <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{item.name}</h3>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
         {item.kcal != null && (
