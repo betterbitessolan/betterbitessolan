@@ -6,7 +6,6 @@ import { PLAN_DETAILS } from "@/lib/plan-details";
 import { catalogOptions } from "@/lib/catalog";
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
-import { SITE_ORIGIN } from "@/lib/public-content";
 
 export const Route = createFileRoute("/subscription")({
   staticData: { sitemap: true },
@@ -18,11 +17,8 @@ export const Route = createFileRoute("/subscription")({
       { property: "og:title", content: "Gym Lovers Monthly Meal Plan — Better Bites" },
       { property: "og:description", content: "Protein bowls, PB sandwiches and rice cakes on a 26-day plan, delivered fresh across Solan." },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: `${SITE_ORIGIN}/subscription` },
-      { property: "og:site_name", content: "Better Bites" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: `${SITE_ORIGIN}/subscription` }],
   }),
   component: SubscriptionPage,
 });
