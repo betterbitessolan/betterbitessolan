@@ -10,6 +10,7 @@ import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
 import { HomepageFAQ, MobileOrderBar } from "@/components/HomepageAdditions";
 import { FAQ_SCHEMA } from "@/lib/homepage";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
 
@@ -258,6 +259,7 @@ function Index() {
               >
                 <div>© 2026 Better Bites. All rights reserved.</div>
                 <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
+                <InstallAppButton />
               </div>
             </footer>
             <MobileOrderBar />

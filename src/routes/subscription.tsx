@@ -7,6 +7,7 @@ import { catalogOptions } from "@/lib/catalog";
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 export const Route = createFileRoute("/subscription")({
   staticData: { sitemap: true },
@@ -131,6 +132,7 @@ function SubscriptionPage() {
       <footer style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px 36px", fontSize: 13, color: muted }}>
         <div>© 2026 Better Bites. All rights reserved.</div>
         <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
+        <InstallAppButton />
       </footer>
 
       {plan && (

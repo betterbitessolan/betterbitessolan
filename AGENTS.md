@@ -18,3 +18,4 @@
 - Orders and store management share the authenticated /admin panel; legacy /staff redirects there. Order RPCs independently require a server-validated admin role, with no PIN fallback.
 
 - Sitemap URLs derive from required route-level sitemap decisions; exclude the authenticated subtree, sign-in, redirects, and checkout, and omit lastmod without authoritative page timestamps.
+- App installation is manifest-only, with a shared footer install control and no service worker or offline cache; live menus and prices must not be served from an app-shell cache.

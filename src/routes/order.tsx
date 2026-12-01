@@ -7,6 +7,7 @@ import { previewCoupon } from "@/lib/orders.functions";
 import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/orders.functions";
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 export const Route = createFileRoute("/order")({
   staticData: { sitemap: false },
@@ -196,6 +197,7 @@ function OrderPage() {
       <footer style={{ maxWidth: 1080, margin: "0 auto", padding: "0 24px 36px", fontSize: 13, color: "rgb(90,99,87)" }}>
         <div>© 2026 Better Bites. All rights reserved.</div>
         <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
+        <InstallAppButton />
       </footer>
     </div>
   );
