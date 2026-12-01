@@ -247,7 +247,7 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(150px,1fr))", gap: 10 }}>
           {d.days.map((x) => (
             <div key={x.day} style={{ background: "rgb(255,255,255)", borderRadius: 16, overflow: "hidden", border: `1px solid ${line}` }}>
-              <img src={img(x.id)} alt={x.meal} loading="lazy" style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />
+              <img src={img(x.id)} alt={x.meal} loading="eager" decoding="async" width={320} height={200} onError={(e) => { const el = e.currentTarget; if (el.dataset["retried"]) return; el.dataset["retried"] = "1"; el.src = `${img(x.id)}${img(x.id).includes("?") ? "&" : "?"}r=1`; }} style={{ width: "100%", aspectRatio: "16/10", objectFit: "cover", display: "block" }} />
               <div style={{ padding: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 800, letterSpacing: "0.06em" }}>
                   <span style={{ color: muted }}>DAY {x.day} · {x.dow}</span><span style={{ color: green }}>{x.protein} g</span>
