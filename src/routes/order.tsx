@@ -110,6 +110,7 @@ function OrderPage() {
           <div style={{ ...card, textAlign: "center" }}>
             <h2 style={{ ...display, fontSize: 28, margin: "0 0 8px" }}>Thank you! Your order is placed.</h2>
             <p style={{ fontSize: 18, margin: "0 0 16px" }}>{paidOnline ? `Payment of ₹${placed} received. We'll call you if we need anything.` : `Please keep ₹${placed} ready — pay by cash or UPI on delivery. We'll call you if we need anything.`}</p>
+            <p style={{ fontSize: 13, color: "rgb(90,99,87)", margin: "0 0 16px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
             <Link to="/" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Back to home</Link>
           </div>
         ) : lines.length === 0 ? (
@@ -186,11 +187,16 @@ function OrderPage() {
                 {paying ? "Please wait…" : method === "online" ? `Pay ₹${sum.total}` : `Place order · ₹${sum.total}`}
               </button>
               <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>{method === "online" ? "Secure payment by Razorpay." : "Pay by cash or UPI when your order arrives."}</p>
+              <p style={{ fontSize: 12, color: "rgb(90,99,87)", marginTop: 10 }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
               <button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</button>
             </aside>
           </div>
         )}
       </main>
+      <footer style={{ maxWidth: 1080, margin: "0 auto", padding: "0 24px 36px", fontSize: 13, color: "rgb(90,99,87)" }}>
+        <div>© 2026 Better Bites. All rights reserved.</div>
+        <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
+      </footer>
     </div>
   );
 }

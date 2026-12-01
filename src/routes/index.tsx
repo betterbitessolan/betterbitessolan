@@ -252,7 +252,8 @@ function Index() {
                 className="max-w-[1240px] [padding:0px_24px_36px] [font-size:14px] [color:rgb(90,_99,_87)]"
                 style={{ margin: "0px auto" }}
               >
-                © 2026 Better Bites. All rights reserved.
+                <div>© 2026 Better Bites. All rights reserved.</div>
+                <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
               </div>
             </footer>
           </div>
