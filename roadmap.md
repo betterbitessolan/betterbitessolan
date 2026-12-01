@@ -26,4 +26,4 @@
 - [x] Verify homepage additions and request publishing
 - [x] Add manifest, round-logo app icons and iOS head tags without offline caching
 - [x] Add footer installation prompt / iPhone tip and installed-app hiding
-- [ ] Test installation states and request publishing
+- [x] Test installation states and request publishing
