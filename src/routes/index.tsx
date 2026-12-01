@@ -9,7 +9,7 @@ import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
 
-const ogVideoUrl = `https://betterbitessolan.lovable.app${ogPreview.url}`;
+const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
@@ -27,8 +27,8 @@ export const Route = createFileRoute("/")({
         content:
           "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered in Solan.",
       },
-      { property: "og:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
-      { name: "twitter:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
+      { property: "og:image", content: "https://dailybetterbites.com/better-bites-protein-bowl.jpg" },
+      { name: "twitter:image", content: "https://dailybetterbites.com/better-bites-protein-bowl.jpg" },
       { property: "og:video", content: ogVideoUrl },
       { property: "og:video:secure_url", content: ogVideoUrl },
       { property: "og:video:type", content: "video/mp4" },
@@ -37,6 +37,37 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://dailybetterbites.com/" }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        name: "Better Bites",
+        url: "https://dailybetterbites.com",
+        telephone: "+917018614926",
+        servesCuisine: "healthy food",
+        priceRange: "Rs",
+        areaServed: { "@type": "City", name: "Solan" },
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Solan",
+          addressRegion: "Himachal Pradesh",
+          addressCountry: "IN",
+        },
+        openingHoursSpecification: [{
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          opens: "07:30",
+          closes: "19:30",
+        }],
+        sameAs: [
+          "https://instagram.com/betterbites_solan",
+          "https://zomato.onelink.me/xqzv/dbf351gm",
+          "https://www.swiggy.com/menu/1482686?source=sharing",
+        ],
+      }),
+    }],
   }),
   staticData: { sitemap: true, importedDocument: { html: { lang: "en" }, body: {} } },
   component: Index,
@@ -202,7 +233,7 @@ function Index() {
                       Contact
                     </strong>
                     <a
-                      href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order."
+                      href="https://wa.me/917018614926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order."
                       rel="noopener"
                       target="_blank"
                     >
