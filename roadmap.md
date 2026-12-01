@@ -33,3 +33,8 @@
 - [x] Add four live-catalog combos with Breakfast/Snacking groups, exact prices, savings and calculated nutrition
 - [x] Add the Combos homepage section/filter and verify cart and server-priced checkout
 - [x] Run tests/build checks, browser-check the combos, and request publishing
+- [ ] Polish all pages for phone, tablet and desktop without changing content/pricing
+- [ ] Add mobile sticky category tabs, search, grouped lists and item detail sheets
+- [ ] Add swipeable launches/combos and thumb-friendly cart/checkout controls
+- [ ] Verify 360px, 390px, 768px and 1280px layouts and customer ordering; run tests
+- [ ] Request publishing after the responsive checks
