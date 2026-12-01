@@ -2,17 +2,22 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import { catalogOptions } from "@/lib/catalog";
 import logo from "@/assets/logo.jpg.asset.json";
-import bestProtein from "@/assets/best-protein-bowl.jpg";
-import bestChia from "@/assets/best-chia.jpg";
-import bestChoco from "@/assets/best-choco-oats.jpg";
+import bestProtein400 from "@/assets/hero/protein-bowl-400.webp";
+import bestProtein800 from "@/assets/hero/protein-bowl-800.webp";
+import bestChia400 from "@/assets/hero/chia-bowl-400.webp";
+import bestChia800 from "@/assets/hero/chia-bowl-800.webp";
+import bestChoco400 from "@/assets/hero/chocolate-oats-400.webp";
+import bestChoco800 from "@/assets/hero/chocolate-oats-800.webp";
 import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
+import { PublicFooter } from "@/components/PublicFooter";
+import { homeStructuredData, SITE_ORIGIN } from "@/lib/public-content";
 
-const ogVideoUrl = `https://betterbitessolan.lovable.app${ogPreview.url}`;
+const ogVideoUrl = `${SITE_ORIGIN}${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Better Bites — Healthy bowls, rice cakes & sandwiches" },
       {
@@ -26,15 +31,42 @@ export const Route = createFileRoute("/")({
         content:
           "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered in Solan.",
       },
-      { property: "og:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
-      { name: "twitter:image", content: "https://betterbitessolan.lovable.app/better-bites-protein-bowl.jpg" },
+      { property: "og:image", content: `${SITE_ORIGIN}/better-bites-protein-bowl.jpg` },
+      { name: "twitter:image", content: `${SITE_ORIGIN}/better-bites-protein-bowl.jpg` },
       { property: "og:video", content: ogVideoUrl },
       { property: "og:video:secure_url", content: ogVideoUrl },
       { property: "og:video:type", content: "video/mp4" },
       { property: "og:video:width", content: "1200" },
       { property: "og:video:height", content: "630" },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE_ORIGIN}/` },
+      { property: "og:site_name", content: "Better Bites" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [
+      { rel: "canonical", href: `${SITE_ORIGIN}/` },
+      {
+        rel: "preload",
+        as: "image",
+        href: bestProtein800,
+        imageSrcSet: `${bestProtein400} 400w, ${bestProtein800} 800w`,
+        imageSizes: "(max-width: 768px) calc(100vw - 48px), 560px",
+        fetchpriority: "high",
+        type: "image/webp",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        href: "/site-assets/5f754c3adb80dac9.woff2",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: homeStructuredData(loaderData?.items ?? [], logo.url),
+      },
     ],
   }),
   staticData: { sitemap: true, importedDocument: { html: { lang: "en" }, body: {} } },
@@ -156,58 +188,7 @@ function Index() {
             <AddOnsSection />
             <CartButton />
             <ImportedSectionHungryForSomethingBetter />
-            <footer className="[border-top:1px_solid_rgb(228,_218,_202)]" id="contact">
-              <div
-                className="max-w-[1240px] [padding:48px_24px] flex-wrap justify-between [gap:32px]"
-                style={{ margin: "0px auto", display: "flex" }}
-              >
-                <div className="flex-col [gap:10px] max-w-[320px]" style={{ display: "flex" }}>
-                  <span
-                    className="[font-weight:800] [font-size:24px] [letter-spacing:-0.02em]"
-                    style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
-                  >
-                    Better Bites
-                  </span>
-                  <span className="[font-size:15px] [color:rgb(90,_99,_87)] [line-height:1.6]">
-                    Clean food. Good mood. A healthy cloud kitchen serving fresh bowls, rice cakes and sandwiches.
-                  </span>
-                </div>
-                <div className="flex-wrap [gap:56px]" style={{ display: "flex" }}>
-                  <div className="flex-col [gap:10px] [font-size:15px]" style={{ display: "flex" }}>
-                    <strong className="[font-size:13px] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">
-                      Explore
-                    </strong>
-                    <a href="#menu">Menu</a>
-                    <a href="#how">How it works</a>
-                    <a href="#addons">Add-ons</a>
-                  </div>
-                  <div className="flex-col [gap:10px] [font-size:15px]" style={{ display: "flex" }}>
-                    <strong className="[font-size:13px] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">
-                      Contact
-                    </strong>
-                    <a
-                      href="https://wa.me/919816214926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order."
-                      rel="noopener"
-                      target="_blank"
-                    >
-                      WhatsApp +91 70186 14926
-                    </a>
-                    <a href="https://instagram.com/betterbites_solan" rel="noopener" target="_blank">
-                      Instagram @betterbites_solan
-                    </a>
-                    <a href="https://zomato.onelink.me/xqzv/dbf351gm" rel="noopener" target="_blank">
-                      Zomato: Better Bites, Solan
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <div
-                className="max-w-[1240px] [padding:0px_24px_36px] [font-size:14px] [color:rgb(90,_99,_87)]"
-                style={{ margin: "0px auto" }}
-              >
-                © 2026 Better Bites. All rights reserved.
-              </div>
-            </footer>
+            <PublicFooter />
           </div>
         </div>
       </div>
@@ -336,7 +317,14 @@ function ImportedSectionHealthyFoodThatActually() {
           <img
             className="[width:100%] object-cover"
             style={{ height: "100%", display: "block" }}
-            src={bestProtein}
+            src={bestProtein800}
+            srcSet={`${bestProtein400} 400w, ${bestProtein800} 800w`}
+            sizes="(max-width: 768px) calc(100vw - 48px), 560px"
+            width={800}
+            height={400}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             alt="Protein fruit bowl with Greek yogurt, strawberries, blueberries, banana and nuts"
           />
           <div
@@ -369,7 +357,13 @@ function ImportedSectionHealthyFoodThatActually() {
           <img
             className="[width:100%] object-cover"
             style={{ height: "100%", display: "block" }}
-            src={bestChia}
+            src={bestChia800}
+            srcSet={`${bestChia400} 400w, ${bestChia800} 800w`}
+            sizes="(max-width: 768px) calc(50vw - 32px), 280px"
+            width={800}
+            height={800}
+            loading="lazy"
+            decoding="async"
             alt="Chia pudding fruit bowl in a glass jar"
           />
         </div>
@@ -380,7 +374,13 @@ function ImportedSectionHealthyFoodThatActually() {
           <img
             className="[width:100%] object-cover"
             style={{ height: "100%", display: "block" }}
-            src={bestChoco}
+            src={bestChoco800}
+            srcSet={`${bestChoco400} 400w, ${bestChoco800} 800w`}
+            sizes="(max-width: 768px) calc(50vw - 32px), 280px"
+            width={800}
+            height={800}
+            loading="lazy"
+            decoding="async"
             alt="Chocolate oats fruit bowl with chocolate drizzle"
           />
         </div>

@@ -6,6 +6,7 @@ import { catalogOptions, useCatalog } from "@/lib/catalog";
 import { previewCoupon } from "@/lib/orders.functions";
 import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
+import { SITE_ORIGIN } from "@/lib/public-content";
 
 export const Route = createFileRoute("/order")({
   staticData: { sitemap: false },
@@ -18,8 +19,11 @@ export const Route = createFileRoute("/order")({
       { property: "og:title", content: "Your order — Better Bites" },
       { property: "og:description", content: "Review your Better Bites order and place it for delivery." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE_ORIGIN}/order` },
+      { property: "og:site_name", content: "Better Bites" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: `${SITE_ORIGIN}/order` }],
   }),
   component: OrderPage,
 });
