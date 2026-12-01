@@ -16,7 +16,7 @@ import cornSandwich from "@/assets/menu/jumbo-veg-corn-sandwich.webp.asset.json"
 import paneerWrap from "@/assets/menu/paneer-crunch-wrap.webp.asset.json";
 import cornWrap from "@/assets/menu/veg-corn-burst-wrap.webp.asset.json";
 
-export type Category = "Bowls" | "Rice cakes" | "Sandwiches" | "Subs" | "Wraps";
+export type Category = "Bowls" | "Rice cakes" | "Sandwiches" | "Subs" | "Wraps" | "Combos";
 
 export interface MenuItem {
   id: string;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { NEW_MENU_ITEMS, type Category, type MenuItem } from "@/lib/menu";
+import { COMBO_GROUPS, getComboItems, type ComboItem } from "@/lib/combos";
 import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
@@ -8,12 +9,14 @@ import { VegMark } from "@/components/HomepageAdditions";
 import { getLaunchItems } from "@/lib/homepage";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
-const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
+const FILTERS: ("All" | Category)[] = ["All", "Combos", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
+const cardGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 24 };
 
 function MenuCard({ item }: { item: MenuItem }) {
   const { add, lines } = useCart();
   const [option, setOption] = useState(item.options?.[0]);
   const inCart = lines.filter((l) => l.id === item.id).reduce((s, l) => s + l.qty, 0);
+  const combo = "comboGroup" in item ? item as ComboItem : null;
   return (
     <article
       id={`menu-item-${item.id}`}
@@ -41,6 +44,7 @@ function MenuCard({ item }: { item: MenuItem }) {
         <div className="flex items-center justify-between gap-2">
           <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
           {NEW_MENU_ITEMS.some(entry => entry.id === item.id) && <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">New</span>}
+          {combo && <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">Save ₹{combo.originalPrice - combo.price}</span>}
         </div>
         <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}><VegMark />{item.name}</h3>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
@@ -81,7 +85,10 @@ function MenuCard({ item }: { item: MenuItem }) {
           </div>
         )}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 6 }}>
-          <span style={{ ...display, fontWeight: 700, fontSize: 22 }}>₹{item.price}</span>
+          <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <span style={{ ...display, fontWeight: 700, fontSize: 22 }}>₹{item.price}</span>
+            {combo && <span style={{ fontSize: 15, color: "rgb(90,99,87)", textDecoration: "line-through" }}>₹{combo.originalPrice}</span>}
+          </span>
           <button
             type="button"
             className="bb-btn hover:-translate-y-px"
@@ -100,7 +107,10 @@ function MenuCard({ item }: { item: MenuItem }) {
 export function MenuSection() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const { menu } = useCatalog();
-  const items = filter === "All" ? menu : menu.filter((m) => m.category === filter);
+  const regularItems = menu.filter(item => item.category !== "Combos");
+  const combos = getComboItems(menu);
+  const items = filter === "All" ? regularItems : filter === "Combos" ? [] : regularItems.filter((m) => m.category === filter);
+  const showCombos = filter === "All" || filter === "Combos";
   return (
     <>
       <section className="bb-launches" aria-labelledby="launch-heading">
@@ -148,11 +158,22 @@ export function MenuSection() {
           ))}
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 24 }}>
+      {items.length > 0 && <div style={cardGrid}>
         {items.map((i) => (
           <MenuCard key={i.id} item={i} />
         ))}
-      </div>
+      </div>}
+      {showCombos && <section id="combos" aria-labelledby="combos-heading" style={{ display: "grid", gap: 24 }}>
+        <h2 id="combos-heading" style={{ ...display, margin: 0, fontWeight: 800, fontSize: "clamp(30px,3vw,42px)", lineHeight: 1.08, letterSpacing: "-0.03em" }}>Combos</h2>
+        {COMBO_GROUPS.map(group => (
+          <section key={group} aria-labelledby={`combo-${group.toLowerCase()}-heading`} style={{ display: "grid", gap: 16 }}>
+            <h3 id={`combo-${group.toLowerCase()}-heading`} style={{ ...display, margin: 0, fontSize: 24, fontWeight: 700 }}>{group}</h3>
+            <div style={cardGrid}>
+              {combos.filter(combo => combo.comboGroup === group).map(combo => <MenuCard key={combo.id} item={combo} />)}
+            </div>
+          </section>
+        ))}
+      </section>}
       <p style={{ margin: 0, fontSize: 13, color: "rgb(90,99,87)" }}>Nutrition values are approximate.</p>
     </section>
     </>

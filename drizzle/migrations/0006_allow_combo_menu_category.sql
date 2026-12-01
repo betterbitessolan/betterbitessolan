@@ -1,0 +1,2 @@
+ALTER TABLE public.menu_items DROP CONSTRAINT menu_items_category_check;
+ALTER TABLE public.menu_items ADD CONSTRAINT menu_items_category_check CHECK (category IN ('Bowls', 'Rice cakes', 'Sandwiches', 'Subs', 'Wraps', 'Combos', 'Add-ons'));
