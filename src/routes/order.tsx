@@ -148,7 +148,7 @@ function OrderPage() {
                   {ADDONS.map((a) => (
                     <button key={a.id} type="button" onClick={() => add({ id: a.id, name: a.name, price: a.price, kind: "addon" })}
                       style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, padding: "8px 14px", borderRadius: 999, border: "1px solid rgb(31,90,53)", background: "rgb(230,239,227)", color: "rgb(23,48,31)" }}>
-                      + {a.name} ₹{a.price}
+                      + <VegMark />{a.name} ₹{a.price}
                     </button>
                   ))}
                 </div>

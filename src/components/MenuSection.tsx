@@ -127,6 +127,7 @@ export function MenuSection() {
           <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>The menu</span>
           <h2 style={{ ...display, margin: 0, fontWeight: 800, fontSize: "clamp(34px,4vw,52px)", lineHeight: 1.04, letterSpacing: "-0.03em" }}>Fresh bowls, happier moods.</h2>
           <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "rgb(79,90,76)" }}>Everything is made to order. Macros on every item — eat clean, train hard.</p>
+          <p style={{ margin: 0, display: "flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: "rgb(31,90,53)" }}><VegMark />All our food is vegetarian</p>
           <ul aria-label="Our promise" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
             {["0% Preservatives", "No refined sugar", "Macros on every item", "Made fresh daily", "Gym-bag ready"].map((t) => (
               <li key={t} style={{ fontSize: 13, fontWeight: 700, padding: "6px 12px", borderRadius: 999, background: t.startsWith("0%") ? "rgb(31,90,53)" : "rgb(230,239,227)", color: t.startsWith("0%") ? "rgb(255,255,255)" : "rgb(23,48,31)" }}>{t}</li>

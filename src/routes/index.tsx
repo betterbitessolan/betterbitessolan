@@ -380,7 +380,7 @@ function ImportedSectionHealthyFoodThatActually() {
                 className="[font-weight:700] [font-size:18px]"
                 style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
               >
-                Protein Fruit Bowl
+                <VegMark />Protein Fruit Bowl
               </span>
             </div>
             <span

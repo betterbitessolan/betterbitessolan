@@ -16,10 +16,13 @@ describe('homepage ordering additions', () => {
     expect(getLaunchItems(live.slice(1))).toHaveLength(4);
     expect(getLaunchItems([])).toEqual([]);
   });
-  it('limits vegetarian marks to the five specified new items', () => {
+  it('limits launch badges to the five specified new items', () => {
     for (const id of ['jumbo-organic-avocado-sandwich', 'jumbo-paneer-crunch-sandwich', 'jumbo-veg-corn-delight-sandwich', 'paneer-crunch-wrap', 'veg-corn-burst-wrap']) {
       expect(isLaunchItem(id)).toBe(true);
     }
     expect(isLaunchItem('protein-fruit-bowl')).toBe(false);
+  });
+  it('declares the restaurant menu suitable for a vegetarian diet', () => {
+    expect(RESTAURANT_SCHEMA.suitableForDiet).toBe('https://schema.org/VegetarianDiet');
   });
 });
