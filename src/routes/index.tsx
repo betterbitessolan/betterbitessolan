@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
 import { catalogOptions } from "@/lib/catalog";
@@ -10,6 +11,8 @@ import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
 import { HomepageFAQ, MobileOrderBar, VegMark } from "@/components/HomepageAdditions";
 import { FAQ_SCHEMA, RESTAURANT_SCHEMA } from "@/lib/homepage";
+import { Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
@@ -51,6 +54,17 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const headerRef = useRef<HTMLElement>(null);
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const update = () => document.documentElement.style.setProperty('--bb-header-height', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <style>{capturedCSS}</style>
@@ -60,8 +74,8 @@ function Index() {
             className="[color:rgb(23,_48,_31)] [min-height:100vh]"
             style={{ fontFamily: '"DM Sans", system-ui, sans-serif', background: "rgb(251, 247, 239)" }}
           >
-            <header
-              className="max-w-[1240px] [padding:22px_24px] flex-wrap items-center justify-between [gap:16px]"
+            <header ref={headerRef}
+              className="bb-site-header max-w-[1240px] [padding:22px_24px] flex-wrap items-center justify-between [gap:16px]"
               style={{ margin: "0px auto", display: "flex" }}
             >
               <a
@@ -86,7 +100,8 @@ function Index() {
                   className="bb-wordmark"
                 />
               </a>
-              <nav
+              <Button className="bb-nav-toggle" variant="ghost" size="icon" aria-label={navigationOpen ? "Close navigation" : "Open navigation"} aria-expanded={navigationOpen} aria-controls="main-navigation" onClick={() => setNavigationOpen(!navigationOpen)}>{navigationOpen ? <X /> : <Menu />}</Button>
+              <nav id="main-navigation" data-open={navigationOpen} onClick={() => setNavigationOpen(false)}
                 className="bb-nav flex-wrap items-center [gap:28px] [font-size:16px] [font-weight:500]"
                 style={{ display: "flex" }}
                 aria-label="Main"
@@ -247,7 +262,7 @@ function Index() {
 function ImportedSectionHealthyFoodThatActually() {
   return (
     <section
-      className="max-w-[1240px] [padding:40px_24px_72px] flex-wrap items-center [gap:56px]"
+      className="bb-hero max-w-[1240px] [padding:40px_24px_72px] flex-wrap items-center [gap:56px]"
       style={{ margin: "0px auto", display: "flex" }}
       id="top"
     >
@@ -355,7 +370,7 @@ function ImportedSectionHealthyFoodThatActually() {
         </div>
       </div>
       <div
-        className="[flex:1_1_460px] [min-width:0px] [grid-template-columns:repeat(2,_minmax(0px,_1fr))] [gap:16px]"
+        className="bb-hero-media [flex:1_1_460px] [min-width:0px] [grid-template-columns:repeat(2,_minmax(0px,_1fr))] [gap:16px]"
         style={{ display: "grid" }}
       >
         <div
@@ -365,6 +380,7 @@ function ImportedSectionHealthyFoodThatActually() {
           <img
             className="[width:100%] object-cover"
             style={{ height: "100%", display: "block" }}
+            width={1024} height={1024} loading="eager" decoding="async" fetchPriority="high"
             src={bestProtein}
             alt="Protein fruit bowl with Greek yogurt, strawberries, blueberries, banana and nuts"
           />
@@ -398,6 +414,7 @@ function ImportedSectionHealthyFoodThatActually() {
           <img
             className="[width:100%] object-cover"
             style={{ height: "100%", display: "block" }}
+            width={1024} height={1024} loading="lazy" decoding="async"
             src={bestChia}
             alt="Chia pudding fruit bowl in a glass jar"
           />
@@ -409,6 +426,7 @@ function ImportedSectionHealthyFoodThatActually() {
           <img
             className="[width:100%] object-cover"
             style={{ height: "100%", display: "block" }}
+            width={1024} height={1024} loading="lazy" decoding="async"
             src={bestChoco}
             alt="Chocolate oats fruit bowl with chocolate drizzle"
           />

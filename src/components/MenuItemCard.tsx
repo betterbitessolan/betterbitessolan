@@ -1,0 +1,51 @@
+import { useState } from 'react';
+import type { MenuItem } from '@/lib/menu';
+import { NEW_MENU_ITEMS } from '@/lib/menu';
+import type { ComboItem } from '@/lib/combos';
+import { useCart } from '@/lib/cart';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { VegMark } from '@/components/HomepageAdditions';
+
+function Nutrition({ item }: { item: MenuItem }) {
+  if (item.kcal == null) return null;
+  return <div className="bb-nutrition" aria-label="Nutrition per serving">
+    {[{ value: item.kcal, label: 'kcal' }, { value: `${item.protein ?? 0}g`, label: 'Protein' }, { value: `${item.carbs ?? 0}g`, label: 'Carbs' }, { value: `${item.fat ?? 0}g`, label: 'Good fat' }].map(n => <div key={n.label}><strong>{n.value}</strong><span>{n.label}</span></div>)}
+  </div>;
+}
+
+export function MenuItemCard({ item }: { item: MenuItem }) {
+  const { add, lines } = useCart();
+  const [option, setOption] = useState(item.options?.[0]);
+  const [open, setOpen] = useState(false);
+  const qty = lines.filter(l => l.id === item.id).reduce((sum, l) => sum + l.qty, 0);
+  const combo = 'comboGroup' in item ? item as ComboItem : null;
+  const addItem = () => add({ id: item.id, name: item.name, price: item.price, kind: 'item', option });
+  const choices = item.options && <div className="bb-base-options" role="radiogroup" aria-label="Choose base">{item.options.map(o => <Button key={o} variant={option === o ? 'default' : 'outline'} role="radio" aria-checked={option === o} onClick={() => setOption(o)}>{o}</Button>)}</div>;
+  const price = <span className="bb-item-price"><strong>₹{item.price}</strong>{combo && <del>₹{combo.originalPrice}</del>}</span>;
+  const badges = <div className="bb-item-badges"><span className="bb-item-category">{item.category}</span>{NEW_MENU_ITEMS.some(i => i.id === item.id) && <span className="bb-item-badge">New</span>}{combo && <span className="bb-item-badge">Save ₹{combo.originalPrice - combo.price}</span>}</div>;
+  return <>
+    <article id={`menu-item-${item.id}`} className="bb-card bb-menu-card">
+      <div className="bb-item-photo"><img src={item.image} alt={item.name} width={540} height={540} loading="lazy" decoding="async" onError={e => { const img = e.currentTarget; if (img.dataset['retried']) return; img.dataset['retried'] = '1'; img.src = `${item.image}${item.image.includes('?') ? '&' : '?'}r=1`; }} /></div>
+      <div className="bb-item-body">
+        {badges}
+        <h3><VegMark />{item.name}</h3>
+        <p className="bb-item-description">{item.description}</p>
+        <div className="bb-card-nutrition"><Nutrition item={item} /></div>
+        {item.kcal != null && <p className="bb-compact-nutrition" aria-label="Nutrition per serving">{item.kcal} kcal · P {item.protein ?? 0}g · C {item.carbs ?? 0}g · F {item.fat ?? 0}g</p>}
+        <div className="bb-card-options">{choices}</div>
+        <div className="bb-item-actions">{price}<Button className="bb-add-item" variant={qty ? 'default' : 'secondary'} aria-label={`Add ${item.name} to order`} onClick={() => { if (item.options?.length && window.matchMedia('(max-width: 767px)').matches) setOpen(true); else addItem(); }}>{qty ? `Added · ${qty}` : '+ Add'}</Button></div>
+      </div>
+      <Button variant="ghost" className="bb-item-detail-trigger" aria-label={`View details for ${item.name}`} onClick={() => setOpen(true)} />
+    </article>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetContent side="bottom" className="bb-item-sheet">
+        <img src={item.image} alt={item.name} width={540} height={540} loading="lazy" decoding="async" />
+        <SheetHeader><SheetTitle><VegMark />{item.name}</SheetTitle><SheetDescription>{item.description}</SheetDescription></SheetHeader>
+        {badges}<Nutrition item={item} />{choices}
+        <div className="bb-item-actions">{price}<Button className="bb-add-item" onClick={addItem} aria-label={`Add ${item.name} to order`}>{qty ? `Added · ${qty}` : '+ Add'}</Button></div>
+        <p className="bb-nutrition-note">Nutrition values are approximate.</p>
+      </SheetContent>
+    </Sheet>
+  </>;
+}
