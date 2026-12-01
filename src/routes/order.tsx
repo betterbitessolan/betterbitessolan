@@ -8,6 +8,7 @@ import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/order
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { VegMark } from "@/components/HomepageAdditions";
 
 export const Route = createFileRoute("/order")({
   staticData: { sitemap: false },
@@ -128,7 +129,7 @@ function OrderPage() {
                 {[...items, ...addons].map((l) => (
                   <div key={l.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 0", borderTop: "1px solid rgb(241,232,216)" }}>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600 }}>{l.name}{l.option ? ` · ${l.option}` : ""}</div>
+                      <div style={{ fontWeight: 600 }}><VegMark />{l.name}{l.option ? ` · ${l.option}` : ""}</div>
                       <div style={{ fontSize: 14, color: "rgb(90,99,87)" }}>{l.kind === "addon" ? "Add-on · " : ""}₹{l.price} each</div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -147,7 +148,7 @@ function OrderPage() {
                   {ADDONS.map((a) => (
                     <button key={a.id} type="button" onClick={() => add({ id: a.id, name: a.name, price: a.price, kind: "addon" })}
                       style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, padding: "8px 14px", borderRadius: 999, border: "1px solid rgb(31,90,53)", background: "rgb(230,239,227)", color: "rgb(23,48,31)" }}>
-                      + {a.name} ₹{a.price}
+                      + <VegMark />{a.name} ₹{a.price}
                     </button>
                   ))}
                 </div>
@@ -166,6 +167,11 @@ function OrderPage() {
 
             <aside style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
               <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Summary</h2>
+              <div style={{ display: "grid", gap: 7, marginBottom: 12 }}>
+                {lines.map((l) => (
+                  <div key={l.key} style={{ fontSize: 14 }}><VegMark />{l.name}{l.option ? ` · ${l.option}` : ""} × {l.qty}</div>
+                ))}
+              </div>
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
               {sum.discount > 0 && <div style={row}><span>Discount ({sum.coupon_code})</span><span>−₹{sum.discount}</span></div>}
               {sum.service_charge > 0 && <div style={row}><span>Service charge</span><span>₹{sum.service_charge}</span></div>}

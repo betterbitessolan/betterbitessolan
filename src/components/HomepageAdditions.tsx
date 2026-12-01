@@ -2,7 +2,27 @@ import { Button } from '@/components/ui/button';
 import { HOMEPAGE_FAQS, ORDER_CHANNELS } from '@/lib/homepage';
 
 export function VegMark() {
-  return <span className="bb-veg-mark" role="img" aria-label="Vegetarian"><span /></span>;
+  return (
+    <span
+      className="bb-veg-mark"
+      role="img"
+      aria-label="Vegetarian"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 14,
+        height: 14,
+        border: "1.5px solid var(--bb-green, rgb(31, 90, 53))",
+        verticalAlign: "baseline",
+        marginRight: 7,
+        flex: "none",
+        boxSizing: "border-box",
+      }}
+    >
+      <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--bb-green, rgb(31, 90, 53))" }} />
+    </span>
+  );
 }
 
 export function MobileOrderBar() {

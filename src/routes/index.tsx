@@ -8,8 +8,8 @@ import bestChia from "@/assets/best-chia.jpg";
 import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
-import { HomepageFAQ, MobileOrderBar } from "@/components/HomepageAdditions";
-import { FAQ_SCHEMA } from "@/lib/homepage";
+import { HomepageFAQ, MobileOrderBar, VegMark } from "@/components/HomepageAdditions";
+import { FAQ_SCHEMA, RESTAURANT_SCHEMA } from "@/lib/homepage";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
@@ -43,33 +43,7 @@ export const Route = createFileRoute("/")({
     links: [{ rel: "canonical", href: "https://dailybetterbites.com/" }],
     scripts: [{
       type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Restaurant",
-        name: "Better Bites",
-        url: "https://dailybetterbites.com",
-        telephone: "+917018614926",
-        servesCuisine: "healthy food",
-        priceRange: "Rs",
-        areaServed: { "@type": "City", name: "Solan" },
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: "Solan",
-          addressRegion: "Himachal Pradesh",
-          addressCountry: "IN",
-        },
-        openingHoursSpecification: [{
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-          opens: "07:30",
-          closes: "19:30",
-        }],
-        sameAs: [
-          "https://instagram.com/betterbites_solan",
-          "https://zomato.onelink.me/xqzv/dbf351gm",
-          "https://www.swiggy.com/menu/1482686?source=sharing",
-        ],
-      }),
+      children: JSON.stringify(RESTAURANT_SCHEMA),
     }, { type: "application/ld+json", children: JSON.stringify(FAQ_SCHEMA) }],
   }),
   staticData: { sitemap: true, importedDocument: { html: { lang: "en" }, body: {} } },
@@ -406,7 +380,7 @@ function ImportedSectionHealthyFoodThatActually() {
                 className="[font-weight:700] [font-size:18px]"
                 style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
               >
-                Protein Fruit Bowl
+                <VegMark />Protein Fruit Bowl
               </span>
             </div>
             <span

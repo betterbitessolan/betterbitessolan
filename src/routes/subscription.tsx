@@ -8,6 +8,7 @@ import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { VegMark } from "@/components/HomepageAdditions";
 
 export const Route = createFileRoute("/subscription")({
   staticData: { sitemap: true },
@@ -262,9 +263,9 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 800, letterSpacing: "0.06em" }}>
                   <span style={{ color: muted }}>DAY {x.day} · {x.dow}</span><span style={{ color: green }}>{x.protein} g</span>
                 </div>
-                <div style={{ fontWeight: 700, margin: "4px 0 0", fontSize: 15 }}>{x.meal}</div>
-                {"extra" in x && x.extra && <div style={{ fontSize: 13, color: muted }}>{x.extra}</div>}
-                {tab === "beast" && <div style={{ fontSize: 13, color: muted }}>+ Choc Protein PB Sandwich</div>}
+                <div style={{ fontWeight: 700, margin: "4px 0 0", fontSize: 15 }}><VegMark />{x.meal}</div>
+                {"extra" in x && x.extra && <div style={{ fontSize: 13, color: muted }}><VegMark />{x.extra}</div>}
+                {tab === "beast" && <div style={{ fontSize: 13, color: muted }}><VegMark />+ Choc Protein PB Sandwich</div>}
               </div>
             </div>
           ))}
@@ -274,7 +275,7 @@ function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
             <h4 style={{ ...display, fontSize: 20, margin: "0 0 12px" }}>What's in each {d.unit === "bowl" ? "bowl" : "meal"}</h4>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead><tr style={{ textAlign: "left", color: muted }}><th style={{ padding: "6px 4px" }}>Meal</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Good fat</th></tr></thead>
-              <tbody>{d.macros.map(([m, k, p, c, f]) => <tr key={m} style={{ borderTop: `1px solid ${line}` }}><td style={{ padding: "8px 4px", fontWeight: 600 }}>{m}</td><td>{k}</td><td style={{ color: green, fontWeight: 700 }}>{p} g</td><td>{c} g</td><td>{f} g</td></tr>)}</tbody>
+              <tbody>{d.macros.map(([m, k, p, c, f]) => <tr key={m} style={{ borderTop: `1px solid ${line}` }}><td style={{ padding: "8px 4px", fontWeight: 600 }}><VegMark />{m}</td><td>{k}</td><td style={{ color: green, fontWeight: 700 }}>{p} g</td><td>{c} g</td><td>{f} g</td></tr>)}</tbody>
             </table>
             <p style={{ fontSize: 13, color: muted, margin: "12px 0 0" }}>{d.macroNote}</p>
           </div>

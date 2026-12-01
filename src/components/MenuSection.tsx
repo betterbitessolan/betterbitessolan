@@ -5,7 +5,7 @@ import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
-import { getLaunchItems, isLaunchItem } from "@/lib/homepage";
+import { getLaunchItems } from "@/lib/homepage";
 
 const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
 const FILTERS: ("All" | Category)[] = ["All", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
@@ -42,7 +42,7 @@ function MenuCard({ item }: { item: MenuItem }) {
           <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
           {NEW_MENU_ITEMS.some(entry => entry.id === item.id) && <span className="rounded-md bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">New</span>}
         </div>
-        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}>{isLaunchItem(item.id) && <VegMark />}{item.name}</h3>
+        <h3 style={{ ...display, margin: 0, fontWeight: 700, fontSize: 21, lineHeight: 1.15 }}><VegMark />{item.name}</h3>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: "rgb(90,99,87)", flex: "1 1 0%" }}>{item.description}</p>
         {item.kcal != null && (
           <div aria-label="Nutrition per serving" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
@@ -127,6 +127,7 @@ export function MenuSection() {
           <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>The menu</span>
           <h2 style={{ ...display, margin: 0, fontWeight: 800, fontSize: "clamp(34px,4vw,52px)", lineHeight: 1.04, letterSpacing: "-0.03em" }}>Fresh bowls, happier moods.</h2>
           <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: "rgb(79,90,76)" }}>Everything is made to order. Macros on every item — eat clean, train hard.</p>
+          <p style={{ margin: 0, display: "flex", alignItems: "center", fontSize: 14, fontWeight: 600, color: "rgb(31,90,53)" }}><VegMark />All our food is vegetarian</p>
           <ul aria-label="Our promise" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
             {["0% Preservatives", "No refined sugar", "Macros on every item", "Made fresh daily", "Gym-bag ready"].map((t) => (
               <li key={t} style={{ fontSize: 13, fontWeight: 700, padding: "6px 12px", borderRadius: 999, background: t.startsWith("0%") ? "rgb(31,90,53)" : "rgb(230,239,227)", color: t.startsWith("0%") ? "rgb(255,255,255)" : "rgb(23,48,31)" }}>{t}</li>
@@ -182,7 +183,7 @@ export function AddOnsSection() {
                 className="bb-btn hover:-translate-y-px"
                 style={{ cursor: "pointer", fontFamily: "inherit", color: "inherit", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderRadius: 16, padding: "14px 18px", minHeight: 56, background: qty ? "rgb(47,107,63)" : "rgb(36,69,47)", border: "1px solid rgb(58,95,68)" }}
               >
-                <span style={{ fontWeight: 500, fontSize: 16 }}>{a.name}{qty ? ` ×${qty}` : ""}{a.protein ? <small style={{ display: "block", fontSize: 12, color: "rgb(201,214,197)" }}>+{a.protein} g protein</small> : null}</span>
+                <span style={{ fontWeight: 500, fontSize: 16 }}><VegMark />{a.name}{qty ? ` ×${qty}` : ""}{a.protein ? <small style={{ display: "block", fontSize: 12, color: "rgb(201,214,197)" }}>+{a.protein} g protein</small> : null}</span>
                 <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <strong style={{ color: "rgb(244,193,93)" }}>₹{a.price}</strong>
                   <span aria-hidden style={{ width: 26, height: 26, borderRadius: 999, background: "rgb(244,193,93)", color: "rgb(23,48,31)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>+</span>
