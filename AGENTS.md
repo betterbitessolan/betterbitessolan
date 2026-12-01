@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 - The live menu and add-ons are stored in menu_items; the static menu module is only initial catalog/reference data. Customer displays and server-side pricing use the live catalog so admin edits affect purchases.
+- New-item badges use the launch-item IDs in the catalog reference; live item names, pricing, availability and nutrition remain database-driven so admin edits still govern purchases.
 - Admin access uses a confirmed username-derived Auth account and a separate server-validated user_roles admin grant; no browser credential checks or public signup can grant admin privileges.
 - Checkout discounts reduce item subtotal, then flat service charges are added before the existing GST calculation; save the breakdown on each order so later settings edits cannot change historical labels.
 
