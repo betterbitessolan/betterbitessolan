@@ -8,6 +8,8 @@ import bestChia from "@/assets/best-chia.jpg";
 import bestChoco from "@/assets/best-choco-oats.jpg";
 import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
+import { HomepageFAQ, MobileOrderBar } from "@/components/HomepageAdditions";
+import { FAQ_SCHEMA } from "@/lib/homepage";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
 
@@ -67,7 +69,7 @@ export const Route = createFileRoute("/")({
           "https://www.swiggy.com/menu/1482686?source=sharing",
         ],
       }),
-    }],
+    }, { type: "application/ld+json", children: JSON.stringify(FAQ_SCHEMA) }],
   }),
   staticData: { sitemap: true, importedDocument: { html: { lang: "en" }, body: {} } },
   component: Index,
@@ -77,7 +79,7 @@ function Index() {
   return (
     <>
       <style>{capturedCSS}</style>
-      <div id="dc-root">
+      <div id="dc-root" className="bb-homepage">
         <div className="sc-host">
           <div
             className="[color:rgb(23,_48,_31)] [min-height:100vh]"
@@ -190,6 +192,7 @@ function Index() {
             <ImportedSectionGoodFoodInThree />
             <AddOnsSection />
             <CartButton />
+            <HomepageFAQ />
             <ImportedSectionHungryForSomethingBetter />
             <footer className="[border-top:1px_solid_rgb(228,_218,_202)]" id="contact">
               <div
@@ -227,6 +230,7 @@ function Index() {
                     <a href="#menu">Menu</a>
                     <a href="#how">How it works</a>
                     <a href="#addons">Add-ons</a>
+                    <a href="#faq">FAQ</a>
                   </div>
                   <div className="flex-col [gap:10px] [font-size:15px]" style={{ display: "flex" }}>
                     <strong className="[font-size:13px] [letter-spacing:0.1em] uppercase [color:rgb(90,_99,_87)]">
@@ -256,6 +260,7 @@ function Index() {
                 <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
               </div>
             </footer>
+            <MobileOrderBar />
           </div>
         </div>
       </div>
@@ -358,7 +363,7 @@ function ImportedSectionHealthyFoodThatActually() {
               className="[font-weight:700] [font-size:28px]"
               style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
             >
-              15+
+              20+
             </span>
             <span className="[font-size:14px] [color:rgb(90,_99,_87)]">Bowls, Subs &amp; Sandwiches</span>
           </div>
