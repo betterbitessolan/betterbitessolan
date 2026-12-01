@@ -43,6 +43,13 @@
       "when": 1796143162613,
       "tag": "0005_allow_wraps_menu_category",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796147394760,
+      "tag": "0006_allow_combo_menu_category",
+      "breakpoints": true
     }
   ]
 }
