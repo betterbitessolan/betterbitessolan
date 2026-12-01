@@ -17,7 +17,21 @@ function MenuCard({ item }: { item: MenuItem }) {
       style={{ background: "rgb(255,255,255)", borderRadius: 24, border: "1px solid rgb(236,227,211)" }}
     >
       <div style={{ background: "rgb(241,232,216)", height: 200, overflow: "hidden" }}>
-        <img src={item.image} alt={item.name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        <img
+          src={item.image}
+          alt={item.name}
+          loading="eager"
+          decoding="async"
+          width={540}
+          height={540}
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.dataset["retried"]) return;
+            img.dataset["retried"] = "1";
+            img.src = `${item.image}${item.image.includes("?") ? "&" : "?"}r=1`;
+          }}
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+        />
       </div>
       <div style={{ padding: "20px 20px 22px", gap: 10, display: "flex", flexDirection: "column", flex: "1 1 0%" }}>
         <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgb(47,107,63)" }}>{item.category}</span>
