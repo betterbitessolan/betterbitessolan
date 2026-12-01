@@ -183,7 +183,7 @@ export function AddOnsSection() {
                 className="bb-btn hover:-translate-y-px"
                 style={{ cursor: "pointer", fontFamily: "inherit", color: "inherit", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, borderRadius: 16, padding: "14px 18px", minHeight: 56, background: qty ? "rgb(47,107,63)" : "rgb(36,69,47)", border: "1px solid rgb(58,95,68)" }}
               >
-                <span style={{ fontWeight: 500, fontSize: 16 }}>{a.name}{qty ? ` ×${qty}` : ""}{a.protein ? <small style={{ display: "block", fontSize: 12, color: "rgb(201,214,197)" }}>+{a.protein} g protein</small> : null}</span>
+                <span style={{ fontWeight: 500, fontSize: 16 }}><VegMark />{a.name}{qty ? ` ×${qty}` : ""}{a.protein ? <small style={{ display: "block", fontSize: 12, color: "rgb(201,214,197)" }}>+{a.protein} g protein</small> : null}</span>
                 <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <strong style={{ color: "rgb(244,193,93)" }}>₹{a.price}</strong>
                   <span aria-hidden style={{ width: 26, height: 26, borderRadius: 999, background: "rgb(244,193,93)", color: "rgb(23,48,31)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>+</span>

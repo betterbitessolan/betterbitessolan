@@ -167,6 +167,11 @@ function OrderPage() {
 
             <aside style={{ ...card, flex: "1 1 280px", position: "sticky", top: 24 }}>
               <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Summary</h2>
+              <div style={{ display: "grid", gap: 7, marginBottom: 12 }}>
+                {lines.map((l) => (
+                  <div key={l.key} style={{ fontSize: 14 }}><VegMark />{l.name}{l.option ? ` · ${l.option}` : ""} × {l.qty}</div>
+                ))}
+              </div>
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
               {sum.discount > 0 && <div style={row}><span>Discount ({sum.coupon_code})</span><span>−₹{sum.discount}</span></div>}
               {sum.service_charge > 0 && <div style={row}><span>Service charge</span><span>₹{sum.service_charge}</span></div>}
