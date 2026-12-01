@@ -10,3 +10,8 @@
 - [x] Generate and attach an animated Apple Messages sharing preview
 - [x] Remove invented ratings, subscriber count and testimonials
 - [x] Correct and verify sitemap and crawler instructions for dailybetterbites.com
+- [ ] Optimize homepage hero images, layout stability, fonts, and JavaScript bundles
+- [ ] Add static-asset caching, HTML caching, and Markdown response headers/negotiation
+- [ ] Add catalog-driven structured data, canonical URLs, and corrected social metadata
+- [ ] Add contact details, public information pages, llms.txt, sitemap, and robots updates
+- [ ] Run focused tests, inspect bundles, and verify public pages in the browser
