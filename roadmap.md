@@ -37,4 +37,4 @@
 - [x] Add mobile sticky category tabs, search, grouped lists and item detail sheets
 - [x] Add swipeable launches/combos and thumb-friendly cart/checkout controls
 - [x] Verify public pages at 360px, 390px, 768px and 1280px; search, meal options, cart, quantity and totals; all 40 tests pass
-- [ ] Request publishing after the responsive checks
+- [x] Requested publishing after the responsive checks
