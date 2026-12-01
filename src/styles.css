@@ -457,3 +457,6 @@ button { min-width: 44px; }
   .bb-calendar-details td:not(:first-child) { display: flex; flex-direction: column; gap: 4px; }
   .bb-calendar-details td:not(:first-child)::before { content: attr(data-label); font-size: 12px; font-weight: 600; color: var(--bb-muted); }
 }
+.bb-item-detail-trigger { background: transparent !important; }
+.bb-add-item { background: var(--bb-soft); color: var(--bb-ink); }
+.bb-add-item:active, .bb-add-item:hover { background: var(--bb-green); color: var(--bb-paper); }
