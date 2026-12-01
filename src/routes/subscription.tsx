@@ -5,7 +5,7 @@ import { PLANS, type PlanId } from "@/lib/plans";
 import { PLAN_DETAILS } from "@/lib/plan-details";
 import { catalogOptions } from "@/lib/catalog";
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
-import logo from "@/assets/logo.jpg.asset.json";
+import wordmark from "@/assets/logo-wordmark.png.asset.json";
 
 export const Route = createFileRoute("/subscription")({
   staticData: { sitemap: true },
@@ -55,8 +55,7 @@ function SubscriptionPage() {
     <div style={{ minHeight: "100vh", background: cream, color: ink, fontFamily: '"DM Sans", system-ui, sans-serif' }}>
       <header style={{ maxWidth: 1240, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
-          <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
-          <span style={{ ...display, fontWeight: 800, fontSize: 24 }}>Better Bites</span>
+          <img src={wordmark.url} alt="Better Bites" width={640} height={299} loading="eager" decoding="async" className="bb-wordmark" />
         </Link>
         <Link to="/" style={{ fontWeight: 600, color: green }}>← Back to home</Link>
       </header>
