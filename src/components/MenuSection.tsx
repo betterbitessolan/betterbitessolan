@@ -23,10 +23,11 @@ export function MenuSection() {
   const regularItems = menu.filter(item => item.category !== "Combos" && matches(item.name));
   const combos = getComboItems(menu).filter(item => matches(item.name));
   const visibleItems = filter === "All"
-    ? [...regularItems, ...combos]
+    ? regularItems
     : filter === "Combos"
-      ? combos
+      ? []
       : regularItems.filter(item => item.category === filter);
+  const showCombos = (filter === "All" || filter === "Combos") && combos.length > 0;
   useEffect(() => {
     const container = tabs.current;
     const active = container?.querySelector<HTMLElement>('[aria-pressed="true"]');
