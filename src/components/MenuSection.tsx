@@ -16,9 +16,9 @@ const FILTERS: ("All" | Category)[] = ["All", "Combos", "Bowls", "Subs", "Sandwi
 export function MenuSection() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [search, setSearch] = useState("");
-  const [jump, setJump] = useState<string | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const { menu } = useCatalog();
+  const { add } = useCart();
   const matches = (name: string) => name.toLowerCase().includes(search.trim().toLowerCase());
   const regularItems = menu.filter(item => item.category !== "Combos" && matches(item.name));
   const combos = getComboItems(menu).filter(item => matches(item.name));
@@ -29,18 +29,13 @@ export function MenuSection() {
     if (!container || !active) return;
     container.scrollTo({ left: active.offsetLeft - container.offsetLeft - (container.clientWidth - active.offsetWidth) / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }, [filter]);
-  useEffect(() => {
-    if (!jump) return;
-    document.getElementById(`menu-item-${jump}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    setJump(null);
-  }, [jump, filter, search]);
   return <>
     <section className="bb-launches" aria-labelledby="launch-heading">
       <h2 id="launch-heading">New: Jumbo Sandwiches &amp; Wraps</h2>
       <div className="bb-launch-list">{getLaunchItems(menu).map(item => <article key={item.id} className="bb-launch-item">
         <img src={item.image} alt={item.name} width={160} height={160} loading="lazy" decoding="async" />
         <div><span className="bb-item-badge">New</span><h3><VegMark />{item.name}</h3><strong>₹{item.price}</strong>
-          <Button asChild variant="link" className="bb-launch-link"><a href={`#menu-item-${item.id}`} onClick={e => { e.preventDefault(); setFilter('All'); setSearch(''); setJump(item.id); }}>See in menu →</a></Button>
+          <Button variant="link" className="bb-launch-link" onClick={() => add({ id: item.id, name: item.name, price: item.price, kind: 'item' })}>Order now</Button>
         </div>
       </article>)}</div>
     </section>
