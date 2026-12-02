@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { type Category } from "@/lib/menu";
-import { COMBO_GROUPS, getComboItems } from "@/lib/combos";
+import { getComboItems } from "@/lib/combos";
 import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,7 @@ export function MenuSection() {
       })}
       {(filter === 'All' || filter === 'Combos') && combos.length > 0 && <section id="combos" className="bb-menu-group" aria-labelledby="combos-heading">
         <h2 id="combos-heading" className="bb-category-heading">Combos</h2>
-        {COMBO_GROUPS.map(group => <section key={group} className="bb-combo-group" aria-label={group}><h3>{group}</h3><div className="bb-menu-grid bb-combo-list">{combos.filter(combo => combo.comboGroup === group).map(combo => <MenuItemCard key={combo.id} item={combo} />)}</div></section>)}
+        <div className="bb-menu-grid bb-combo-list">{combos.map(combo => <MenuItemCard key={combo.id} item={combo} />)}</div>
       </section>}
       {!regularItems.some(item => filter === 'All' || item.category === filter) && !((filter === 'All' || filter === 'Combos') && combos.length) && <p role="status">No items found.</p>}
       <p className="bb-nutrition-note">Nutrition values are approximate.</p>
