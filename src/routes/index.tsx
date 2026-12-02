@@ -110,7 +110,7 @@ function Index() {
                   Menu
                 </a>
                 <a className={"[&:hover]:underline-offset-4"} href="/subscription">
-                  Gym Plans ★
+                  Gym Plans
                 </a>
                 <a className={"[&:hover]:underline-offset-4"} href="#how">
                   How it works
