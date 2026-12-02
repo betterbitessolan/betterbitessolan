@@ -53,16 +53,11 @@ export function MenuSection() {
       </div>
       <div className="bb-menu-search"><Search size={20} aria-hidden="true" /><input type="search" aria-label="Search menu items" placeholder="Search menu…" value={search} onChange={e => setSearch(e.target.value)} />{search && <Button variant="ghost" size="icon" aria-label="Clear search" onClick={() => setSearch('')}><X /></Button>}</div>
       <div ref={tabs} className="bb-menu-tabs" role="group" aria-label="Filter menu">{FILTERS.map(f => <Button key={f} variant="ghost" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</Button>)}</div>
-      {groups.map(category => {
-        const items = regularItems.filter(item => item.category === category);
-        if (!items.length) return null;
-        return <section className="bb-menu-group" key={category} aria-label={category}>{filter === 'All' && <h2 className="bb-category-heading">{category}</h2>}<div className="bb-menu-grid">{items.map(item => <MenuItemCard key={item.id} item={item} />)}</div></section>;
-      })}
-      {(filter === 'All' || filter === 'Combos') && combos.length > 0 && <section id="combos" className="bb-menu-group" aria-labelledby="combos-heading">
-        <h2 id="combos-heading" className="bb-category-heading">Combos</h2>
-        <div className="bb-menu-grid bb-combo-list">{combos.map(combo => <MenuItemCard key={combo.id} item={combo} />)}</div>
+      {visibleItems.length > 0 && <section id={filter === 'Combos' ? 'combos' : undefined} className="bb-menu-group" aria-label={filter === 'All' ? 'Full menu' : filter}>
+        {filter !== 'All' && <h2 className="bb-category-heading">{filter}</h2>}
+        <div className={`bb-menu-grid${filter === 'Combos' ? ' bb-combo-list' : ''}`}>{visibleItems.map(item => <MenuItemCard key={item.id} item={item} />)}</div>
       </section>}
-      {!regularItems.some(item => filter === 'All' || item.category === filter) && !((filter === 'All' || filter === 'Combos') && combos.length) && <p role="status">No items found.</p>}
+      {!visibleItems.length && <p role="status">No items found.</p>}
       <p className="bb-nutrition-note">Nutrition values are approximate.</p>
     </section>
   </>;
