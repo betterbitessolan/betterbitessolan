@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { type Category } from "@/lib/menu";
-import { COMBO_GROUPS, getComboItems } from "@/lib/combos";
+import { getComboItems } from "@/lib/combos";
 import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
