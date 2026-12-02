@@ -212,7 +212,8 @@ a:hover { color: rgb(47, 107, 63); }
 .bb-launch-item > div { padding: 12px; }
 .bb-launch-item h3 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; line-height: 1.35; margin: 10px 0 8px; min-height: 65px; color: var(--bb-ink); }
 .bb-launch-item strong { display: block; color: var(--bb-ink); }
-.bb-launch-link { padding: 0; font-size: 13px; color: var(--bb-green); }
+.bb-launch-link { display: inline-flex; align-items: center; justify-content: center; width: fit-content; height: auto; min-height: 44px; padding: 12px 22px !important; border: 0; border-radius: 999px; background: var(--bb-green) !important; color: var(--bb-paper) !important; font-size: 16px; font-weight: 600; text-decoration: none !important; }
+.bb-launch-link:hover { background: var(--bb-ink) !important; color: var(--bb-paper) !important; }
 [id^='menu-item-'] { scroll-margin-top: 20px; }
 .bb-home-faq { max-width: 1240px; margin: 0 auto; padding: 72px 24px 0; }
 .bb-home-faq h2 { font-size: 32px; line-height: 1.15; }
