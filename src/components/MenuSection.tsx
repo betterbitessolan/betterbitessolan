@@ -22,7 +22,11 @@ export function MenuSection() {
   const matches = (name: string) => name.toLowerCase().includes(search.trim().toLowerCase());
   const regularItems = menu.filter(item => item.category !== "Combos" && matches(item.name));
   const combos = getComboItems(menu).filter(item => matches(item.name));
-  const groups = FILTERS.filter((category): category is Category => category !== "All" && category !== "Combos" && (filter === "All" || filter === category));
+  const visibleItems = filter === "All"
+    ? [...regularItems, ...combos]
+    : filter === "Combos"
+      ? combos
+      : regularItems.filter(item => item.category === filter);
   useEffect(() => {
     const container = tabs.current;
     const active = container?.querySelector<HTMLElement>('[aria-pressed="true"]');
