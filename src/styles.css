@@ -242,7 +242,7 @@ button { min-width: 44px; }
 :where(.bb-homepage,.bb-order-page,.bb-plans-page) :where(p,li,label) { font-size: max(16px, 1em); }
 .bb-site-header { position: relative; z-index: 70; background: var(--bb-cream); }
 .bb-menu-section { max-width: 1240px; margin: 0 auto; padding: 80px 24px 40px; }
-.bb-menu-intro { display: grid; gap: 12px; max-width: 650px; margin-bottom: 28px; }
+.bb-menu-intro { display: grid; gap: 12px; width: 100%; max-width: none; margin-bottom: 28px; }
 .bb-menu-intro h2 { font: 800 48px/1.08 'Bricolage Grotesque', sans-serif; margin: 0; }
 .bb-menu-intro p { margin: 0; color: var(--bb-muted); }
 .bb-menu-eyebrow { font-size: 14px; font-weight: 600; text-transform: uppercase; color: var(--bb-green); }
@@ -250,7 +250,7 @@ button { min-width: 44px; }
 .bb-menu-intro ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .bb-menu-intro li { padding: 6px 12px; font-size: 13px; font-weight: 700; border-radius: 999px; background: var(--bb-soft); color: var(--bb-ink); }
 .bb-menu-intro li:first-child { background: var(--bb-green); color: var(--bb-paper); }
-.bb-menu-search { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; background: var(--bb-paper); border: 1px solid var(--bb-line); border-radius: 8px; max-width: 560px; margin-bottom: 16px; }
+.bb-menu-search { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 12px; background: var(--bb-paper); border: 1px solid var(--bb-line); border-radius: 8px; max-width: none; margin-bottom: 16px; }
 .bb-menu-search input { flex: 1; border: 0; background: transparent; width: 100%; color: var(--bb-ink); outline-offset: 2px; }
 .bb-menu-tabs { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; background: var(--bb-grain); border-radius: 24px; padding: 6px; margin-bottom: 28px; }
 .bb-menu-tabs::-webkit-scrollbar { display: none; }
