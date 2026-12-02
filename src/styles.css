@@ -460,3 +460,16 @@ button { min-width: 44px; }
 .bb-item-detail-trigger { background: transparent !important; }
 .bb-add-item { background: var(--bb-soft); color: var(--bb-ink); }
 .bb-add-item:active, .bb-add-item:hover { background: var(--bb-green); color: var(--bb-paper); }
+@media (max-width: 767px) {
+  .bb-menu-search { min-height: 54px; border-radius: 14px; border-color: color-mix(in srgb, var(--bb-green) 18%, var(--bb-line)); box-shadow: 0 4px 14px color-mix(in srgb, var(--bb-ink) 4%, transparent); }
+  .bb-menu-search > svg { flex: none; color: var(--bb-green); }
+  .bb-menu-search:focus-within { border-color: var(--bb-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bb-green) 12%, transparent); }
+  .bb-menu-tabs { box-shadow: 0 8px 18px color-mix(in srgb, var(--bb-ink) 5%, transparent); }
+  .bb-menu-tabs button { font-weight: 600; }
+  .bb-menu-tabs button[aria-pressed=true] { background: var(--bb-green); color: var(--bb-paper); }
+  .bb-menu-grid { gap: 14px; }
+  .bb-menu-card { border-color: color-mix(in srgb, var(--bb-green) 16%, var(--bb-line)); border-radius: 16px; box-shadow: 0 6px 18px color-mix(in srgb, var(--bb-ink) 5%, transparent); }
+  .bb-item-photo { border: 1px solid color-mix(in srgb, var(--bb-green) 12%, var(--bb-line)); border-radius: 12px; }
+  .bb-add-item { border: 1px solid var(--bb-green); background: var(--bb-green); color: var(--bb-paper); padding: 10px 16px; font-weight: 600; }
+  .bb-add-item:hover, .bb-add-item:active { border-color: var(--bb-ink); background: var(--bb-ink); color: var(--bb-paper); }
+}
