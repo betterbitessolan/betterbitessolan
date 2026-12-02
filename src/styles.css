@@ -242,7 +242,7 @@ button { min-width: 44px; }
 :where(.bb-homepage,.bb-order-page,.bb-plans-page) :where(p,li,label) { font-size: max(16px, 1em); }
 .bb-site-header { position: relative; z-index: 70; background: var(--bb-cream); }
 .bb-menu-section { max-width: 1240px; margin: 0 auto; padding: 80px 24px 40px; }
-.bb-menu-intro { display: grid; gap: 12px; max-width: 650px; margin-bottom: 28px; }
+.bb-menu-intro { display: grid; gap: 12px; width: 100%; max-width: none; margin-bottom: 28px; }
 .bb-menu-intro h2 { font: 800 48px/1.08 'Bricolage Grotesque', sans-serif; margin: 0; }
 .bb-menu-intro p { margin: 0; color: var(--bb-muted); }
 .bb-menu-eyebrow { font-size: 14px; font-weight: 600; text-transform: uppercase; color: var(--bb-green); }
