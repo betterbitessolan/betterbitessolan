@@ -286,7 +286,7 @@ function ImportedSectionHealthyFoodThatActually() {
           >
             <path d="M5 12l4 4 10-10" />
           </svg>
-          Healthy cloud kitchen · Made fresh to order
+          100% Vegetarian Healthy cloud kitchen · Made fresh to order
         </span>
         <h1
           className="[font-weight:800] [font-size:clamp(44px,_6vw,_80px)] [line-height:0.98] [letter-spacing:-0.035em]"
