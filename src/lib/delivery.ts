@@ -15,7 +15,7 @@ export const DeliverySchema = z.object({
   }
 });
 
-export function formatDeliveryAddress(data: z.infer<typeof DeliverySchema>) {
+export function formatDeliveryAddress(data: z.input<typeof DeliverySchema>) {
   const delivery = DeliverySchema.parse(data);
   return `${delivery.address}\nSolan, Himachal Pradesh, ${delivery.postalCode}`;
 }
