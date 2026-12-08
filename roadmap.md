@@ -38,3 +38,6 @@
 - [x] Add swipeable launches/combos and thumb-friendly cart/checkout controls
 - [x] Verify public pages at 360px, 390px, 768px and 1280px; search, meal options, cart, quantity and totals; all 40 tests pass
 - [x] Requested publishing after the responsive checks
+
+- [ ] Restrict regular and meal-plan checkout to Solan, Himachal Pradesh, PIN 173212, before saving orders or starting payments
+- [ ] Update delivery notices and structured data; test allowed and rejected destinations
