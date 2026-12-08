@@ -301,6 +301,11 @@ function ImportedSectionHealthyFoodThatActually() {
           Fruit bowls, oat bowls, rice cakes and multigrain sandwiches — made with real ingredients, natural sweeteners
           and zero preservatives. Delivered fresh only to Solan, Himachal Pradesh, PIN 173212.
         </p>
+        <p className="bb-sparkling-offer">
+          <span className="bb-offer-sparkle" aria-hidden="true">✦</span>
+          <span>15% off on all orders above ₹200</span>
+          <span className="bb-offer-sparkle" aria-hidden="true">✦</span>
+        </p>
         <div className="flex-wrap [gap:14px] items-center" style={{ display: "flex" }}>
           <a
             className={

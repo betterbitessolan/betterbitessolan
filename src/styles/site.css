@@ -202,6 +202,12 @@ a:hover { color: rgb(47, 107, 63); }
   --bb-swiggy: rgb(252, 128, 25);
 }
 .bb-veg-mark { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.5px solid var(--bb-green); vertical-align: baseline; margin-right: 7px; flex: none; }
+.bb-sparkling-offer { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--bb-green); font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.4; }
+.bb-sparkling-offer > span:not(.bb-offer-sparkle) { min-width: 0; }
+.bb-offer-sparkle { flex: none; animation: bb-offer-twinkle 2.4s ease-in-out infinite; }
+.bb-offer-sparkle:last-child { animation-delay: 1.2s; }
+@keyframes bb-offer-twinkle { 0%, 100% { opacity: 0.55; transform: scale(0.85) rotate(-12deg); } 50% { opacity: 1; transform: scale(1.15) rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .bb-offer-sparkle { animation: none; } }
 .bb-veg-mark > span { width: 7px; height: 7px; border-radius: 50%; background: var(--bb-green); }
 .bb-launches { max-width: 1240px; margin: 0 auto; padding: 48px 24px 0; }
 .bb-launches h2, .bb-home-faq h2 { font-family: 'Bricolage Grotesque', sans-serif; color: var(--bb-ink); margin: 0 0 24px; font-weight: 800; }
