@@ -10,6 +10,8 @@ import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
+import { DeliveryAreaFields, type DeliveryArea } from '@/components/DeliveryAreaFields';
+import { DeliverySchema, DELIVERY_NOTICE } from '@/lib/delivery';
 
 export const Route = createFileRoute("/subscription")({
   staticData: { sitemap: true },
@@ -17,9 +19,9 @@ export const Route = createFileRoute("/subscription")({
   head: () => ({
     meta: [
       { title: "Gym Lovers Monthly Meal Plan — Better Bites Solan" },
-      { name: "description", content: "High-protein monthly meal subscription for gym lovers in Solan. 26 fresh meals a month, delivered daily." },
+      { name: "description", content: "High-protein monthly meal subscription for gym lovers in Solan, Himachal Pradesh, PIN 173212. 26 fresh meals a month." },
       { property: "og:title", content: "Gym Lovers Monthly Meal Plan — Better Bites" },
-      { property: "og:description", content: "Protein bowls, PB sandwiches and rice cakes on a 26-day plan, delivered fresh across Solan." },
+      { property: "og:description", content: "Protein bowls, PB sandwiches and rice cakes on a 26-day plan, delivered only to Solan, Himachal Pradesh, PIN 173212." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -71,7 +73,7 @@ function SubscriptionPage() {
           <div style={{ flex: "1 1 460px" }}>
             <span style={{ display: "inline-flex", gap: 8, alignItems: "center", background: gold, color: ink, fontWeight: 700, fontSize: 13, padding: "6px 14px", borderRadius: 999, letterSpacing: "0.06em", textTransform: "uppercase" }}>★ Star Seller · Gym Lovers Plan</span>
             <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(38px,5.5vw,68px)", lineHeight: 1.02, margin: "18px 0 16px", letterSpacing: "-0.03em" }}>Train hard.<br />We'll handle the protein.</h1>
-            <p style={{ fontSize: 19, lineHeight: 1.55, opacity: 0.85, maxWidth: 520, margin: "0 0 24px" }}>A monthly high-protein meal plan built from our bestselling bowls, sandwiches and rice cakes — fresh every morning, delivered across Solan.</p>
+            <p style={{ fontSize: 19, lineHeight: 1.55, opacity: 0.85, maxWidth: 520, margin: "0 0 24px" }}>A monthly high-protein meal plan built from our bestselling bowls, sandwiches and rice cakes — fresh every morning, delivered only to Solan, Himachal Pradesh, PIN 173212.</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <a href="#plans" style={{ padding: "14px 26px", borderRadius: 999, background: gold, color: ink, fontWeight: 700, textDecoration: "none" }}>See plans</a>
               <a href="#week" style={{ padding: "14px 26px", borderRadius: 999, border: `1px solid ${cream}`, color: cream, fontWeight: 600, textDecoration: "none" }}>Full meal calendars</a>
@@ -163,6 +165,7 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryArea>({ city: 'Solan', state: 'Himachal Pradesh', postalCode: '' });
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const gst = Math.round(plan.price * 0.05);
@@ -174,9 +177,14 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
       return;
     }
     setError("");
+    const delivery = DeliverySchema.safeParse({ address, ...deliveryArea });
+    if (!delivery.success) {
+      setError(delivery.error.issues[0]?.message ?? DELIVERY_NOTICE);
+      return;
+    }
     setPaying(true);
     try {
-      const details = { name: name.trim(), phone: phone.trim(), address: address.trim() };
+      const details = { name: name.trim(), phone: phone.trim(), ...delivery.data };
       const o = await startPlanPayment({ data: { planId: plan.id, ...details } });
       await loadRazorpay();
       await new Promise<void>((resolve, reject) => {
@@ -213,6 +221,7 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
           <label style={{ fontSize: 14, fontWeight: 600 }}>Name<input style={{ ...input, marginTop: 4 }} autoComplete="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
           <label style={{ fontSize: 14, fontWeight: 600 }}>Phone<input style={{ ...input, marginTop: 4 }} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
           <label style={{ fontSize: 14, fontWeight: 600 }}>Delivery address<textarea style={{ ...input, marginTop: 4, minHeight: 70 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
+          <DeliveryAreaFields value={deliveryArea} onChange={setDeliveryArea} />
         </div>
         <div style={{ borderTop: `1px solid ${line}`, marginTop: 18, paddingTop: 12, display: "grid", gap: 4, fontSize: 15 }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}><span>Plan price</span><span>₹{plan.price.toLocaleString("en-IN")}</span></div>

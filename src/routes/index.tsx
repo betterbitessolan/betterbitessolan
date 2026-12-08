@@ -25,13 +25,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Order fresh protein bowls, peanut butter rice cakes and sandwiches from Better Bites, a healthy cloud kitchen.",
+          "Order fresh protein bowls, peanut butter rice cakes and sandwiches from Better Bites. Delivery only to Solan, Himachal Pradesh, PIN 173212.",
       },
       { property: "og:title", content: "Better Bites Solan — Fresh bowls, rice cakes & sandwiches" },
       {
         property: "og:description",
         content:
-          "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered in Solan.",
+          "Fresh bowls, peanut butter rice cakes and sandwiches from Better Bites, made to order and delivered only to Solan, Himachal Pradesh, PIN 173212.",
       },
       { property: "og:image", content: "https://dailybetterbites.com/better-bites-protein-bowl.jpg" },
       { name: "twitter:image", content: "https://dailybetterbites.com/better-bites-protein-bowl.jpg" },
@@ -299,7 +299,7 @@ function ImportedSectionHealthyFoodThatActually() {
           style={{ margin: "0px" }}
         >
           Fruit bowls, oat bowls, rice cakes and multigrain sandwiches — made with real ingredients, natural sweeteners
-          and zero preservatives. Delivered fresh to your door.
+          and zero preservatives. Delivered fresh only to Solan, Himachal Pradesh, PIN 173212.
         </p>
         <div className="flex-wrap [gap:14px] items-center" style={{ display: "flex" }}>
           <a
@@ -643,7 +643,7 @@ function ImportedSectionHungryForSomethingBetter() {
         Hungry for something <span className="[color:rgb(47,_107,_63)]">better?</span>
       </h2>
       <p className="[font-size:18px] [line-height:1.6] [color:rgb(79,_90,_76)] max-w-[560px]" style={{ margin: "0px" }}>
-        Order your bowl now — made fresh and delivered across Solan
+        Order your bowl now — made fresh and delivered only to Solan, Himachal Pradesh, PIN 173212
       </p>
       <div className="flex-wrap justify-center [gap:14px] pt-[6px]" style={{ display: "flex" }}>
         <a
