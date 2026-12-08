@@ -21,3 +21,4 @@
 - App installation is manifest-only, with a shared footer install control and no service worker or offline cache; live menus and prices must not be served from an app-shell cache.
 - Responsive menu browsing uses a shared MenuItemCard and global semantic styles; mobile detail sheets reuse the same live item and cart actions so alternate layouts cannot drift in pricing or options.
 - Regular and plan checkout share delivery validation in their server input schemas and customer forms; validate before saving or starting payment and persist the validated region in the order address so direct calls cannot bypass delivery restrictions.
+- Razorpay calls go only through the linked connector via src/lib/razorpay.server.ts; an order is marked paid only after reading it back from Razorpay as paid for the saved total, because browser-sent payment data is untrusted and no key secret lives in the app.
