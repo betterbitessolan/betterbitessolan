@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { calculatePricing } from "./pricing";
 import { OrderInput, PlanInput } from './order-input';
@@ -72,13 +71,6 @@ export const previewCoupon = createServerFn({ method: 'POST' })
     return coupon;
   });
 
-function rzpAuth() {
-  const id = process.env["RAZORPAY_KEY_ID"];
-  const secret = process.env["RAZORPAY_KEY_SECRET"];
-  if (!id || !secret) throw new Error("Online payment is not set up yet.");
-  return { id, secret, header: "Basic " + btoa(`${id}:${secret}`) };
-}
-
 export const startOnlinePayment = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
@@ -92,19 +84,15 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Couldn't start your order. Please try again.");
-    const auth = rzpAuth();
-    const res = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: { Authorization: auth.header, "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: total * 100, currency: "INR", receipt: row.id.slice(0, 40) }),
-    });
-    if (!res.ok) {
-      console.error("Razorpay order failed", res.status, await res.text());
+    try {
+      const { createRazorpayOrder } = await import("./razorpay.server");
+      const rzp = await createRazorpayOrder(row.id, total);
+      await db.from("orders").update({ razorpay_order_id: rzp.rzpOrderId }).eq("id", row.id);
+      return { orderId: row.id, ...rzp, total };
+    } catch (e) {
+      console.error("Online payment could not start", e);
       throw new Error("Couldn't start online payment. Please try again or choose cash/UPI on delivery.");
     }
-    const rzp = (await res.json()) as { id: string; amount: number };
-    await db.from("orders").update({ razorpay_order_id: rzp.id }).eq("id", row.id);
-    return { orderId: row.id, keyId: auth.id, rzpOrderId: rzp.id, amount: rzp.amount, total };
   });
 
 export const startPlanPayment = createServerFn({ method: "POST" })
@@ -130,37 +118,35 @@ export const startPlanPayment = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Couldn't start your plan order. Please try again.");
-    const auth = rzpAuth();
-    const res = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: { Authorization: auth.header, "Content-Type": "application/json" },
-      body: JSON.stringify({ amount: pricing.total * 100, currency: "INR", receipt: row.id.slice(0, 40) }),
-    });
-    if (!res.ok) {
-      console.error("Razorpay order failed", res.status, await res.text());
+    try {
+      const { createRazorpayOrder } = await import("./razorpay.server");
+      const rzp = await createRazorpayOrder(row.id, pricing.total);
+      await db.from("orders").update({ razorpay_order_id: rzp.rzpOrderId }).eq("id", row.id);
+      return { orderId: row.id, ...rzp, total: pricing.total };
+    } catch (e) {
+      console.error("Online payment could not start", e);
       throw new Error("Couldn't start online payment. Please try again.");
     }
-    const rzp = (await res.json()) as { id: string; amount: number };
-    await db.from("orders").update({ razorpay_order_id: rzp.id }).eq("id", row.id);
-    return { orderId: row.id, keyId: auth.id, rzpOrderId: rzp.id, amount: rzp.amount, total: pricing.total };
   });
 
 export const confirmOnlinePayment = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
-    z.object({ orderId: z.string().uuid(), razorpay_order_id: z.string().max(64), razorpay_payment_id: z.string().max(64), razorpay_signature: z.string().max(128) }).parse(d),
-  )
+  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
-    const auth = rzpAuth();
     const db = await admin();
-    const { data: o } = await db.from("orders").select("razorpay_order_id, customer_name, phone, address, note, payment_status").eq("id", data.orderId).single();
-    if (!o || o.razorpay_order_id !== data.razorpay_order_id) return { ok: false as const };
-    const expected = createHmac("sha256", auth.secret).update(`${data.razorpay_order_id}|${data.razorpay_payment_id}`).digest();
-    const given = Buffer.from(data.razorpay_signature, "hex");
-    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return { ok: false as const };
-    if (o.payment_status !== "paid") {
-      await db.from("orders").update({ payment_status: "paid", razorpay_payment_id: data.razorpay_payment_id }).eq("id", data.orderId);
-      await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
-    }
+    const { data: o } = await db.from("orders").select("razorpay_order_id, total, customer_name, phone, address, note, payment_status").eq("id", data.orderId).single();
+    if (!o || !o.razorpay_order_id) return { ok: false as const };
+    if (o.payment_status === "paid") return { ok: true as const };
+    // Razorpay's own record of the order is the proof of payment; nothing sent by the browser is trusted.
+    const { readPaidPayment } = await import("./razorpay.server");
+    const paymentId = await readPaidPayment(o.razorpay_order_id, o.total);
+    if (!paymentId) return { ok: false as const };
+    const { data: changed } = await db
+      .from("orders")
+      .update({ payment_status: "paid", razorpay_payment_id: paymentId })
+      .eq("id", data.orderId)
+      .eq("payment_status", "pending")
+      .select("id");
+    if (changed?.length) await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
     return { ok: true as const };
   });
 

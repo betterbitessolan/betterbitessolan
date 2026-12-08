@@ -80,11 +80,17 @@ function OrderPage() {
           const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
             key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: "Healthy meal order",
             prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
-            handler: async (resp: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
-              const v = await confirmOnlinePayment({ data: { orderId: o.orderId, ...resp } });
+            handler: async () => {
+              const v = await confirmOnlinePayment({ data: { orderId: o.orderId } });
               v.ok ? resolve() : reject(new Error("We couldn't verify your payment. If money was deducted, please call us."));
             },
-            modal: { ondismiss: () => reject(new Error("Payment cancelled. You can try again or choose cash/UPI on delivery.")) },
+            modal: {
+              ondismiss: async () => {
+                // A UPI payment can finish after the window closes, so check before calling it cancelled.
+                const v = await confirmOnlinePayment({ data: { orderId: o.orderId } }).catch(() => ({ ok: false }));
+                v.ok ? resolve() : reject(new Error("Payment cancelled. You can try again or choose cash/UPI on delivery."));
+              },
+            },
           });
           rzp.open();
         });
