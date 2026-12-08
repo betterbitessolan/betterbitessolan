@@ -10,6 +10,8 @@ import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
+import { DeliveryAreaFields, type DeliveryArea } from '@/components/DeliveryAreaFields';
+import { DeliverySchema } from '@/lib/delivery';
 
 export const Route = createFileRoute("/order")({
   staticData: { sitemap: false },
@@ -37,6 +39,7 @@ function OrderPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryArea>({ city: 'Solan', state: 'Himachal Pradesh', postalCode: '' });
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
@@ -59,10 +62,15 @@ function OrderPage() {
       return;
     }
     setError("");
+    const delivery = DeliverySchema.safeParse({ address, ...deliveryArea });
+    if (!delivery.success) {
+      setError(delivery.error.issues[0]?.message ?? 'Please check your delivery address.');
+      return;
+    }
     setPaying(true);
     try {
       let confirmedTotal = sum.total;
-      const details = { name: name.trim(), phone: phone.trim(), address: address.trim(), note: note.trim() };
+      const details = { name: name.trim(), phone: phone.trim(), ...delivery.data, note: note.trim() };
       const payload = { ...details, couponCode: coupon?.code, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
       if (method === "online") {
         const o = await startOnlinePayment({ data: payload });
@@ -161,6 +169,7 @@ function OrderPage() {
                   <label>Name<input style={input} autoComplete="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
                   <label>Phone<input style={input} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
                   <label>Address<textarea style={{ ...input, minHeight: 80 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
+                  <DeliveryAreaFields value={deliveryArea} onChange={setDeliveryArea} />
                   <label>Cooking request (optional)<input style={input} value={note} maxLength={200} placeholder="e.g. less honey" onChange={(e) => setNote(e.target.value)} /></label>
                 </div>
               </section>

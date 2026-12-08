@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { calculatePricing } from "./pricing";
+import { OrderInput, PlanInput } from './order-input';
+import { formatDeliveryAddress } from './delivery';
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 async function admin() {
@@ -31,18 +33,6 @@ async function runReview(id: string, o: { name: string; phone: string; address: 
       .eq("id", id);
   }
 }
-
-const OrderInput = z.object({
-  name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(8).max(16),
-  address: z.string().trim().min(1).max(300),
-  note: z.string().trim().max(200).default(""),
-  couponCode: z.string().trim().max(40).optional(),
-  items: z
-    .array(z.object({ name: z.string().max(120), option: z.string().max(60).optional(), qty: z.number().int().min(1).max(50), price: z.number().int().min(0).max(5000) }))
-    .min(1)
-    .max(40),
-});
 
 async function priceItems(raw: z.infer<typeof OrderInput>["items"]) {
   const db = await admin();
@@ -98,7 +88,7 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
+      .insert({ customer_name: data.name, phone: data.phone, address: formatDeliveryAddress(data), note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Couldn't start your order. Please try again.");
@@ -117,13 +107,6 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
     return { orderId: row.id, keyId: auth.id, rzpOrderId: rzp.id, amount: rzp.amount, total };
   });
 
-const PlanInput = z.object({
-  planId: z.enum(["lean", "muscle", "beast"]),
-  name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(8).max(16),
-  address: z.string().trim().min(1).max(300),
-});
-
 export const startPlanPayment = createServerFn({ method: "POST" })
   .inputValidator((d) => PlanInput.parse(d))
   .handler(async ({ data }) => {
@@ -137,7 +120,7 @@ export const startPlanPayment = createServerFn({ method: "POST" })
       .insert({
         customer_name: data.name,
         phone: data.phone,
-        address: data.address,
+        address: formatDeliveryAddress(data),
         note: `Monthly subscription: ${plan.name} (${plan.meals})`,
         items: [{ name: `${plan.name} Monthly Plan`, qty: 1, price: plan.price }],
         ...pricing,
@@ -190,14 +173,14 @@ export const saveOrder = createServerFn({ method: "POST" })
     const pricing = await orderPricing(items, data.couponCode);
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: data.phone, address: data.address, note: data.note, items: data.items, ...pricing })
+      .insert({ customer_name: data.name, phone: data.phone, address: formatDeliveryAddress(data), note: data.note, items: data.items, ...pricing })
       .select("id")
       .single();
     if (error || !row) {
       console.error(error);
       return { ok: false as const };
     }
-    await runReview(row.id, data);
+    await runReview(row.id, { ...data, address: formatDeliveryAddress(data) });
     return { ok: true as const, id: row.id, total: pricing.total };
   });
 

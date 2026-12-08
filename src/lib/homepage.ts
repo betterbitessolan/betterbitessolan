@@ -36,11 +36,12 @@ export const RESTAURANT_SCHEMA = {
   servesCuisine: 'healthy food',
   suitableForDiet: 'https://schema.org/VegetarianDiet',
   priceRange: 'Rs',
-  areaServed: { '@type': 'City', name: 'Solan' },
+  areaServed: { '@type': 'Place', name: 'Solan, Himachal Pradesh, PIN 173212' },
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Solan',
     addressRegion: 'Himachal Pradesh',
+    postalCode: '173212',
     addressCountry: 'IN',
   },
   openingHoursSpecification: [{
