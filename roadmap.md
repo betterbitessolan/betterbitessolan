@@ -44,4 +44,6 @@
 - [x] Add authenticated, idempotent mobile-app order created/cancelled sync
 - [x] Show app orders, item details, delivery statuses, refund flags and sync retries in the admin panel
 - [x] Send admin status updates to the mobile app and alert admins to new website/app orders
-- [ ] Connect and publish live app syncing — blocked: MOBILE_APP_SYNC_SECRET and MOBILE_APP_STATUS_URL were not provided; the secure settings form was declined. Offline tests, unauthorized-access check, admin browser checks and build passed.
+- [ ] Configure the shared mobile-app secret and app status URL through the secure form
+- [ ] Publish the externally accessible bearer-protected mobile-order receiving address
+- [ ] Verify live app order import and status round-trip — needs the app's matching server settings and a test order
