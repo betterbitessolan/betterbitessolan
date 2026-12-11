@@ -4,9 +4,33 @@ import { calculatePricing } from "./pricing";
 import { OrderInput, PlanInput } from './order-input';
 import { formatDeliveryAddress } from './delivery';
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { APP_ORDER_STATUSES, type AppOrderStatus } from './mobile-orders';
 
 async function admin() {
   return (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+}
+
+async function syncMobileOrder(id: string) {
+  const db = await admin();
+  const { data: order, error } = await db.from('orders').select('source, app_order_id, order_status').eq('id', id).single();
+  if (error || !order) throw new Error('Order not found.');
+  if (order.source !== 'mobile_app') return { synced: true };
+
+  if (!order.app_order_id || order.order_status === 'pending') {
+    await db.from('orders').update({ app_sync_error: 'Confirm the order before syncing it to the app.' }).eq('id', id);
+    return { synced: false };
+  }
+
+  try {
+    const { pushMobileOrderStatus } = await import('./mobile-orders.server');
+    await pushMobileOrderStatus(order.app_order_id, order.order_status as AppOrderStatus);
+    await db.from('orders').update({ app_sync_error: null, app_synced_at: new Date().toISOString() }).eq('id', id);
+    return { synced: true };
+  } catch (error) {
+    console.error('Mobile app status sync failed', error instanceof Error ? error.message : 'Unknown error');
+    await db.from('orders').update({ app_sync_error: 'App update failed. Use Retry sync.' }).eq('id', id);
+    return { synced: false };
+  }
 }
 
 async function runReview(id: string, o: { name: string; phone: string; address: string; note: string }) {
@@ -188,8 +212,36 @@ export const confirmOrder = createServerFn({ method: "POST" })
     const { requirePanelAdmin } = await import("./panel-access.server");
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { error } = await db.from("orders").update({ staff_confirmed: true, staff_note: data.note || null, confirmed_at: new Date().toISOString() }).eq("id", data.id);
+    const { error } = await db.from("orders").update({ staff_confirmed: true, staff_note: data.note || null, confirmed_at: new Date().toISOString(), order_status: 'confirmed' }).eq("id", data.id);
     if (error) throw new Error("Order could not be confirmed.");
+    const sync = await syncMobileOrder(data.id);
+    return { ok: true, ...sync };
+  });
+
+export const updateOrderStatus = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid(), status: z.enum(APP_ORDER_STATUSES) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { requirePanelAdmin } = await import('./panel-access.server');
+    await requirePanelAdmin(context.supabase, context.userId);
+    const db = await admin();
+    const { error } = await db.from('orders').update({
+      order_status: data.status,
+      ...(data.status === 'confirmed' ? { staff_confirmed: true, confirmed_at: new Date().toISOString() } : {}),
+    }).eq('id', data.id);
+    if (error) throw new Error('Order status could not be updated.');
+    const sync = await syncMobileOrder(data.id);
+    return { ok: true, ...sync };
+  });
+
+export const retryMobileOrderSync = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { requirePanelAdmin } = await import('./panel-access.server');
+    await requirePanelAdmin(context.supabase, context.userId);
+    const sync = await syncMobileOrder(data.id);
+    if (!sync.synced) throw new Error('App sync failed. Please try again.');
     return { ok: true };
   });
 
