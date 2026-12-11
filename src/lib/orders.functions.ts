@@ -1,11 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { calculatePricing } from "./pricing";
-import { OrderInput, PlanInput } from './order-input';
+import { OrderInput, PaymentConfirmationInput, PlanInput } from './order-input';
 import { formatDeliveryAddress } from './delivery';
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { APP_ORDER_STATUSES, type AppOrderStatus } from './mobile-orders';
-import { requireVerifiedCustomer } from '@/lib/customer-auth';
 import { DASHBOARD_RANGES, dashboardCutoff, summarizeOrders, type DashboardOrder } from '@/lib/admin-dashboard';
 
 async function admin() {
@@ -98,17 +97,15 @@ export const previewCoupon = createServerFn({ method: 'POST' })
   });
 
 export const startOnlinePayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => OrderInput.parse(d))
-  .handler(async ({ data, context }) => {
-    const customer = await requireVerifiedCustomer(context.supabase, context.userId, context.claims, data.phone);
+  .handler(async ({ data }) => {
     const items = await priceItems(data.items);
     const pricing = await orderPricing(items, data.couponCode);
     const { total } = pricing;
     const db = await admin();
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: customer.phone, customer_id: customer.id, address: formatDeliveryAddress(data), note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
+      .insert({ customer_name: data.name, phone: data.phone, address: formatDeliveryAddress(data), note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Couldn't start your order. Please try again.");
@@ -124,10 +121,8 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
   });
 
 export const startPlanPayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => PlanInput.parse(d))
-  .handler(async ({ data, context }) => {
-    const customer = await requireVerifiedCustomer(context.supabase, context.userId, context.claims, data.phone);
+  .handler(async ({ data }) => {
     const { getPlan } = await import("./plans");
     const plan = getPlan(data.planId);
     if (!plan) throw new Error("Unknown plan.");
@@ -137,8 +132,7 @@ export const startPlanPayment = createServerFn({ method: "POST" })
       .from("orders")
       .insert({
         customer_name: data.name,
-        phone: customer.phone,
-        customer_id: customer.id,
+        phone: data.phone,
         address: formatDeliveryAddress(data),
         note: `Monthly subscription: ${plan.name} (${plan.meals})`,
         items: [{ name: `${plan.name} Monthly Plan`, qty: 1, price: plan.price }],
@@ -161,23 +155,21 @@ export const startPlanPayment = createServerFn({ method: "POST" })
   });
 
 export const confirmOnlinePayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    const customer = await requireVerifiedCustomer(context.supabase, context.userId, context.claims);
+  .inputValidator((d) => PaymentConfirmationInput.parse(d))
+  .handler(async ({ data }) => {
     const db = await admin();
-    const { data: o } = await db.from("orders").select("razorpay_order_id, total, customer_name, phone, address, note, payment_status").eq("id", data.orderId).eq('customer_id', context.userId).eq('phone', customer.phone).single();
-    if (!o || !o.razorpay_order_id) return { ok: false as const };
+    const { data: o } = await db.from("orders").select("razorpay_order_id, total, customer_name, phone, address, note, payment_status").eq("id", data.orderId).eq('razorpay_order_id', data.razorpayOrderId).single();
+    if (!o) return { ok: false as const };
     if (o.payment_status === "paid") return { ok: true as const };
     // Razorpay's own record of the order is the proof of payment; nothing sent by the browser is trusted.
     const { readPaidPayment } = await import("./razorpay.server");
-    const paymentId = await readPaidPayment(o.razorpay_order_id, o.total);
+    const paymentId = await readPaidPayment(data.razorpayOrderId, o.total);
     if (!paymentId) return { ok: false as const };
     const { data: changed } = await db
       .from("orders")
       .update({ payment_status: "paid", razorpay_payment_id: paymentId })
       .eq("id", data.orderId)
-      .eq('customer_id', context.userId)
+      .eq('razorpay_order_id', data.razorpayOrderId)
       .eq("payment_status", "pending")
       .select("id");
     if (changed?.length) await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
@@ -185,17 +177,15 @@ export const confirmOnlinePayment = createServerFn({ method: "POST" })
   });
 
 export const saveOrder = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => OrderInput.parse(d))
-  .handler(async ({ data, context }) => {
-    const customer = await requireVerifiedCustomer(context.supabase, context.userId, context.claims, data.phone);
+  .handler(async ({ data }) => {
     const items = await priceItems(data.items);
     data = { ...data, items };
     const db = await admin();
     const pricing = await orderPricing(items, data.couponCode);
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: customer.phone, customer_id: customer.id, address: formatDeliveryAddress(data), note: data.note, items: data.items, ...pricing })
+      .insert({ customer_name: data.name, phone: data.phone, address: formatDeliveryAddress(data), note: data.note, items: data.items, ...pricing })
       .select("id")
       .single();
     if (error || !row) {
@@ -214,21 +204,6 @@ export const listOrders = createServerFn({ method: "GET" })
     const db = await admin();
     const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
     if (error) throw new Error("Orders could not load.");
-    return { orders: data ?? [] };
-  });
-
-export const listCustomerOrders = createServerFn({ method: 'POST' })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const customer = await requireVerifiedCustomer(context.supabase, context.userId, context.claims);
-    const { data, error } = await context.supabase
-      .from('orders')
-      .select('id, created_at, items, total, payment_method, payment_status, order_status, refund_needed')
-      .eq('customer_id', context.userId)
-      .eq('phone', customer.phone)
-      .order('created_at', { ascending: false })
-      .limit(50);
-    if (error) throw new Error('Could not load your orders.');
     return { orders: data ?? [] };
   });
 
