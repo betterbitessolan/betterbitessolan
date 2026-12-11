@@ -105,6 +105,7 @@ export type Database = {
           confirmed_at: string | null
           coupon_code: string | null
           created_at: string
+          customer_id: string | null
           customer_name: string
           delivery_area: string | null
           discount: number
@@ -141,6 +142,7 @@ export type Database = {
           confirmed_at?: string | null
           coupon_code?: string | null
           created_at?: string
+          customer_id?: string | null
           customer_name: string
           delivery_area?: string | null
           discount?: number
@@ -176,6 +178,7 @@ export type Database = {
           confirmed_at?: string | null
           coupon_code?: string | null
           created_at?: string
+          customer_id?: string | null
           customer_name?: string
           delivery_area?: string | null
           discount?: number
