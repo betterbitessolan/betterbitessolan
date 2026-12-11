@@ -64,6 +64,13 @@
       "when": 1797006074248,
       "tag": "0008_add_customer_order_tracking_and_ready_status",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797009204656,
+      "tag": "0009_enforce_phone_otp_customer_order_access",
+      "breakpoints": true
     }
   ]
 }

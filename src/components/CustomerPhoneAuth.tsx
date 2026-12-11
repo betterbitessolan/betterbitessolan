@@ -1,32 +1,45 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { normalizeIndianPhone } from '@/lib/customer-phone';
+import { authenticationClaimsFromToken, hasOtpAuthentication, verifiedCustomerFromUser, type VerifiedCustomer } from '@/lib/customer-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-export interface VerifiedCustomer {
-  id: string;
-  phone: string;
+export type { VerifiedCustomer } from '@/lib/customer-auth';
+
+interface CustomerSessionValue {
+  customer: VerifiedCustomer | null;
+  loading: boolean;
+  setCustomer: (customer: VerifiedCustomer | null) => void;
 }
 
-export function useCustomerSession() {
+const CustomerSession = createContext<CustomerSessionValue | null>(null);
+
+export function CustomerSessionProvider({ children, authVersion = 0 }: { children: ReactNode; authVersion?: number }) {
   const [customer, setCustomer] = useState<VerifiedCustomer | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(({ data }) => {
+    setLoading(true);
+    void Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]).then(([userResult, sessionResult]) => {
       if (!active) return;
-      const user = data.user;
-      const phone = normalizeIndianPhone(user?.phone ?? '');
-      setCustomer(user && phone ? { id: user.id, phone } : null);
+      const verified = verifiedCustomerFromUser(userResult.data.user);
+      const claims = authenticationClaimsFromToken(sessionResult.data.session?.access_token);
+      setCustomer(verified && claims && hasOtpAuthentication(claims) ? verified : null);
       setLoading(false);
     });
     return () => { active = false; };
-  }, []);
+  }, [authVersion]);
 
-  return { customer, loading, setCustomer };
+  return <CustomerSession.Provider value={{ customer, loading, setCustomer }}>{children}</CustomerSession.Provider>;
+}
+
+export function useCustomerSession() {
+  const value = useContext(CustomerSession);
+  if (!value) throw new Error('useCustomerSession outside CustomerSessionProvider');
+  return value;
 }
 
 export function CustomerPhoneAuth({ onVerified }: { onVerified: (customer: VerifiedCustomer) => void }) {
@@ -65,11 +78,12 @@ export function CustomerPhoneAuth({ onVerified }: { onVerified: (customer: Verif
     const { data, error: verifyError } = await supabase.auth.verifyOtp({ phone: sentTo, token: code, type: 'sms' });
     setBusy(false);
     const user: User | null = data.user;
-    if (verifyError || !user) {
+    const customer = verifiedCustomerFromUser(user);
+    if (verifyError || !user || !customer) {
       setError('That code did not work. Check it and try again.');
       return;
     }
-    onVerified({ id: user.id, phone: sentTo });
+    onVerified(customer);
   }
 
   return <div className="grid gap-3 rounded-lg border bg-card p-4 text-card-foreground">

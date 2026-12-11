@@ -143,6 +143,14 @@ function OrderPage() {
               <Link to="/" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, border: '1px solid rgb(31,90,53)', color: "rgb(31,90,53)", textDecoration: "none", fontWeight: 600 }}>Back to home</Link>
             </div>
           </div>
+        ) : customerLoading ? (
+          <div style={{ ...card, textAlign: "center" }}><p>Checking your mobile sign-in…</p></div>
+        ) : !customer ? (
+          <div style={{ ...card, maxWidth: 560, margin: '0 auto' }}>
+            <h2 style={{ ...display, fontSize: 24, margin: '0 0 8px' }}>Sign in to use your cart</h2>
+            <p style={{ margin: '0 0 16px', color: 'rgb(90,99,87)' }}>Your cart and orders are private to your verified mobile number.</p>
+            <CustomerPhoneAuth onVerified={setCustomer} />
+          </div>
         ) : lines.length === 0 ? (
           <div style={{ ...card, textAlign: "center" }}>
             <p style={{ fontSize: 18, margin: "0 0 16px" }}>Your order is empty.</p>

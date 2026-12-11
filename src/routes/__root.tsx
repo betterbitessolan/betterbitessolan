@@ -9,13 +9,14 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { CatalogProvider } from "../lib/catalog";
 import { supabase } from '@/integrations/supabase/client';
+import { CustomerSessionProvider } from '@/components/CustomerPhoneAuth';
 
 function NotFoundComponent() {
   return (
@@ -136,9 +137,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const [authVersion, setAuthVersion] = useState(0);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange(event => {
       if (!['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) return;
+      setAuthVersion(version => version + 1);
       void router.invalidate();
       if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
     });
@@ -147,10 +150,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CatalogProvider><CartProvider>
-        <Outlet />
-      </CartProvider></CatalogProvider>
+      <CustomerSessionProvider authVersion={authVersion}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <CatalogProvider><CartProvider>
+          <Outlet />
+        </CartProvider></CatalogProvider>
+      </CustomerSessionProvider>
     </QueryClientProvider>
   );
 }
