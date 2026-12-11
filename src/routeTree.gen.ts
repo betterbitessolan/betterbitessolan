@@ -18,6 +18,7 @@ import { Route as StaffRouteImport } from './routes/staff'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiMobileOrdersRouteImport } from './routes/api/mobile-orders'
+import { Route as ApiPublicMobileOrdersRouteImport } from './routes/api/public/mobile-orders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -63,6 +64,11 @@ const ApiMobileOrdersRoute = ApiMobileOrdersRouteImport.update({
   path: '/api/mobile-orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMobileOrdersRoute = ApiPublicMobileOrdersRouteImport.update({
+  id: '/api/public/mobile-orders',
+  path: '/api/public/mobile-orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/subscription': typeof SubscriptionRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/api/mobile-orders': typeof ApiMobileOrdersRoute
+  '/api/public/mobile-orders': typeof ApiPublicMobileOrdersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/subscription': typeof SubscriptionRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/api/mobile-orders': typeof ApiMobileOrdersRoute
+  '/api/public/mobile-orders': typeof ApiPublicMobileOrdersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/subscription': typeof SubscriptionRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/api/mobile-orders': typeof ApiMobileOrdersRoute
+  '/api/public/mobile-orders': typeof ApiPublicMobileOrdersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/subscription'
     | '/admin'
     | '/api/mobile-orders'
+    | '/api/public/mobile-orders'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/subscription'
     | '/admin'
     | '/api/mobile-orders'
+    | '/api/public/mobile-orders'
   id:
     | '__root__'
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/subscription'
     | '/_authenticated/admin'
     | '/api/mobile-orders'
+    | '/api/public/mobile-orders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   StaffRoute: typeof StaffRoute
   SubscriptionRoute: typeof SubscriptionRoute
   ApiMobileOrdersRoute: typeof ApiMobileOrdersRoute
+  ApiPublicMobileOrdersRoute: typeof ApiPublicMobileOrdersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMobileOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/mobile-orders': {
+      id: '/api/public/mobile-orders'
+      path: '/api/public/mobile-orders'
+      fullPath: '/api/public/mobile-orders'
+      preLoaderRoute: typeof ApiPublicMobileOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -229,6 +249,7 @@ const rootRouteChildren: RootRouteChildren = {
   StaffRoute: StaffRoute,
   SubscriptionRoute: SubscriptionRoute,
   ApiMobileOrdersRoute: ApiMobileOrdersRoute,
+  ApiPublicMobileOrdersRoute: ApiPublicMobileOrdersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
