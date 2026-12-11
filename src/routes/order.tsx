@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { calculatePricing } from "@/lib/pricing";
 import { catalogOptions, useCatalog } from "@/lib/catalog";
@@ -8,7 +8,7 @@ import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/order
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
-import { CustomerPhoneAuth, useCustomerSession } from '@/components/CustomerPhoneAuth';
+import { normalizeIndianPhone } from '@/lib/customer-phone';
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
 import { DeliveryAreaFields, type DeliveryArea } from '@/components/DeliveryAreaFields';
@@ -51,11 +51,6 @@ function OrderPage() {
   const [coupon, setCoupon] = useState<Parameters<typeof calculatePricing>[2]>(null);
   const [couponMessage, setCouponMessage] = useState("");
   const { addons: ADDONS, serviceCharge } = useCatalog();
-  const { customer, loading: customerLoading, setCustomer } = useCustomerSession();
-
-  useEffect(() => {
-    if (customer) setPhone(customer.phone);
-  }, [customer]);
 
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
@@ -63,12 +58,9 @@ function OrderPage() {
   try { sum = calculatePricing(total, serviceCharge, coupon); } catch {}
 
   async function placeOrder() {
-    if (!customer) {
-      setError('Please verify your mobile number before placing your order.');
-      return;
-    }
-    if (!name.trim() || !address.trim()) {
-      setError("Please fill in your name, a valid phone number and delivery address.");
+    const normalizedPhone = normalizeIndianPhone(phone);
+    if (!name.trim() || !normalizedPhone || !address.trim()) {
+      setError("Please fill in your name, a valid 10-digit Indian mobile number and delivery address.");
       return;
     }
     setError("");
@@ -80,7 +72,7 @@ function OrderPage() {
     setPaying(true);
     try {
       let confirmedTotal = sum.total;
-      const details = { name: name.trim(), phone: customer.phone, ...delivery.data, note: note.trim() };
+      const details = { name: name.trim(), phone: normalizedPhone, ...delivery.data, note: note.trim() };
       const payload = { ...details, couponCode: coupon?.code, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
       if (method === "online") {
         const o = await startOnlinePayment({ data: payload });
@@ -91,13 +83,13 @@ function OrderPage() {
             key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: "Healthy meal order",
             prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
             handler: async () => {
-              const v = await confirmOnlinePayment({ data: { orderId: o.orderId } });
+              const v = await confirmOnlinePayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } });
               v.ok ? resolve() : reject(new Error("We couldn't verify your payment. If money was deducted, please call us."));
             },
             modal: {
               ondismiss: async () => {
                 // A UPI payment can finish after the window closes, so check before calling it cancelled.
-                const v = await confirmOnlinePayment({ data: { orderId: o.orderId } }).catch(() => ({ ok: false }));
+                const v = await confirmOnlinePayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } }).catch(() => ({ ok: false }));
                 v.ok ? resolve() : reject(new Error("Payment cancelled. You can try again or choose cash/UPI on delivery."));
               },
             },
@@ -139,17 +131,9 @@ function OrderPage() {
             <p style={{ fontSize: 18, margin: "0 0 16px" }}>{paidOnline ? `Payment of ₹${placed} received. We'll call you if we need anything.` : `Please keep ₹${placed} ready — pay by cash or UPI on delivery. We'll call you if we need anything.`}</p>
             <p style={{ fontSize: 13, color: "rgb(90,99,87)", margin: "0 0 16px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
-              <Link to="/my-orders" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Track my order</Link>
+              <Link to="/my-orders" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", textDecoration: "none", fontWeight: 600 }}>Get order updates</Link>
               <Link to="/" style={{ display: "inline-flex", padding: "12px 22px", borderRadius: 999, border: '1px solid rgb(31,90,53)', color: "rgb(31,90,53)", textDecoration: "none", fontWeight: 600 }}>Back to home</Link>
             </div>
-          </div>
-        ) : customerLoading ? (
-          <div style={{ ...card, textAlign: "center" }}><p>Checking your mobile sign-in…</p></div>
-        ) : !customer ? (
-          <div style={{ ...card, maxWidth: 560, margin: '0 auto' }}>
-            <h2 style={{ ...display, fontSize: 24, margin: '0 0 8px' }}>Sign in to use your cart</h2>
-            <p style={{ margin: '0 0 16px', color: 'rgb(90,99,87)' }}>Your cart and orders are private to your verified mobile number.</p>
-            <CustomerPhoneAuth onVerified={setCustomer} />
           </div>
         ) : lines.length === 0 ? (
           <div style={{ ...card, textAlign: "center" }}>
@@ -193,9 +177,8 @@ function OrderPage() {
               <section id="delivery-details" style={card}>
                 <h2 style={{ ...display, fontSize: 22, margin: "0 0 12px" }}>Delivery details</h2>
                 <div style={{ display: "grid", gap: 12 }}>
-                  {customerLoading ? <p>Checking your mobile sign-in…</p> : !customer ? <CustomerPhoneAuth onVerified={setCustomer} /> : <p role="status" style={{ margin: 0, color: 'rgb(31,90,53)', fontWeight: 600 }}>Mobile verified: {customer.phone}</p>}
                   <label>Name<input style={input} autoComplete="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-                  <label>Verified mobile<input style={input} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" readOnly aria-readonly="true" /></label>
+                  <label>Mobile number<input style={input} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" placeholder="98765 43210" onChange={(e) => setPhone(e.target.value)} /></label>
                   <label>Address<textarea style={{ ...input, minHeight: 80 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
                   <DeliveryAreaFields value={deliveryArea} onChange={setDeliveryArea} />
                   <label>Cooking request (optional)<input style={input} value={note} maxLength={200} placeholder="e.g. less honey" onChange={(e) => setNote(e.target.value)} /></label>
@@ -227,8 +210,8 @@ function OrderPage() {
                 <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "cod"} onChange={() => setMethod("cod")} /> Cash or UPI on delivery</label>
               </fieldset>
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
-              <Button type="button" onClick={placeOrder} disabled={items.length === 0 || paying || !customer || customerLoading}
-                style={{ marginTop: 16, width: "100%", cursor: items.length && customer ? "pointer" : "not-allowed", opacity: items.length && customer ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
+              <Button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
+                style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
                 {paying ? "Please wait…" : method === "online" ? `Pay ₹${sum.total}` : `Place order · ₹${sum.total}`}
               </Button>
               <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>{method === "online" ? "Secure payment by Razorpay." : "Pay by cash or UPI when your order arrives."}</p>
