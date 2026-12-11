@@ -37,7 +37,7 @@ export function summarizeOrders(orders: DashboardOrder[]) {
 
   return {
     orderCount: orders.length,
-    activeCount: orders.filter(order => ['pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery'].includes(order.order_status)).length,
+    activeCount: orders.filter(order => ['pending', 'confirmed', 'preparing', 'out_for_delivery'].includes(order.order_status)).length,
     paidCount: paid.length,
     revenueReceived: sum(paid),
     averagePaidOrder: paid.length ? Math.round(sum(paid) / paid.length) : 0,
@@ -54,7 +54,6 @@ export function summarizeOrders(orders: DashboardOrder[]) {
       pending: orders.filter(order => order.order_status === 'pending').length,
       confirmed: orders.filter(order => order.order_status === 'confirmed').length,
       preparing: orders.filter(order => order.order_status === 'preparing').length,
-      ready: orders.filter(order => order.order_status === 'ready').length,
       out_for_delivery: orders.filter(order => order.order_status === 'out_for_delivery').length,
       delivered: orders.filter(order => order.order_status === 'delivered').length,
       cancelled: cancellations.length,
