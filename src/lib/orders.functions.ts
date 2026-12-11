@@ -108,7 +108,7 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: customer.phone, customer_id: customer.customerId, address: formatDeliveryAddress(data), note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
+      .insert({ customer_name: data.name, phone: customer.phone, customer_id: customer.id, address: formatDeliveryAddress(data), note: data.note, items, ...pricing, payment_method: "online", payment_status: "pending" })
       .select("id")
       .single();
     if (error || !row) throw new Error("Couldn't start your order. Please try again.");
@@ -138,7 +138,7 @@ export const startPlanPayment = createServerFn({ method: "POST" })
       .insert({
         customer_name: data.name,
         phone: customer.phone,
-        customer_id: customer.customerId,
+        customer_id: customer.id,
         address: formatDeliveryAddress(data),
         note: `Monthly subscription: ${plan.name} (${plan.meals})`,
         items: [{ name: `${plan.name} Monthly Plan`, qty: 1, price: plan.price }],
@@ -195,7 +195,7 @@ export const saveOrder = createServerFn({ method: "POST" })
     const pricing = await orderPricing(items, data.couponCode);
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: customer.phone, customer_id: customer.customerId, address: formatDeliveryAddress(data), note: data.note, items: data.items, ...pricing })
+      .insert({ customer_name: data.name, phone: customer.phone, customer_id: customer.id, address: formatDeliveryAddress(data), note: data.note, items: data.items, ...pricing })
       .select("id")
       .single();
     if (error || !row) {
