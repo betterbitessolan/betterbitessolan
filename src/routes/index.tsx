@@ -253,6 +253,7 @@ function Index() {
               >
                 <div>© 2026 Better Bites. All rights reserved.</div>
                 <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
+                <a href="/my-orders" className="mt-3 inline-flex min-h-11 items-center font-medium text-primary">My orders & delivery updates</a>
                 <InstallAppButton />
               </div>
             </footer>
