@@ -59,3 +59,4 @@
 - [x] Fix customer order-policy phone matching for digit-only JWT phone claims and verify empty-phone denial; normalized numbers match, empty-phone rows remain 0, and all 92 tests pass
 - [ ] Activate TextLocal and verify a real OTP/order-tracking round trip — blocked: owner will enter the TextLocal credentials in Cloud settings themselves
 - [x] Add and browser-verify the admin business dashboard, Ready status for all orders, paid-cancellation refund flags and permanent false/test-order deletion; dashboard totals refresh immediately after admin changes
+- [x] Remove the Ready order status from the database constraint, admin status list, customer tracking timeline, dashboard counts and mobile-app sync; 92 tests pass and the live site serves 200
