@@ -13,7 +13,7 @@ type Order = Awaited<ReturnType<typeof listOrders>>['orders'][number];
 
 export function OrderManagement() {
   const fetchOrders = useServerFn(listOrders);
-  const orders = useQuery({ queryKey: ['panel-orders'], queryFn: () => fetchOrders(), refetchInterval: 15000 });
+  const orders = useQuery({ queryKey: ['panel-orders'], queryFn: () => fetchOrders(), refetchInterval: 15000, refetchIntervalInBackground: true });
   const [filter, setFilter] = useState<'all' | 'attention'>('all');
   const [newOrderIds, setNewOrderIds] = useState<Set<string>>(new Set());
   const [announcement, setAnnouncement] = useState('');
