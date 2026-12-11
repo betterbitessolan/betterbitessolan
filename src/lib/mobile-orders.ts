@@ -8,6 +8,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   pending: 'New',
   confirmed: 'Confirmed',
   preparing: 'Preparing',
+  ready: 'Ready',
   out_for_delivery: 'Out for delivery',
   delivered: 'Delivered',
   cancelled: 'Cancelled',

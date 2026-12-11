@@ -122,6 +122,9 @@ function Index() {
                 <a className={"[&:hover]:underline-offset-4"} href="#contact">
                   Contact
                 </a>
+                <a className={"[&:hover]:underline-offset-4"} href="/my-orders">
+                  My orders
+                </a>
                 <a
                   className={
                     "bb-btn [&:hover]:[box-shadow:rgba(23,48,31,0.18)_0px_6px_18px] [&:hover]:underline-offset-4 [&:hover]:[transform:translateY(-1px)] [padding:12px_22px] [border-radius:999px] [font-weight:600] min-h-[44px] box-border items-center"
