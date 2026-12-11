@@ -49,16 +49,6 @@ export const MobileOrderCreatedSchema = z.object({
     status: z.enum(['cash_on_delivery', 'paid']),
     razorpay_payment_id: z.string().trim().max(100).nullable(),
   }),
-}).superRefine((order, ctx) => {
-  if (order.discount > order.subtotal) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['discount'], message: 'Discount cannot exceed subtotal.' });
-  }
-  if (order.payment.method === 'cod' && order.payment.status !== 'cash_on_delivery') {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['payment', 'status'], message: 'Cash orders must use cash_on_delivery status.' });
-  }
-  if (order.payment.method === 'online' && order.payment.status !== 'paid') {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['payment', 'status'], message: 'Online orders must be paid before syncing.' });
-  }
 });
 
 export const MobileOrderCancelledSchema = z.object({
@@ -67,7 +57,18 @@ export const MobileOrderCancelledSchema = z.object({
   refund_needed: z.boolean(),
 });
 
-export const MobileOrderEventSchema = z.discriminatedUnion('event', [MobileOrderCreatedSchema, MobileOrderCancelledSchema]);
+export const MobileOrderEventSchema = z.discriminatedUnion('event', [MobileOrderCreatedSchema, MobileOrderCancelledSchema]).superRefine((event, ctx) => {
+  if (event.event !== 'order.created') return;
+  if (event.discount > event.subtotal) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['discount'], message: 'Discount cannot exceed subtotal.' });
+  }
+  if (event.payment.method === 'cod' && event.payment.status !== 'cash_on_delivery') {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['payment', 'status'], message: 'Cash orders must use cash_on_delivery status.' });
+  }
+  if (event.payment.method === 'online' && event.payment.status !== 'paid') {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['payment', 'status'], message: 'Online orders must be paid before syncing.' });
+  }
+});
 export type MobileOrderEvent = z.infer<typeof MobileOrderEventSchema>;
 export type MobileOrderCreated = z.infer<typeof MobileOrderCreatedSchema>;
 

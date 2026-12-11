@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { MobileOrderEventSchema } from '@/lib/mobile-orders';
 
 export const Route = createFileRoute('/api/mobile-orders')({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {
