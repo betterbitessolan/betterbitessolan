@@ -41,7 +41,7 @@
 
 - [x] Restrict regular and meal-plan checkout to Solan, Himachal Pradesh, PIN 173212, before saving orders or starting payments
 - [x] Update delivery notices and structured data; verify valid saved delivery address, outside-area rejection and all 53 tests
-- [ ] Add authenticated, idempotent mobile-app order created/cancelled sync
-- [ ] Show app orders, item details, delivery statuses, refund flags and sync retries in the admin panel
-- [ ] Send admin status updates to the mobile app and alert admins to new website/app orders
-- [ ] Verify mobile order sync, admin behavior, tests and build; request the two app-sync settings
+- [x] Add authenticated, idempotent mobile-app order created/cancelled sync
+- [x] Show app orders, item details, delivery statuses, refund flags and sync retries in the admin panel
+- [x] Send admin status updates to the mobile app and alert admins to new website/app orders
+- [ ] Connect and publish live app syncing — blocked: MOBILE_APP_SYNC_SECRET and MOBILE_APP_STATUS_URL were not provided; the secure settings form was declined. Offline tests, unauthorized-access check, admin browser checks and build passed.
