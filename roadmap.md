@@ -48,3 +48,7 @@
 - [x] Publish the externally accessible bearer-protected mobile-order receiving address — live POST rejects missing credentials with 401 and validates the saved credential with a non-writing 400 response
 - [x] Provide app-side setup instructions for the mobile-app developer
 - [ ] Verify live app order import and status round-trip — blocked: mobile-app developer must configure matching server secret, order destination and status receiver, then send a test order; 68 tests and basic security checks passed
+
+- [ ] Add a homepage Get the app banner linking the uploaded Android APK
+- [ ] Add the exact app-only offer — waiting for the owner’s offer and conditions
+- [ ] Verify the APK download and banner on desktop and phones
