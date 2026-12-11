@@ -14,6 +14,7 @@ import { FAQ_SCHEMA, RESTAURANT_SCHEMA } from "@/lib/homepage";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { GetAppBanner } from "@/components/GetAppBanner";
 
 const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
 
@@ -137,6 +138,7 @@ function Index() {
                 </a>
               </nav>
             </header>
+            <GetAppBanner />
             <ImportedSectionHealthyFoodThatActually />
             <ImportedSectionOurPromise />
             <section style={{ maxWidth: 1240, margin: "0 auto", padding: "48px 24px 0" }}>

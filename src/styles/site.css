@@ -200,6 +200,24 @@ a:hover { color: rgb(47, 107, 63); }
   --bb-muted: rgb(90, 99, 87);
   --bb-zomato: rgb(226, 55, 68);
   --bb-swiggy: rgb(252, 128, 25);
+  --bb-app-accent: rgb(244, 193, 93);
+}
+.bb-app-banner { background: var(--bb-ink); color: var(--bb-cream); }
+.bb-app-banner-inner { max-width: 1240px; margin: 0 auto; padding: 20px 24px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.bb-app-banner-logo { display: block; width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+.bb-app-banner h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: 0; margin: 0 0 5px; }
+.bb-app-banner p { font-size: 16px; line-height: 1.5; margin: 0; }
+.bb-app-banner-offer { color: var(--bb-app-accent); font-weight: 700; }
+.bb-app-banner-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bb-app-banner-download { background: var(--bb-app-accent) !important; color: var(--bb-ink) !important; border: 1px solid var(--bb-app-accent); border-radius: 8px; min-height: 46px; height: auto; padding: 12px 20px; font-family: inherit; font-size: 15px; font-weight: 700; text-decoration: none !important; box-shadow: none; }
+.bb-app-banner-download:hover { background: var(--bb-cream) !important; color: var(--bb-ink) !important; }
+.bb-app-banner-platform { font-size: 12px; line-height: 1.5; color: var(--bb-cream); }
+@media (max-width: 600px) {
+  .bb-app-banner-inner { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 18px 20px; }
+  .bb-app-banner-logo { width: 44px; height: 44px; }
+  .bb-app-banner h2 { font-size: 22px; }
+  .bb-app-banner p { font-size: 15px; }
+  .bb-app-banner-actions { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 }
 .bb-veg-mark { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border: 1.5px solid var(--bb-green); vertical-align: baseline; margin-right: 7px; flex: none; }
 .bb-sparkling-offer { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--bb-green); font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.4; }
