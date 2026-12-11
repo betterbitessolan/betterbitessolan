@@ -8,7 +8,7 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export function InstallAppButton() {
+export function useInstallApp() {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [ios, setIOS] = useState(false);
@@ -36,8 +36,6 @@ export function InstallAppButton() {
     };
   }, []);
 
-  if (!shouldShowInstall(installed, ios, android, prompt !== null)) return null;
-
   async function install() {
     if (ios) { setTip('Tap Share, then Add to Home Screen'); return; }
     if (!prompt) { setTip('Open the Chrome menu, then tap Add to Home screen or Install app.'); return; }
@@ -50,12 +48,19 @@ export function InstallAppButton() {
     } finally { setPrompt(null); }
   }
 
+  return { install, tip, visible: shouldShowInstall(installed, ios, android, prompt !== null) };
+}
+
+export function InstallAppButton() {
+  const app = useInstallApp();
+  if (!app.visible) return null;
+
   return (
     <div className="mt-3">
-      <Button variant="link" size="sm" className="h-auto p-0 text-sm font-medium text-primary" onClick={() => void install()}>
-        <Download aria-hidden="true" />Install our app
+      <Button variant="link" size="sm" className="h-auto p-0 text-sm font-medium text-primary" onClick={() => void app.install()}>
+        <Download aria-hidden="true" />Install our App
       </Button>
-      {tip && <p role="status" className="mt-2 text-sm text-muted-foreground">{tip}</p>}
+      {app.tip && <p role="status" className="mt-2 text-sm text-muted-foreground">{app.tip}</p>}
     </div>
   );
 }
