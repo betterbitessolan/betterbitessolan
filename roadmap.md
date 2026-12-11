@@ -50,5 +50,5 @@
 - [ ] Verify live app order import and status round-trip — blocked: mobile-app developer must configure matching server secret, order destination and status receiver, then send a test order; 68 tests and basic security checks passed
 
 - [ ] Add a homepage Get the app banner linking the uploaded Android APK
-- [ ] Add the exact app-only offer — waiting for the owner’s offer and conditions
+- [ ] Add the owner’s exact app-only offer: ₹50 off the first app order (advertising only, no website checkout changes)
 - [ ] Verify the APK download and banner on desktop and phones
