@@ -60,3 +60,5 @@
 - [ ] Activate TextLocal and verify a real OTP/order-tracking round trip — blocked: owner will enter the TextLocal credentials in Cloud settings themselves
 - [x] Add and browser-verify the admin business dashboard, Ready status for all orders, paid-cancellation refund flags and permanent false/test-order deletion; dashboard totals refresh immediately after admin changes
 - [x] Remove the Ready order status from the database constraint, admin status list, customer tracking timeline, dashboard counts and mobile-app sync; 92 tests pass and the live site serves 200
+- [x] Check whether the current app connection sends new website orders — it only pushes status updates for existing mobile-app orders
+- [ ] Send website orders securely to the app and verify receipt — blocked: app developer’s receiving address and order format are needed; customer and staff login remain unchanged pending this information
