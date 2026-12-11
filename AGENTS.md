@@ -22,3 +22,4 @@
 - Responsive menu browsing uses a shared MenuItemCard and global semantic styles; mobile detail sheets reuse the same live item and cart actions so alternate layouts cannot drift in pricing or options.
 - Regular and plan checkout share delivery validation in their server input schemas and customer forms; validate before saving or starting payment and persist the validated region in the order address so direct calls cannot bypass delivery restrictions.
 - Razorpay calls go only through the linked connector via src/lib/razorpay.server.ts; an order is marked paid only after reading it back from Razorpay as paid for the saved total, because browser-sent payment data is untrusted and no key secret lives in the app.
+- Mobile-app orders enter through the bearer-protected /api/mobile-orders server route and deduplicate by app_order_id; admin status changes push back through server-only helpers with saved errors for retry.
