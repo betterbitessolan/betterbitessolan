@@ -92,7 +92,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     >
       {children}
       <Dialog open={authOpen} onOpenChange={open => { setAuthOpen(open); if (!open) pendingAction.current = null; }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-lg">
           <DialogHeader>
             <DialogTitle>Sign in to start your order</DialogTitle>
             <DialogDescription>Verify your mobile number with an SMS code. We’ll continue with the item you selected.</DialogDescription>
