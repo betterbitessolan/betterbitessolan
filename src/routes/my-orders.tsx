@@ -26,7 +26,6 @@ export const Route = createFileRoute('/my-orders')({
 const steps = [
   { value: 'confirmed', label: 'Confirmed' },
   { value: 'preparing', label: 'Preparing' },
-  { value: 'ready', label: 'Ready' },
   { value: 'out_for_delivery', label: 'Out to Delivery' },
   { value: 'delivered', label: 'Delivered' },
 ] as const;

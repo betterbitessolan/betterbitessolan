@@ -46,9 +46,9 @@ describe('mobile app order input', () => {
 });
 
 describe('mobile app sync security and status updates', () => {
-  it('includes Ready between Preparing and Out for delivery', () => {
-    expect(APP_ORDER_STATUSES).toEqual(['confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled']);
-    expect(ORDER_STATUS_LABELS.ready).toBe('Ready');
+  it('offers no Ready status between Preparing and Out for delivery', () => {
+    expect(APP_ORDER_STATUSES).toEqual(['confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled']);
+    expect('ready' in ORDER_STATUS_LABELS).toBe(false);
   });
 
   it('accepts only the exact bearer credential', () => {
