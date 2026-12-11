@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
-import { hasOtpAuthentication, requireVerifiedCustomer, verifiedCustomerFromUser } from '@/lib/customer-auth';
+import { authenticationClaimsFromToken, hasOtpAuthentication, requireVerifiedCustomer, verifiedCustomerFromUser } from '@/lib/customer-auth';
 
 const userId = '4d2ee412-86d4-4f64-9e4f-e94923fbf0d8';
 const otpClaims = { amr: [{ method: 'otp', timestamp: 1 }] };
@@ -62,5 +62,15 @@ describe('confirmed phone OTP customer access', () => {
 
   it('does not expose a customer session without phone confirmation', () => {
     expect(verifiedCustomerFromUser(user({ phone_confirmed_at: undefined }))).toBeNull();
+  });
+
+  it('reads OTP authentication from a restored session token', () => {
+    const encoded = btoa(JSON.stringify(otpClaims)).replace(/=+$/, '');
+    expect(authenticationClaimsFromToken(`header.${encoded}.signature`)).toEqual(otpClaims);
+  });
+
+  it('rejects malformed restored session tokens', () => {
+    expect(authenticationClaimsFromToken('not-a-jwt')).toBeNull();
+    expect(authenticationClaimsFromToken('header.%%%.signature')).toBeNull();
   });
 });

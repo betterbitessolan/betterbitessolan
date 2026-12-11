@@ -23,9 +23,11 @@ export function CustomerSessionProvider({ children, authVersion = 0 }: { childre
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void supabase.auth.getUser().then(({ data }) => {
+    void Promise.all([supabase.auth.getUser(), supabase.auth.getSession()]).then(([userResult, sessionResult]) => {
       if (!active) return;
-      setCustomer(verifiedCustomerFromUser(data.user));
+      const verified = verifiedCustomerFromUser(userResult.data.user);
+      const claims = authenticationClaimsFromToken(sessionResult.data.session?.access_token);
+      setCustomer(verified && claims && hasOtpAuthentication(claims) ? verified : null);
       setLoading(false);
     });
     return () => { active = false; };
