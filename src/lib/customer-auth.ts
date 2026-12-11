@@ -20,6 +20,20 @@ export function hasOtpAuthentication(claims: unknown) {
   );
 }
 
+export function authenticationClaimsFromToken(token?: string): Record<string, unknown> | null {
+  const segment = token?.split('.')[1];
+  if (!segment) return null;
+  try {
+    const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+    const claims: unknown = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
+    return claims && typeof claims === 'object' && !Array.isArray(claims)
+      ? claims as Record<string, unknown>
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function requireVerifiedCustomer(
   supabase: SupabaseClient<Database>,
   userId: string,
