@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MENU } from "@/lib/menu";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { PLAN_DETAILS } from "@/lib/plan-details";
@@ -8,6 +8,7 @@ import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { CustomerPhoneAuth, useCustomerSession } from '@/components/CustomerPhoneAuth';
 import { Button } from "@/components/ui/button";
 import { VegMark } from "@/components/HomepageAdditions";
 import { DeliveryAreaFields, type DeliveryArea } from '@/components/DeliveryAreaFields';
@@ -153,7 +154,10 @@ function SubscriptionPage() {
             <h2 style={{ ...display, fontSize: 26, margin: "0 0 10px" }}>You're subscribed! 🎉</h2>
             <p style={{ fontSize: 17, margin: "0 0 20px" }}>Payment of ₹{paid.total.toLocaleString("en-IN")} received for the {paid.plan} plan. We'll call you to fix your start date and delivery time.</p>
             <p style={{ fontSize: 13, color: muted, margin: "0 0 20px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
-            <Button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</Button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+              <Link to="/my-orders" style={{ display: 'inline-flex', alignItems: 'center', padding: "12px 26px", borderRadius: 999, border: `1px solid ${green}`, color: green, fontWeight: 600, textDecoration: 'none' }}>Track my order</Link>
+              <Button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</Button>
+            </div>
           </div>
         </div>
       )}
@@ -168,11 +172,20 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
   const [deliveryArea, setDeliveryArea] = useState<DeliveryArea>({ city: 'Solan', state: 'Himachal Pradesh', postalCode: '' });
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
+  const { customer, loading: customerLoading, setCustomer } = useCustomerSession();
   const gst = Math.round(plan.price * 0.05);
+
+  useEffect(() => {
+    if (customer) setPhone(customer.phone);
+  }, [customer]);
   const total = plan.price + gst;
 
   async function pay() {
-    if (!name.trim() || !/^\+?\d[\d\s]{8,14}$/.test(phone.trim()) || !address.trim()) {
+    if (!customer) {
+      setError('Please verify your mobile number before ordering your plan.');
+      return;
+    }
+    if (!name.trim() || !address.trim()) {
       setError("Please fill in your name, a valid phone number and delivery address.");
       return;
     }
@@ -184,7 +197,7 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
     }
     setPaying(true);
     try {
-      const details = { name: name.trim(), phone: phone.trim(), ...delivery.data };
+      const details = { name: name.trim(), phone: customer.phone, ...delivery.data };
       const o = await startPlanPayment({ data: { planId: plan.id, ...details } });
       await loadRazorpay();
       await new Promise<void>((resolve, reject) => {
@@ -224,8 +237,9 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
           <Button type="button" aria-label="Close" onClick={onClose} style={{ cursor: "pointer", border: `1px solid ${line}`, background: cream, borderRadius: 999, width: 34, height: 34, fontSize: 16, fontFamily: "inherit" }}>✕</Button>
         </div>
         <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
+          {customerLoading ? <p>Checking your mobile sign-in…</p> : !customer ? <CustomerPhoneAuth onVerified={setCustomer} /> : <p role="status" style={{ margin: 0, color: green, fontWeight: 600 }}>Mobile verified: {customer.phone}</p>}
           <label style={{ fontSize: 14, fontWeight: 600 }}>Name<input style={{ ...input, marginTop: 4 }} autoComplete="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} /></label>
-          <label style={{ fontSize: 14, fontWeight: 600 }}>Phone<input style={{ ...input, marginTop: 4 }} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" onChange={(e) => setPhone(e.target.value)} /></label>
+          <label style={{ fontSize: 14, fontWeight: 600 }}>Verified mobile<input style={{ ...input, marginTop: 4 }} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" readOnly aria-readonly="true" /></label>
           <label style={{ fontSize: 14, fontWeight: 600 }}>Delivery address<textarea style={{ ...input, marginTop: 4, minHeight: 70 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
           <DeliveryAreaFields value={deliveryArea} onChange={setDeliveryArea} />
         </div>
@@ -236,7 +250,7 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
           <p style={{ fontSize: 12, color: muted, margin: "6px 0 0" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
         </div>
         {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14, margin: "10px 0 0" }}>{error}</p>}
-        <Button type="button" onClick={pay} disabled={paying} style={{ marginTop: 16, width: "100%", cursor: paying ? "wait" : "pointer", opacity: paying ? 0.7 : 1, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>
+        <Button type="button" onClick={pay} disabled={paying || !customer || customerLoading} style={{ marginTop: 16, width: "100%", cursor: paying ? "wait" : "pointer", opacity: paying || !customer ? 0.7 : 1, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>
           {paying ? "Please wait…" : `Pay ₹${total.toLocaleString("en-IN")}`}
         </Button>
         <p style={{ fontSize: 13, color: muted, marginTop: 10, textAlign: "center" }}>Secure payment by Razorpay — UPI, cards & net banking.</p>

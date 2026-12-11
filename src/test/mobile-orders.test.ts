@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatMobileOrderAddress, MobileOrderEventSchema, mobileOrderItems } from '../lib/mobile-orders';
+import { APP_ORDER_STATUSES, formatMobileOrderAddress, MobileOrderEventSchema, mobileOrderItems, ORDER_STATUS_LABELS } from '../lib/mobile-orders';
 import { isValidMobileAuthorization, pushMobileOrderStatus } from '../lib/mobile-orders.server';
 
 const createdOrder = {
@@ -46,6 +46,11 @@ describe('mobile app order input', () => {
 });
 
 describe('mobile app sync security and status updates', () => {
+  it('includes Ready between Preparing and Out for delivery', () => {
+    expect(APP_ORDER_STATUSES).toEqual(['confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled']);
+    expect(ORDER_STATUS_LABELS.ready).toBe('Ready');
+  });
+
   it('accepts only the exact bearer credential', () => {
     expect(isValidMobileAuthorization('Bearer test-sync-credential', 'test-sync-credential')).toBe(true);
     expect(isValidMobileAuthorization('Bearer wrong', 'test-sync-credential')).toBe(false);
