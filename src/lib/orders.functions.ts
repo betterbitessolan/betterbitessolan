@@ -319,10 +319,7 @@ export const deleteOrder = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { requirePanelAdmin } = await import('./panel-access.server');
-    await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: deleted, error } = await db.from('orders').delete().eq('id', data.id).select('id').single();
-    if (error || !deleted) throw new Error('Could not delete this order.');
-    return { ok: true };
+    const { deletePanelOrder } = await import('./order-admin.server');
+    return deletePanelOrder(context.supabase, context.userId, db, data.id);
   });

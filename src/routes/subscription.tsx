@@ -154,7 +154,10 @@ function SubscriptionPage() {
             <h2 style={{ ...display, fontSize: 26, margin: "0 0 10px" }}>You're subscribed! 🎉</h2>
             <p style={{ fontSize: 17, margin: "0 0 20px" }}>Payment of ₹{paid.total.toLocaleString("en-IN")} received for the {paid.plan} plan. We'll call you to fix your start date and delivery time.</p>
             <p style={{ fontSize: 13, color: muted, margin: "0 0 20px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
-            <Button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</Button>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+              <Link to="/my-orders" style={{ display: 'inline-flex', alignItems: 'center', padding: "12px 26px", borderRadius: 999, border: `1px solid ${green}`, color: green, fontWeight: 600, textDecoration: 'none' }}>Track my order</Link>
+              <Button type="button" onClick={() => setPaid(null)} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 16, fontWeight: 600, padding: "12px 26px", borderRadius: 999, border: 0, background: green, color: "rgb(255,255,255)" }}>Done</Button>
+            </div>
           </div>
         </div>
       )}
