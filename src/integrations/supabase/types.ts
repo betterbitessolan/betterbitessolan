@@ -97,6 +97,10 @@ export type Database = {
           ai_issues: string[]
           ai_status: string
           ai_summary: string | null
+          app_order_id: string | null
+          app_order_number: string | null
+          app_sync_error: string | null
+          app_synced_at: string | null
           cgst: number | null
           confirmed_at: string | null
           coupon_code: string | null
@@ -108,13 +112,16 @@ export type Database = {
           items: NonNullable<Json>
           needs_attention: boolean
           note: string
+          order_status: string
           payment_method: string
           payment_status: string
           phone: string
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
+          refund_needed: boolean
           service_charge: number
           sgst: number | null
+          source: string
           staff_confirmed: boolean
           staff_note: string | null
           subtotal: number | null
@@ -126,6 +133,10 @@ export type Database = {
           ai_issues?: string[]
           ai_status?: string
           ai_summary?: string | null
+          app_order_id?: string | null
+          app_order_number?: string | null
+          app_sync_error?: string | null
+          app_synced_at?: string | null
           cgst?: number | null
           confirmed_at?: string | null
           coupon_code?: string | null
@@ -137,13 +148,16 @@ export type Database = {
           items?: NonNullable<Json>
           needs_attention?: boolean
           note?: string
+          order_status?: string
           payment_method?: string
           payment_status?: string
           phone: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
+          refund_needed?: boolean
           service_charge?: number
           sgst?: number | null
+          source?: string
           staff_confirmed?: boolean
           staff_note?: string | null
           subtotal?: number | null
@@ -154,6 +168,10 @@ export type Database = {
           ai_issues?: string[]
           ai_status?: string
           ai_summary?: string | null
+          app_order_id?: string | null
+          app_order_number?: string | null
+          app_sync_error?: string | null
+          app_synced_at?: string | null
           cgst?: number | null
           confirmed_at?: string | null
           coupon_code?: string | null
@@ -165,13 +183,16 @@ export type Database = {
           items?: NonNullable<Json>
           needs_attention?: boolean
           note?: string
+          order_status?: string
           payment_method?: string
           payment_status?: string
           phone?: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
+          refund_needed?: boolean
           service_charge?: number
           sgst?: number | null
+          source?: string
           staff_confirmed?: boolean
           staff_note?: string | null
           subtotal?: number | null
