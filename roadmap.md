@@ -53,5 +53,5 @@
 - [x] Add the owner’s exact app-only offer: ₹50 off the first app order (advertising only, no website checkout changes)
 - [x] Verify the APK download and banner at 390px, 862px and 1280px — downloaded APK matches the uploaded size; no overflow or browser errors; 8 relevant tests pass
 - [x] Replace the APK banner with the existing manifest-only mobile app installation flow
-- [ ] Require mobile OTP for food and meal-plan checkout and add private customer order tracking — built; owner selected “Not set up yet”; live checkout and customer tracking verification remain blocked until an SMS provider is connected and activated
+- [ ] Require mobile OTP for food and meal-plan checkout and add private customer order tracking — built; owner now requests MSG91; activation is blocked on confirming supported phone-setting providers and obtaining MSG91/DLT approval; real SMS login and customer tracking still need end-to-end verification
 - [x] Add and browser-verify the admin business dashboard, Ready status for all orders, paid-cancellation refund flags and permanent false/test-order deletion; dashboard totals refresh immediately after admin changes
