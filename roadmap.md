@@ -62,6 +62,6 @@
 - [x] Remove the Ready order status from the database constraint, admin status list, customer tracking timeline, dashboard counts and mobile-app sync; 92 tests pass and the live site serves 200
 - [x] Check whether the current app connection sends new website orders — it only pushes status updates for existing mobile-app orders
 - [x] Keep the existing app status connection without adding website-order submission; the owner chose direct guest website ordering instead
-- [ ] Remove customer login from cart, food checkout and meal plans; validate guest phone and delivery details on the server
-- [ ] Replace private customer order history with WhatsApp order updates while preserving staff login and admin protection
-- [ ] Add guest-checkout rule tests and browser-verify a real unsigned cash/UPI order, then remove the test order
+- [x] Remove customer login from cart, food checkout and meal plans; validate guest phone and delivery details on the server
+- [x] Replace private customer order history with WhatsApp order updates while preserving staff login and admin protection
+- [x] Add guest-checkout rule tests and browser-verify a real unsigned cash/UPI order; normalized phone saved, guest ownership was NULL, test order removed, and all 88 tests pass
