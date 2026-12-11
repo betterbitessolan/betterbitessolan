@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const APP_ORDER_STATUSES = ['confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'] as const;
+export const APP_ORDER_STATUSES = ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'cancelled'] as const;
 export type AppOrderStatus = (typeof APP_ORDER_STATUSES)[number];
 export type OrderStatus = 'pending' | AppOrderStatus;
 

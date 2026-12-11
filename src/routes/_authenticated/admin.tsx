@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Save, LogOut, Utensils, Ticket, Settings, KeyRoun
 import { supabase } from '@/integrations/supabase/client';
 import { checkAdmin, changeAdminPassword } from '@/lib/admin.functions';
 import { OrderManagement } from '@/components/OrderManagement';
+import { AdminDashboard } from '@/components/AdminDashboard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';

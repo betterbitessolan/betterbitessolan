@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { RefreshCw, Printer, Check, RotateCcw } from 'lucide-react';
-import { confirmOrder, listOrders, recheckOrder, retryMobileOrderSync, updateOrderStatus } from '@/lib/orders.functions';
+import { RefreshCw, Printer, Check, RotateCcw, Trash2 } from 'lucide-react';
+import { confirmOrder, deleteOrder, listOrders, recheckOrder, retryMobileOrderSync, updateOrderStatus } from '@/lib/orders.functions';
 import { APP_ORDER_STATUSES, ORDER_STATUS_LABELS, type AppOrderStatus, type OrderStatus } from '@/lib/mobile-orders';
 import { printLabel } from '@/lib/label';
 import { Button } from '@/components/ui/button';
@@ -60,6 +60,7 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
   const recheck = useServerFn(recheckOrder);
   const changeStatus = useServerFn(updateOrderStatus);
   const retrySync = useServerFn(retryMobileOrderSync);
+  const removeOrder = useServerFn(deleteOrder);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -95,13 +96,14 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
     {o.ai_issues.length > 0 && <ul className="mt-2 list-disc pl-5 text-sm text-destructive">{o.ai_issues.map(i => <li key={i}>{i}</li>)}</ul>}
     {o.staff_confirmed && o.staff_note && <p className="mt-2 text-sm">Staff note: {o.staff_note}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-2">
-      {isApp && <label className="flex items-center gap-2 text-sm">Status
+      <label className="flex items-center gap-2 text-sm">Status
         <select aria-label={`Status for ${o.customer_name}`} className="min-h-9 rounded-md border bg-card px-2" value={o.order_status} disabled={busy} onChange={e => { const next = e.target.value as AppOrderStatus; void run(() => changeStatus({ data: { id: o.id, status: next } })); }}>
           <option value="pending" disabled>New</option>
           {APP_ORDER_STATUSES.map(value => <option key={value} value={value}>{ORDER_STATUS_LABELS[value]}</option>)}
         </select>
-      </label>}
+      </label>
       <Button variant="outline" onClick={() => printLabel(o, new URL(logo.url, window.location.origin).href)}><Printer />Print label</Button>
+      <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => { if (window.confirm(`Permanently delete the order for ${o.customer_name}? Use this only for a false or test order. This cannot be undone.`)) void run(() => removeOrder({ data: { id: o.id } })); }}><Trash2 />Delete test order</Button>
     </div>
     {isApp && o.app_sync_error && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-destructive p-3 text-sm text-destructive" role="alert"><span>{o.app_sync_error}</span><Button variant="outline" size="sm" disabled={busy || o.order_status === 'pending'} onClick={() => void run(() => retrySync({ data: { id: o.id } }))}><RotateCcw />Retry sync</Button></div>}
     {flagged && <div className="mt-3 flex flex-wrap gap-2"><Input aria-label={`Review note for ${o.customer_name}`} className="min-w-0 flex-[1_1_260px]" value={note} maxLength={300} onChange={e => setNote(e.target.value)} placeholder="Staff note" /><Button disabled={busy} onClick={() => void run(() => confirm({ data: { id: o.id, note } }))}><Check />Confirm order</Button><Button variant="outline" disabled={busy} onClick={() => void run(() => recheck({ data: { id: o.id } }))}><RefreshCw />Re-check</Button></div>}

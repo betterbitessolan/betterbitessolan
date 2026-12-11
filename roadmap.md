@@ -52,3 +52,6 @@
 - [x] Add a homepage Get the app banner linking the uploaded Android APK
 - [x] Add the owner’s exact app-only offer: ₹50 off the first app order (advertising only, no website checkout changes)
 - [x] Verify the APK download and banner at 390px, 862px and 1280px — downloaded APK matches the uploaded size; no overflow or browser errors; 8 relevant tests pass
+- [x] Replace the APK banner with the existing manifest-only mobile app installation flow
+- [ ] Require mobile OTP for food and meal-plan checkout and add private customer order tracking — built; live OTP delivery awaits the owner’s SMS-provider choice and activation
+- [ ] Add the admin business dashboard, Ready status for all orders, paid-cancellation refund flags and permanent false/test-order deletion — verification in progress
