@@ -30,7 +30,7 @@ describe('confirmed phone OTP customer access', () => {
   });
 
   it('rejects a populated but unconfirmed phone', async () => {
-    await expect(requireVerifiedCustomer(clientWith(user({ phone_confirmed_at: undefined })), userId, otpClaims, '+919876543210'))
+    await expect(requireVerifiedCustomer(clientWith(user({ phone_confirmed_at: '' })), userId, otpClaims, '+919876543210'))
       .rejects.toThrow('Verify the same mobile number');
   });
 
@@ -61,7 +61,7 @@ describe('confirmed phone OTP customer access', () => {
   });
 
   it('does not expose a customer session without phone confirmation', () => {
-    expect(verifiedCustomerFromUser(user({ phone_confirmed_at: undefined }))).toBeNull();
+    expect(verifiedCustomerFromUser(user({ phone_confirmed_at: '' }))).toBeNull();
   });
 
   it('reads OTP authentication from a restored session token', () => {

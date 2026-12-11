@@ -53,8 +53,8 @@
 - [x] Add the owner’s exact app-only offer: ₹50 off the first app order (advertising only, no website checkout changes)
 - [x] Verify the APK download and banner at 390px, 862px and 1280px — downloaded APK matches the uploaded size; no overflow or browser errors; 8 relevant tests pass
 - [x] Replace the APK banner with the existing manifest-only mobile app installation flow
-- [ ] Require confirmed phone OTP for cart, food and meal-plan checkout, payment confirmation and private customer order tracking
-- [ ] Extend owner-only order reads with matching phone/OTP session checks and preserve blocked direct writes
-- [ ] Add focused access-rule tests and browser-check public browsing, gated cart, staff login and customer tracking
+- [x] Require confirmed phone OTP for cart, food and meal-plan checkout, payment confirmation and private customer order tracking
+- [x] Extend owner-only order reads with matching phone/OTP session checks and preserve blocked direct writes
+- [x] Add focused access-rule tests and browser-check public browsing, gated cart, staff login and customer tracking; simulated OTP resumes the selected cart item, unsigned order creation is rejected, and 92 tests pass
 - [ ] Activate a supported SMS provider and verify a real OTP/order-tracking round trip — blocked: owner must choose Twilio, Twilio Verify, TextLocal, Vonage or MessageBird and enter its credentials
 - [x] Add and browser-verify the admin business dashboard, Ready status for all orders, paid-cancellation refund flags and permanent false/test-order deletion; dashboard totals refresh immediately after admin changes
