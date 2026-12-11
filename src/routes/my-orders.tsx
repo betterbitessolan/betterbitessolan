@@ -90,7 +90,9 @@ function CustomerOrderCard({ order }: { order: CustomerOrder }) {
       <p className="text-lg font-semibold">₹{order.total}</p>
     </div>
     <p className="mt-3 text-sm text-muted-foreground">{items.map(item => `${item.qty}× ${item.name}${item.option ? ` (${item.option})` : ''}${item.addons?.length ? ` · ${item.addons.join(', ')}` : ''}`).join(', ')}</p>
-    {cancelled ? <div role="status" className="mt-5 rounded-md border border-destructive p-4"><p className="font-medium text-destructive">Order cancelled</p>{order.refund_needed && <p className="mt-1 text-sm">Your refund is being reviewed. Please contact us on WhatsApp if you need help.</p>}</div> : <ol className="mt-6 grid gap-0">
+    {cancelled ? <div role="status" className="mt-5 rounded-md border border-destructive p-4"><p className="font-medium text-destructive">Order cancelled</p>{order.refund_needed && <p className="mt-1 text-sm">Your refund is being reviewed. Please contact us on WhatsApp if you need help.</p>}</div> : <>
+      {order.order_status === 'pending' && <p role="status" className="mt-5 rounded-md bg-muted p-3 text-sm">Order received. Waiting for kitchen confirmation.</p>}
+      <ol className="mt-6 grid gap-0">
       {steps.map((step, index) => {
         const complete = currentStep >= index;
         const current = currentStep === index;
@@ -100,7 +102,8 @@ function CustomerOrderCard({ order }: { order: CustomerOrder }) {
           <div><p className={`text-sm font-medium ${current ? 'text-primary' : ''}`}>{step.label}</p>{current && <p role="status" className="text-sm text-muted-foreground">Current update</p>}</div>
         </li>;
       })}
-    </ol>}
+      </ol>
+    </>}
     <p className="mt-4 border-t pt-3 text-sm text-muted-foreground">{order.payment_status === 'paid' ? 'Paid online' : order.payment_method === 'online' ? 'Online payment not completed' : 'Cash/UPI on delivery'}</p>
   </article>;
 }
