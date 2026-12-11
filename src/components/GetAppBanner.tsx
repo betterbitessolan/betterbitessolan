@@ -12,7 +12,7 @@ export function GetAppBanner() {
       <img className="bb-app-banner-logo" src={logo.url} width={56} height={56} alt="Better Bites" />
       <div>
         <h2 id="get-app-heading">Install our App</h2>
-        <p className="bb-app-banner-offer">Faster ordering and private order tracking on your phone</p>
+        <p className="bb-app-banner-offer">Faster ordering and easy access from your home screen</p>
       </div>
       <div className="bb-app-banner-actions">
         <Button className="bb-app-banner-download" onClick={() => void app.install()}>

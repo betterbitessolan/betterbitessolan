@@ -3,7 +3,7 @@ import { DeliverySchema, formatDeliveryAddress } from '../lib/delivery';
 import { OrderInput, PlanInput } from '../lib/order-input';
 
 const local = { address: 'House 10, Mall Road', city: 'Solan', state: 'Himachal Pradesh', postalCode: '173212' };
-const customer = { name: 'Delivery validation test', phone: '0000000000' };
+const customer = { name: 'Delivery validation test', phone: '9876543210' };
 
 describe('Solan delivery restriction', () => {
   it('accepts only the specified Solan, Himachal Pradesh, 173212 destination', () => {

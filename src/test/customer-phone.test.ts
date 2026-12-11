@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeIndianPhone } from '@/lib/customer-phone';
 
-describe('verified customer mobile numbers', () => {
-  it('normalizes a 10-digit Indian mobile for OTP and order ownership', () => {
+describe('guest customer mobile numbers', () => {
+  it('normalizes a 10-digit Indian mobile for guest checkout', () => {
     expect(normalizeIndianPhone('98765 43210')).toBe('+919876543210');
   });
 

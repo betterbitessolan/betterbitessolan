@@ -1,9 +1,14 @@
 import { z } from 'zod';
 import { DeliverySchema } from './delivery';
+import { normalizeIndianPhone } from './customer-phone';
+
+const GuestPhoneInput = z.string().trim().min(8).max(16)
+  .refine(value => normalizeIndianPhone(value) !== null, 'Enter a valid 10-digit Indian mobile number.')
+  .transform(value => normalizeIndianPhone(value)!);
 
 const customerFields = {
   name: z.string().trim().min(1).max(80),
-  phone: z.string().trim().min(8).max(16),
+  phone: GuestPhoneInput,
 };
 
 export const OrderInput = DeliverySchema.and(z.object({
@@ -22,3 +27,10 @@ export const PlanInput = DeliverySchema.and(z.object({
   ...customerFields,
   planId: z.enum(['lean', 'muscle', 'beast']),
 }));
+
+// The Razorpay order ID is returned only to the browser that started checkout.
+// Requiring it prevents unrelated visitors from triggering payment checks by UUID.
+export const PaymentConfirmationInput = z.object({
+  orderId: z.string().uuid(),
+  razorpayOrderId: z.string().trim().regex(/^order_[A-Za-z0-9]+$/, 'Invalid payment order.'),
+});
