@@ -123,7 +123,7 @@ function Index() {
                   Contact
                 </a>
                 <a className={"[&:hover]:underline-offset-4"} href="/my-orders">
-                  My orders
+                  Order updates
                 </a>
                 <a
                   className={
@@ -253,7 +253,7 @@ function Index() {
               >
                 <div>© 2026 Better Bites. All rights reserved.</div>
                 <div>FSSAI Regd. No. 20926011001401 · GSTIN 02CPGPP0841F1ZA</div>
-                <a href="/my-orders" className="mt-3 inline-flex min-h-11 items-center font-medium text-primary">My orders & delivery updates</a>
+                <a href="/my-orders" className="mt-3 inline-flex min-h-11 items-center font-medium text-primary">Order updates on WhatsApp</a>
                 <InstallAppButton />
               </div>
             </footer>
