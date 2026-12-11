@@ -71,7 +71,13 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true); setError('');
-    try { await action(); await qc.invalidateQueries({ queryKey: ['panel-orders'] }); }
+    try {
+      await action();
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['panel-orders'] }),
+        qc.invalidateQueries({ queryKey: ['admin-dashboard'] }),
+      ]);
+    }
     catch { setError('Could not update this order. Please try again.'); }
     finally { setBusy(false); }
   }
