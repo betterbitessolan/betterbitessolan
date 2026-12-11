@@ -57,8 +57,11 @@
 - [x] Extend owner-only order reads with matching phone/OTP session checks and preserve blocked direct writes
 - [x] Add focused access-rule tests and browser-check public browsing, gated cart, staff login and customer tracking; simulated OTP resumes the selected cart item, unsigned order creation is rejected, and 92 tests pass
 - [x] Fix customer order-policy phone matching for digit-only JWT phone claims and verify empty-phone denial; normalized numbers match, empty-phone rows remain 0, and all 92 tests pass
-- [ ] Activate TextLocal and verify a real OTP/order-tracking round trip — blocked: owner will enter the TextLocal credentials in Cloud settings themselves
-- [x] Add and browser-verify the admin business dashboard, Ready status for all orders, paid-cancellation refund flags and permanent false/test-order deletion; dashboard totals refresh immediately after admin changes
+- [x] Customer OTP activation is no longer needed because the owner chose ordering without customer login
+- [x] Add and browser-verify the admin business dashboard, paid-cancellation refund flags and permanent false/test-order deletion; dashboard totals refresh immediately after admin changes
 - [x] Remove the Ready order status from the database constraint, admin status list, customer tracking timeline, dashboard counts and mobile-app sync; 92 tests pass and the live site serves 200
 - [x] Check whether the current app connection sends new website orders — it only pushes status updates for existing mobile-app orders
-- [ ] Send website orders securely to the app and verify receipt — blocked: app developer’s receiving address and order format are needed; customer and staff login remain unchanged pending this information
+- [x] Keep the existing app status connection without adding website-order submission; the owner chose direct guest website ordering instead
+- [ ] Remove customer login from cart, food checkout and meal plans; validate guest phone and delivery details on the server
+- [ ] Replace private customer order history with WhatsApp order updates while preserving staff login and admin protection
+- [ ] Add guest-checkout rule tests and browser-verify a real unsigned cash/UPI order, then remove the test order
