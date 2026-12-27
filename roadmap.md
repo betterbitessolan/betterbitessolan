@@ -82,8 +82,8 @@
 - [x] Final full tests and build after polish — 121 tests passed and full build passed; no publishing, migrations, secrets or price changes
 
 ## Admin WhatsApp orders (draft only; do not publish)
-- [ ] Add the small WhatsApp source/payment-link migration
-- [ ] Add admin-only live-priced form, deterministic paste parser and confirmation
-- [ ] Add verified payment-link lifecycle, retries, cancellation and list checks
-- [ ] Add order-card payment controls and waiting filter
-- [ ] Run mocked tests, full build and 390/1280px browser checks; remove draft test order
+- [x] Add the small WhatsApp source/payment-link migration
+- [x] Add admin-only live-priced form, deterministic paste parser and confirmation
+- [x] Add verified payment-link lifecycle, retries, cancellation and list checks
+- [x] Add order-card payment controls and waiting filter
+- [x] Run mocked tests, full build and 390/1280px browser checks; remove draft test order — mocked payment lifecycle verified; one read-only Razorpay GET returned 200; no real payment links or publishing
