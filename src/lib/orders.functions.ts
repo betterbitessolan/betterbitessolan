@@ -172,9 +172,15 @@ export const confirmOnlinePayment = createServerFn({ method: "POST" })
       .eq("id", data.orderId)
       .eq('razorpay_order_id', data.razorpayOrderId)
       .eq("payment_status", "pending")
-      .select("id");
-    if (changed?.length && o.order_status !== "cancelled") await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
-    return { ok: o.order_status !== "cancelled" };
+      .select("id, order_status");
+    const settled = changed?.[0];
+    if (settled?.order_status === "cancelled") {
+      await db.from("orders").update({ refund_needed: true, needs_attention: false }).eq("id", data.orderId).eq("payment_status", "paid");
+    } else if (settled) {
+      await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
+    }
+    const { data: current } = await db.from("orders").select("payment_status, order_status").eq("id", data.orderId).eq("razorpay_order_id", data.razorpayOrderId).single();
+    return { ok: current?.payment_status === "paid" && current.order_status !== "cancelled" };
   });
 
 export const saveOrder = createServerFn({ method: "POST" })
