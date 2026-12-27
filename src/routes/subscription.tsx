@@ -129,7 +129,7 @@ function SubscriptionPage() {
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px 96px" }}>
         <div style={{ background: green, color: cream, borderRadius: 32, padding: "48px 32px", textAlign: "center" }}>
           <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(28px,4vw,44px)", margin: "0 0 10px" }}>Start Monday. Feel it by Friday.</h2>
-          <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions, pauses, swaps? WhatsApp +91 70186 14926 · Open 7:30 AM – 7:30 PM</p>
+          <p style={{ fontSize: 18, opacity: 0.85, margin: "0 0 24px" }}>Questions, pauses, swaps? WhatsApp +91 93170 50565 · Open 7:30 AM – 7:30 PM</p>
           <Button type="button" onClick={() => setCheckoutPlan("muscle")} style={{ cursor: "pointer", fontFamily: "inherit", fontSize: 17, display: "inline-flex", padding: "16px 30px", borderRadius: 999, border: 0, background: gold, color: ink, fontWeight: 800 }}>Get the Star Seller plan</Button>
         </div>
       </section>

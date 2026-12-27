@@ -50,7 +50,7 @@ export function MenuSection() {
         </div>
       </article>)}</div>
     </section>
-    <section className="bb-goal-section" aria-labelledby="goals-heading"><h2 id="goals-heading">What are you eating for?</h2><div className="bb-goal-grid">{GOALS.map(g => { const count = menu.filter(i => matchesGoal(i, g.id)).length; return count ? <Button key={g.id} variant="outline" aria-pressed={goal === g.id} onClick={() => void navigate({ search: prev => ({ ...prev, goal: goal === g.id ? undefined : g.id }), hash: 'menu', replace: true })}><strong>{g.label}</strong><span>{count} items</span></Button> : null; })}</div>{goal && <Button variant="ghost" onClick={() => void navigate({ search: prev => ({ ...prev, goal: undefined }), hash: 'menu', replace: true })}>Clear goal</Button>}</section>
+    <section className="bb-goal-section" aria-labelledby="goals-heading"><h2 id="goals-heading">What are you eating for?</h2><div className="bb-goal-grid">{GOALS.map(g => { const count = menu.filter(i => matchesGoal(i, g.id)).length; return count ? <Button key={g.id} variant="outline" aria-pressed={goal === g.id} onClick={() => void navigate({ search: prev => ({ ...prev, goal: goal === g.id ? '' : g.id }), hash: 'menu', replace: true })}><strong>{g.label}</strong><span>{count} items</span></Button> : null; })}</div>{goal && <Button variant="ghost" onClick={() => void navigate({ search: prev => ({ ...prev, goal: '' }), hash: 'menu', replace: true })}>Clear goal</Button>}</section>
     <section id="menu" className="bb-menu-section">
       <div className="bb-menu-intro">
         <span className="bb-menu-eyebrow">The menu</span>

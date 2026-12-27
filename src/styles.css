@@ -532,3 +532,4 @@ button { min-width: 44px; }
  .bb-unified-cart strong { font-size:16px; }
 }
 @media(prefers-reduced-motion:reduce) { .bb-homepage *, .bb-order-page * { scroll-behavior:auto !important; animation:none !important; transition:none !important; } }
+.bb-compact-nutrition strong { color:var(--bb-green); font:800 18px 'Bricolage Grotesque',sans-serif; }

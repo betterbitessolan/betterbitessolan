@@ -222,7 +222,7 @@ function OrderPage() {
               <div style={row}><span>CGST @ 2.5%</span><span>₹{sum.cgst}</span></div>
               <div style={row}><span>SGST @ 2.5%</span><span>₹{sum.sgst}</span></div>
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
-              <p className="bb-offer-progress">{offerProgress(total)}</p>
+              <p className="bb-offer-progress">{sum.coupon_code ? `Coupon applied, you save ₹${sum.discount}` : offerProgress(total)}</p>
               <form onSubmit={async (e) => { e.preventDefault(); setCouponMessage(""); try { const c = await previewCoupon({ data: { code: couponInput, subtotal: total } }); setCoupon(c); setCouponMessage(`${c.code} applied.`); } catch (err) { setCoupon(null); setCouponMessage(err instanceof Error ? err.message : "Coupon unavailable."); } }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
                 <input aria-label="Coupon code" style={input} value={couponInput} maxLength={40} placeholder="Coupon code" onChange={(e) => setCouponInput(e.target.value.toUpperCase())} />
                 <Button type="submit" style={{ ...qtyBtn, width: "auto", borderRadius: 12, padding: "0 14px", fontSize: 15 }}>Apply</Button>

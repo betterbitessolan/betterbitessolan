@@ -39,7 +39,7 @@ export function MenuItemCard({ item }: { item: MenuItem }) {
         <h3><VegMark />{item.name}</h3>
         <p className="bb-item-description">{item.description}</p>
         <div className="bb-card-nutrition"><Nutrition item={item} /></div>
-        {item.kcal != null && <p className="bb-compact-nutrition" aria-label="Nutrition per serving">{item.kcal} kcal · P {item.protein ?? 0}g · C {item.carbs ?? 0}g · F {item.fat ?? 0}g</p>}
+        {item.kcal != null && <p className="bb-compact-nutrition" aria-label="Nutrition per serving"><strong>{item.protein ?? 0}g protein</strong> · {item.kcal} kcal · C {item.carbs ?? 0}g · F {item.fat ?? 0}g</p>}
         {(item.protein ?? 0) >= 15 && <p className="bb-protein-value">{((item.protein ?? 0) / item.price * 100).toFixed(1)}g protein per ₹100</p>}
         <div className="bb-card-options">{choices}</div>
         <div className="bb-item-actions">{price}{action ?? <Button className="bb-add-item" variant={qty ? 'default' : 'secondary'} aria-label={`Add ${item.name} to order`} onClick={() => { if (item.options?.length && window.matchMedia('(max-width: 767px)').matches) setOpen(true); else { addItem(); if (eligibleExtras) setOpen(true); } }}>{qty ? `Added · ${qty}` : '+ Add'}</Button>}</div>
