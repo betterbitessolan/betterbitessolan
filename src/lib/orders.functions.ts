@@ -293,8 +293,9 @@ export const recheckOrder = createServerFn({ method: "POST" })
     const { requirePanelAdmin } = await import("./panel-access.server");
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: o } = await db.from("orders").select("customer_name, phone, address, note").eq("id", data.id).single();
+    const { data: o } = await db.from("orders").select("customer_name, phone, address, note, source").eq("id", data.id).single();
     if (!o) throw new Error("Order not found");
+    if (o.source === "whatsapp") return { ok: true };
     await runReview(data.id, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
     return { ok: true };
   });

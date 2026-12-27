@@ -56,7 +56,12 @@ export async function closeEntryLink(db: DB, id: string, action: 'cod' | 'cancel
   const reservation = await lock(db, o); if (!reservation) throw new Error('Another payment action is in progress. Refresh before trying again.');
   let paid = o.payment_status === 'paid';
   try {
-    if (!paid && o.payment_link_id && o.payment_method === 'online') { const result = await cancelPaymentLink(o.payment_link_id, o.total); if (result.paid) { await savePaid(db, o, result.paymentId); paid = true; } }
+    let linkId = o.payment_link_id;
+    if (!paid && !linkId && o.payment_method === 'online') {
+      const prior = await razorpay<{ payment_links?: LinkRecord[] }>(`payment_links?reference_id=${encodeURIComponent(o.id)}&count=1`);
+      linkId = prior.payment_links?.[0]?.id ?? null;
+    }
+    if (!paid && linkId && o.payment_method === 'online') { const result = await cancelPaymentLink(linkId, o.total); if (result.paid) { await savePaid(db, o, result.paymentId); paid = true; } }
     if (paid && action !== 'cancel') return { paid: true, notice: 'Payment already received. Kept paid; the order was not changed or deleted.' };
     if (action === 'delete') { const { error } = await db.from('orders').delete().eq('id', id); if (error) throw new Error('Could not delete order.'); }
     if (action !== 'delete') { const { error } = await db.from('orders').update(action === 'cod' ? { payment_method: 'cod', payment_status: 'unpaid', needs_attention: o.order_status !== 'cancelled' } : { order_status: 'cancelled', needs_attention: false, ...(paid ? { refund_needed: true } : {}) }).eq('id', id); if (error) throw new Error('Could not update this order.'); }

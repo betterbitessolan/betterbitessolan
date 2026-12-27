@@ -32,4 +32,3 @@ INSERT INTO public.menu_items (active,carbs,category,description,fat,id,image,kc
 (true,42,'Wraps','A vegetarian wrap with paneer and crunchy vegetables.',20,'paneer-crunch-wrap','/__l5e/assets-v1/e4de51d9-4615-4ce8-95c5-f4e9850f106b/paneer-crunch-wrap.webp',430,'Paneer Crunch Wrap',ARRAY[]::text[],160,20,103),
 (true,50,'Wraps','A vegetarian wrap with sweet corn and vegetables.',12,'veg-corn-burst-wrap','/__l5e/assets-v1/6efcf4b1-3b8c-4d88-9ecb-9cd2034712c9/veg-corn-burst-wrap.webp',360,'Veg & Corn Burst Wrap',ARRAY[]::text[],130,11,104) ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.store_settings (id,service_charge) VALUES (1,0) ON CONFLICT (id) DO NOTHING;
-INSERT INTO public.user_roles (user_id,role) VALUES ('9ede9c8a-4490-411b-a61e-64a55bff474c','admin') ON CONFLICT (user_id,role) DO NOTHING;
