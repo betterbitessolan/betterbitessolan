@@ -1,7 +1,7 @@
 import { WHATSAPP_NUMBER } from './menu';
 import { whatsappLink } from './whatsapp-order';
 import { NEW_MENU_ITEMS, type MenuItem } from './menu';
-import { PLANS } from './plans';
+import { PLANS, EVERYDAY_PLAN_PREVIEWS } from './plans';
 
 export const ORDER_CHANNELS = [
   { name: 'WhatsApp', href: whatsappLink('Hi Better Bites! I would like to place an order.'), className: 'bb-channel-whatsapp' },
@@ -26,7 +26,7 @@ export const HOMEPAGE_FAQS = [
   { question: 'Is the food made fresh to order?', answer: 'Yes. Your order is prepared in our cloud kitchen only after you place it.' },
   { question: 'Do you use preservatives or natural sweeteners?', answer: 'Our food has no preservatives. We use natural sweeteners such as honey and fruit, with no refined sugar.' },
   { question: 'Where can I find the nutrition values?', answer: 'Calorie, protein, carbs and good-fat values are shown on every menu item. Nutrition values are approximate.' },
-  { question: 'What are the Gym Lovers monthly plans?', answer: `${PLANS.map(plan => `${plan.name}: ${plan.meals}`).join('; ')}. The Gym Plans page includes meal calendars and plan details.` },
+  { question: 'What monthly plans are available?', answer: `Gym plans: ${PLANS.map(plan => `${plan.name}: ₹${plan.price.toLocaleString('en-IN')} (${plan.meals})`).join('; ')}. Everyday plans for students, shopkeepers and working people are coming soon at ${EVERYDAY_PLAN_PREVIEWS.map(plan => `₹${plan.price.toLocaleString('en-IN')}`).join(', ')}. Prices plus 5% GST. Visit Monthly Plans for details.` },
 ] as const;
 
 export const RESTAURANT_SCHEMA = {

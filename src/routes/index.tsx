@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { MenuSection, AddOnsSection } from "@/components/MenuSection";
 import { useCart } from "@/lib/cart";
-import { UpgradeHero, OrderAgain, CompactPlans, UnifiedCartBar } from "@/components/OrderingUpgrade";
+import { UpgradeHero, OrderAgain, UnifiedCartBar } from "@/components/OrderingUpgrade";
 import { whatsappLink } from "@/lib/whatsapp-order";
 import { heroItem } from "@/lib/menu-discovery";
 import { catalogOptions } from "@/lib/catalog";
@@ -111,7 +111,7 @@ function Index() {
                   Menu
                 </a>
                 <a className={"[&:hover]:underline-offset-4"} href="/subscription">
-                  Gym Plans
+                  Monthly Plans
                 </a>
                 <a className={"[&:hover]:underline-offset-4"} href="#how">
                   How it works
@@ -121,9 +121,6 @@ function Index() {
                 </a>
                 <a className={"[&:hover]:underline-offset-4"} href="#contact">
                   Contact
-                </a>
-                <a className={"[&:hover]:underline-offset-4"} href="/my-orders">
-                  Order updates
                 </a>
                 <a
                   className={
@@ -145,7 +142,6 @@ function Index() {
             <UpgradeHero />
             <section className="bb-promise-strip" aria-label="Our promise"><span>100% vegetarian</span><span>Macros on every item</span><span>Made fresh after you order</span></section>
             <MenuSection />
-            <CompactPlans />
             <ImportedSectionGoodFoodInThree />
             <AddOnsSection />
             <UnifiedCartBar />

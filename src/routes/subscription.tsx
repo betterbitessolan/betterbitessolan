@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MENU } from "@/lib/menu";
-import { PLANS, type PlanId } from "@/lib/plans";
+import { PLANS, EVERYDAY_PLAN_PREVIEWS, type PlanId } from "@/lib/plans";
 import { PLAN_DETAILS } from "@/lib/plan-details";
 import { catalogOptions } from "@/lib/catalog";
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
@@ -18,10 +18,10 @@ export const Route = createFileRoute("/subscription")({
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: () => ({
     meta: [
-      { title: "Gym Lovers Monthly Meal Plan — Better Bites Solan" },
-      { name: "description", content: "High-protein monthly meal subscription for gym lovers in Solan, Himachal Pradesh, PIN 173212. 26 fresh meals a month." },
-      { property: "og:title", content: "Gym Lovers Monthly Meal Plan — Better Bites" },
-      { property: "og:description", content: "Protein bowls, PB sandwiches and rice cakes on a 26-day plan, delivered only to Solan, Himachal Pradesh, PIN 173212." },
+      { title: "Monthly Meal Plans — Better Bites Solan" },
+      { name: "description", content: "Explore everyday monthly plans for students, shopkeepers and working people, plus high-protein gym plans. Delivery only in Solan, PIN 173212." },
+      { property: "og:title", content: "Monthly Meal Plans — Better Bites Solan" },
+      { property: "og:description", content: "Everyday plans from ₹2,399 and gym plans from ₹3,499, with fresh vegetarian meals in Solan. Prices plus 5% GST." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -71,11 +71,12 @@ function SubscriptionPage() {
       <section style={{ background: ink, color: cream }}>
         <div className="bb-plans-hero" style={{ maxWidth: 1240, margin: "0 auto", padding: "64px 24px", display: "flex", flexWrap: "wrap", gap: 48, alignItems: "center" }}>
           <div style={{ flex: "1 1 460px" }}>
-            <span style={{ display: "inline-flex", gap: 8, alignItems: "center", background: gold, color: ink, fontWeight: 700, fontSize: 13, padding: "6px 14px", borderRadius: 999, letterSpacing: "0.06em", textTransform: "uppercase" }}>★ Star Seller · Gym Lovers Plan</span>
-            <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(38px,5.5vw,68px)", lineHeight: 1.02, margin: "18px 0 16px", letterSpacing: "-0.03em" }}>Train hard.<br />We'll handle the protein.</h1>
-            <p style={{ fontSize: 19, lineHeight: 1.55, opacity: 0.85, maxWidth: 520, margin: "0 0 24px" }}>A monthly high-protein meal plan built from our bestselling bowls, sandwiches and rice cakes — fresh every morning, delivered only to Solan, Himachal Pradesh, PIN 173212.</p>
+            <span style={{ display: "inline-flex", gap: 8, alignItems: "center", background: gold, color: ink, fontWeight: 700, fontSize: 13, padding: "6px 14px", borderRadius: 999, letterSpacing: "0.06em", textTransform: "uppercase" }}>Monthly meal plans</span>
+            <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(38px,5.5vw,68px)", lineHeight: 1.02, margin: "18px 0 16px", letterSpacing: "-0.03em" }}>Your routine.<br />Our fresh meals.</h1>
+            <p style={{ fontSize: 19, lineHeight: 1.55, opacity: 0.85, maxWidth: 520, margin: "0 0 24px" }}>For busy shopkeepers, students, working people and gym lovers. Explore fresh vegetarian monthly plans, delivered only to Solan, Himachal Pradesh, PIN 173212.</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <a href="#plans" style={{ padding: "14px 26px", borderRadius: 999, background: gold, color: ink, fontWeight: 700, textDecoration: "none" }}>See plans</a>
+              <a href="#everyday-plans" style={{ padding: "14px 26px", borderRadius: 999, background: gold, color: ink, fontWeight: 700, textDecoration: "none" }}>Everyday plans</a>
+              <a href="#plans" style={{ padding: "14px 26px", borderRadius: 999, border: `1px solid ${cream}`, color: cream, fontWeight: 600, textDecoration: "none" }}>Gym plans</a>
               <a href="#week" style={{ padding: "14px 26px", borderRadius: 999, border: `1px solid ${cream}`, color: cream, fontWeight: 600, textDecoration: "none" }}>Full meal calendars</a>
             </div>
           </div>
@@ -87,9 +88,24 @@ function SubscriptionPage() {
         </div>
       </section>
 
+      <section id="everyday-plans" aria-labelledby="everyday-plans-heading" style={{ maxWidth: 1240, margin: '0 auto', padding: '64px 24px 0' }}>
+        <h2 id="everyday-plans-heading" style={{ ...display, fontWeight: 800, fontSize: 'clamp(30px,4vw,48px)', margin: '0 0 12px' }}>Monthly plans for everyday life</h2>
+        <p style={{ color: muted, fontSize: 18, lineHeight: 1.6 }}>For shopkeepers, students and working people. Daily rotating vegetarian meals to keep your routine interesting.</p>
+        <div className="bb-plan-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(290px,1fr))', gap: 24 }}>
+          {EVERYDAY_PLAN_PREVIEWS.map(p => <article key={p.id} style={{ background: 'rgb(255,255,255)', border: `1px solid ${line}`, borderRadius: 28, padding: 28 }}>
+            <h3 style={{ ...display, fontSize: 28, margin: '0 0 16px' }}>{p.name}</h3>
+            <strong style={{ ...display, fontSize: 40, color: green }}>₹{p.price.toLocaleString('en-IN')}</strong>
+            <p style={{ color: muted }}>per month · +5% GST</p>
+            <p>Different daily meal combinations — less repetition, more variety.</p>
+            <p style={{ color: muted }}>Meal inclusions and calendar coming soon.</p>
+            <Button type="button" disabled className="w-full">Coming soon</Button>
+          </article>)}
+        </div>
+      </section>
+
       {/* Stats */}
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "48px 24px 0", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
-        {[["26", "fresh meals / month"], ["30 g", "avg protein per bowl"], ["₹173", "per meal on Muscle Builder"], ["0", "refined sugar or junk"]].map(([n, l]) => (
+        {[["26", "fresh meals / month"], ["30 g", "avg protein per bowl"], [`₹${Math.round((PLANS.find(p => p.id === 'muscle')?.price ?? 0) / 26)}`, "per meal on Muscle Builder"], ["0", "refined sugar or junk"]].map(([n, l]) => (
           <div key={l} style={{ background: "rgb(255,255,255)", border: `1px solid ${line}`, borderRadius: 20, padding: 20 }}>
             <div style={{ ...display, fontWeight: 800, fontSize: 34, color: green }}>{n}</div>
             <div style={{ color: muted }}>{l}</div>
@@ -99,7 +115,7 @@ function SubscriptionPage() {
 
       {/* Plans */}
       <section id="plans" style={{ maxWidth: 1240, margin: "0 auto", padding: "80px 24px" }}>
-        <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: "0 0 8px", textAlign: "center" }}>Pick your plan</h2>
+        <h2 style={{ ...display, fontWeight: 800, fontSize: "clamp(30px,4vw,48px)", margin: "0 0 8px", textAlign: "center" }}>Gym Lovers monthly plans</h2>
         <p style={{ color: muted, textAlign: "center", margin: "0 0 40px", fontSize: 18 }}>Monday to Saturday delivery · Pay online by UPI, card or net banking · Prices + 5% GST</p>
         <div className="bb-plan-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 24, alignItems: "stretch" }}>
           {PLANS.map((p) => (
