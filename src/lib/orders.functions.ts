@@ -210,6 +210,8 @@ export const listOrders = createServerFn({ method: "GET" })
     const { requirePanelAdmin } = await import('./panel-access.server');
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
+    const { refreshEntryLinks } = await import("./whatsapp-orders.server");
+    await refreshEntryLinks(db);
     const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
     if (error) throw new Error("Orders could not load.");
     return { orders: data ?? [] };
@@ -255,8 +257,13 @@ export const updateOrderStatus = createServerFn({ method: 'POST' })
     const { requirePanelAdmin } = await import('./panel-access.server');
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: existing, error: readError } = await db.from('orders').select('payment_status, payment_method').eq('id', data.id).single();
+    const { data: existing, error: readError } = await db.from('orders').select('payment_status, payment_method, source').eq('id', data.id).single();
     if (readError || !existing) throw new Error('Order not found.');
+    if (existing.source === 'whatsapp' && data.status === 'cancelled') {
+      const { closeEntryLink } = await import('./whatsapp-orders.server');
+      const result = await closeEntryLink(db, data.id, 'cancel');
+      return { ok: true, synced: true, notice: result.notice };
+    }
     if (existing.payment_method === 'online' && existing.payment_status !== 'paid' && data.status !== 'cancelled') throw new Error('Online payment not completed.');
     const { error } = await db.from('orders').update({
       order_status: data.status,
@@ -286,8 +293,9 @@ export const recheckOrder = createServerFn({ method: "POST" })
     const { requirePanelAdmin } = await import("./panel-access.server");
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: o } = await db.from("orders").select("customer_name, phone, address, note").eq("id", data.id).single();
+    const { data: o } = await db.from("orders").select("customer_name, phone, address, note, source").eq("id", data.id).single();
     if (!o) throw new Error("Order not found");
+    if (o.source === "whatsapp") return { ok: true };
     await runReview(data.id, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
     return { ok: true };
   });
@@ -297,6 +305,11 @@ export const deleteOrder = createServerFn({ method: 'POST' })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const db = await admin();
+    const { requirePanelAdmin } = await import('./panel-access.server');
+    await requirePanelAdmin(context.supabase, context.userId);
+    const { data: order, error } = await db.from('orders').select('source').eq('id', data.id).single();
+    if (error || !order) throw new Error('Order not found.');
+    if (order.source === 'whatsapp') { const { closeEntryLink } = await import('./whatsapp-orders.server'); const result = await closeEntryLink(db, data.id, 'delete'); return { ok: !result.paid, notice: result.notice }; }
     const { deletePanelOrder } = await import('./order-admin.server');
     return deletePanelOrder(context.supabase, context.userId, db, data.id);
   });

@@ -10,7 +10,7 @@ export function razorpayEnv() {
   return { lovableKey, connectionKey, keyId };
 }
 
-async function razorpay<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function razorpay<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const { lovableKey, connectionKey } = razorpayEnv();
   const response = await fetch(`${GATEWAY_URL}/${path}`, {
     method: init.method ?? "GET",

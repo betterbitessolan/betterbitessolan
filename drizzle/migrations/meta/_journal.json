@@ -85,6 +85,13 @@
       "when": 1797013213418,
       "tag": "0011_remove_ready_order_status",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798367233597,
+      "tag": "0012_whatsapp_order_payment_links",
+      "breakpoints": true
     }
   ]
 }
