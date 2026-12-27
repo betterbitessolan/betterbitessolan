@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { MENU } from "@/lib/menu";
-import { PLANS, EVERYDAY_PLAN_PREVIEWS, type PlanId } from "@/lib/plans";
+import { PLANS, EVERYDAY_PLANS, ALL_PLANS, everydayPlanDays, getPlan, type PlanId, type GymPlanId, type EverydayPlanId } from "@/lib/plans";
 import { PLAN_DETAILS } from "@/lib/plan-details";
-import { catalogOptions } from "@/lib/catalog";
+import { catalogOptions, useCatalog } from "@/lib/catalog";
+import { useServerFn } from '@tanstack/react-start';
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -55,7 +56,7 @@ function loadRazorpay() {
 function SubscriptionPage() {
   const [checkoutPlan, setCheckoutPlan] = useState<PlanId | null>(null);
   const [paid, setPaid] = useState<{ plan: string; total: number } | null>(null);
-  const plan = checkoutPlan ? PLANS.find((p) => p.id === checkoutPlan) : null;
+  const plan = checkoutPlan ? getPlan(checkoutPlan) : null;
 
   return (
     <div className="bb-plans-page" style={{ minHeight: "100vh", background: cream, color: ink, fontFamily: '"DM Sans", system-ui, sans-serif' }}>
@@ -90,18 +91,23 @@ function SubscriptionPage() {
 
       <section id="everyday-plans" aria-labelledby="everyday-plans-heading" style={{ maxWidth: 1240, margin: '0 auto', padding: '64px 24px 0' }}>
         <h2 id="everyday-plans-heading" style={{ ...display, fontWeight: 800, fontSize: 'clamp(30px,4vw,48px)', margin: '0 0 12px' }}>Monthly plans for everyday life</h2>
-        <p style={{ color: muted, fontSize: 18, lineHeight: 1.6 }}>For shopkeepers, students and working people. Daily rotating vegetarian meals to keep your routine interesting.</p>
+        <p style={{ color: muted, fontSize: 18, lineHeight: 1.6 }}>For shopkeepers, students and working people. One fresh vegetarian meal a day for 26 delivery days — Monday to Saturday, with Sundays off.</p>
         <div className="bb-plan-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(290px,1fr))', gap: 24 }}>
-          {EVERYDAY_PLAN_PREVIEWS.map(p => <article key={p.id} style={{ background: 'rgb(255,255,255)', border: `1px solid ${line}`, borderRadius: 28, padding: 28 }}>
+          {EVERYDAY_PLANS.map(p => <article key={p.id} aria-label={p.name} style={{ background: 'rgb(255,255,255)', border: `1px solid ${line}`, borderRadius: 28, padding: 28, display: 'flex', flexDirection: 'column' }}>
+            <p style={{ color: green, fontWeight: 700 }}>{p.tag}</p>
             <h3 style={{ ...display, fontSize: 28, margin: '0 0 16px' }}>{p.name}</h3>
             <strong style={{ ...display, fontSize: 40, color: green }}>₹{p.price.toLocaleString('en-IN')}</strong>
             <p style={{ color: muted }}>per month · +5% GST</p>
-            <p>Different daily meal combinations — less repetition, more variety.</p>
-            <p style={{ color: muted }}>Meal inclusions and calendar coming soon.</p>
-            <Button type="button" disabled className="w-full">Coming soon</Button>
+            <p style={{ fontWeight: 700 }}>{p.meals}</p>
+            <ul style={{ paddingLeft: 20, lineHeight: 1.7, flex: 1 }}>{p.perks.map(perk => <li key={perk}>{perk}</li>)}</ul>
+            <p style={{ color: muted }}>About ₹{Math.round(p.price / p.deliveryDays)} per meal before GST</p>
+            <Button type="button" onClick={() => setCheckoutPlan(p.id)} className="w-full">Order {p.name}</Button>
+            <a href="#everyday-calendar" style={{ color: green, fontWeight: 700, marginTop: 16 }}>View daily meal calendars ↓</a>
           </article>)}
         </div>
       </section>
+
+      <EverydayCalendars onOrder={setCheckoutPlan} />
 
       {/* Stats */}
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "48px 24px 0", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
@@ -180,7 +186,9 @@ function SubscriptionPage() {
   );
 }
 
-function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number]; onClose: () => void; onPaid: (total: number) => void }) {
+function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof ALL_PLANS)[number]; onClose: () => void; onPaid: (total: number) => void }) {
+  const startPayment = useServerFn(startPlanPayment);
+  const confirmPayment = useServerFn(confirmOnlinePayment);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -205,20 +213,20 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
     setPaying(true);
     try {
       const details = { name: name.trim(), phone: normalizedPhone, ...delivery.data };
-      const o = await startPlanPayment({ data: { planId: plan.id, ...details } });
+      const o = await startPayment({ data: { planId: plan.id, ...details } });
       await loadRazorpay();
       await new Promise<void>((resolve, reject) => {
         const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
           key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: `${plan.name} monthly plan`,
           prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
           handler: async () => {
-            const v = await confirmOnlinePayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } });
+            const v = await confirmPayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } });
             v.ok ? resolve() : reject(new Error("We couldn't verify your payment. If money was deducted, please call us."));
           },
           modal: {
               ondismiss: async () => {
                 // A UPI payment can finish after the window closes, so check before calling it cancelled.
-                const v = await confirmOnlinePayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } }).catch(() => ({ ok: false }));
+                const v = await confirmPayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } }).catch(() => ({ ok: false }));
                 v.ok ? resolve() : reject(new Error("Payment cancelled. You can try again anytime."));
               },
             },
@@ -265,8 +273,35 @@ function PlanCheckout({ plan, onClose, onPaid }: { plan: (typeof PLANS)[number];
   );
 }
 
+function EverydayCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
+  const [selected, setSelected] = useState<EverydayPlanId>('everyday-start');
+  const { menu } = useCatalog();
+  const plan = EVERYDAY_PLANS.find(p => p.id === selected)!;
+  return <section id="everyday-calendar" aria-labelledby="everyday-calendar-heading" style={{ maxWidth: 1240, margin: '0 auto', padding: '64px 24px' }}>
+    <h2 id="everyday-calendar-heading" style={{ ...display, fontSize: 'clamp(30px,4vw,48px)', margin: '0 0 12px' }}>Everyday 26-day meal calendars</h2>
+    <p style={{ color: muted, lineHeight: 1.6 }}>One meal per delivery day · Monday to Saturday · Sundays off. The rotation repeats through the month, without the same meal on consecutive days.</p>
+    <div role="group" aria-label="Choose everyday calendar" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
+      {EVERYDAY_PLANS.map(p => <Button key={p.id} variant={selected === p.id ? 'default' : 'outline'} aria-pressed={selected === p.id} onClick={() => setSelected(p.id)}>{p.name}</Button>)}
+    </div>
+    <h3 style={{ ...display, fontSize: 26 }}>{plan.name} · {plan.rotation.length} different meals</h3>
+    <div role="list" aria-label={`${plan.name} meal calendar`} className="bb-calendar-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 12 }}>
+      {everydayPlanDays(selected).map(day => {
+        const live = menu.find(item => item.id === day.id);
+        const reference = MENU.find(item => item.id === day.id);
+        const item = live ?? reference;
+        return <article role="listitem" key={day.day} style={{ border: `1px solid ${line}`, borderRadius: 16, overflow: 'hidden', background: 'rgb(255,255,255)' }}>
+          {item && <img src={item.image} alt={item.name} width={320} height={200} loading="lazy" decoding="async" style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover' }} />}
+          <div style={{ padding: 12 }}><strong style={{ color: green, fontSize: 12 }}>DAY {day.day} · {day.dow}</strong><p style={{ margin: '8px 0', fontWeight: 700 }}><VegMark />{item?.name ?? 'Vegetarian meal'}</p><small style={{ color: muted }}>1 meal{!live ? ' · Contact us for availability' : ''}</small></div>
+        </article>;
+      })}
+    </div>
+    <p style={{ color: muted, lineHeight: 1.6 }}>These rotations are built from our existing menu. Meals may contain dairy, nuts and gluten; tell us about allergies before ordering.</p>
+    <Button onClick={() => onOrder(selected)}>Order {plan.name} from calendar</Button>
+  </section>;
+}
+
 function PlanCalendars({ onOrder }: { onOrder: (id: PlanId) => void }) {
-  const [tab, setTab] = useState<PlanId>("muscle");
+  const [tab, setTab] = useState<GymPlanId>("muscle");
   const plan = PLANS.find((p) => p.id === tab);
   if (!plan) return null;
   const d = PLAN_DETAILS[tab];

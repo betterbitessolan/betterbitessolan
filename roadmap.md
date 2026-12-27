@@ -96,5 +96,6 @@
 - [x] Add live Additional Strawberry ₹20 and Additional Blue Berry ₹35 add-ons
 - [x] Set gym plans to ₹3,499 / ₹4,999 / ₹7,999 and update related pricing displays
 - [x] Show everyday monthly-plan previews at ₹2,399 / ₹3,299 / ₹4,599 on the monthly-plan page
-- [ ] Finalize everyday daily meal rotations and open purchases — blocked on owner confirmation of meals per day and delivery-day count; preview names are provisional
+- [ ] Finalize everyday daily meal rotations and open purchases — owner confirmed one meal a day for 26 days in all tiers
+- [ ] Verify everyday plan price, 26-day entitlement, daily variation and guest checkout on desktop/mobile
 - [x] Run pricing tests and browser-check navigation, add-ons and monthly plans — 161 tests pass; desktop/mobile removals, berry cart additions and all three gym checkout totals verified; no real online payment attempted

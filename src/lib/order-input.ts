@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DeliverySchema } from './delivery';
 import { normalizeIndianPhone } from './customer-phone';
+import { getPlan } from './plans';
 
 const GuestPhoneInput = z.string().trim().min(8).max(16)
   .refine(value => normalizeIndianPhone(value) !== null, 'Enter a valid 10-digit Indian mobile number.')
@@ -27,7 +28,7 @@ export const OrderInput = DeliverySchema.and(z.object({
 
 export const PlanInput = DeliverySchema.and(z.object({
   ...customerFields,
-  planId: z.enum(['lean', 'muscle', 'beast']),
+  planId: z.string().refine(id => getPlan(id) !== undefined, 'Unknown plan.'),
 }));
 
 // The Razorpay order ID is returned only to the browser that started checkout.
