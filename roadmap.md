@@ -81,6 +81,9 @@
 - [x] Browser checks at 390/1280px and hero at 1150x687; saved WhatsApp draft orders and admin exclusions verified, test orders and grant removed
 - [x] Final full tests and build after polish — 121 tests passed and full build passed; no publishing, migrations, secrets or price changes
 
+## Offer removal
+- [x] Remove the 15% off above ₹200 offer from the homepage badge, mobile cart bar, checkout summary, staff WhatsApp order entry and public menu feed; coupons still apply and all 155 tests pass
+
 ## Admin WhatsApp orders (draft only; do not publish)
 - [x] Add the small WhatsApp source/payment-link migration
 - [x] Add admin-only live-priced form, deterministic paste parser and confirmation
