@@ -8,7 +8,6 @@ import { isKitchenOpen } from '@/lib/opening-hours';
 import { buildWhatsAppOrder, whatsappLink } from '@/lib/whatsapp-order';
 import { calculatePricing } from '@/lib/pricing';
 import { readRepeatOrder, forgetRepeatOrder, type RepeatOrder } from '@/lib/repeat-order';
-import { PLANS } from '@/lib/plans';
 import { Button } from '@/components/ui/button';
 export function useKitchenOpen() {
   const [open, setOpen] = useState<boolean | null>(null);
@@ -36,7 +35,6 @@ export function OrderAgain() {
   if (!saved) return null;
   return <section className="bb-repeat-strip"><div><strong>Order again</strong><p>Your last order, saved only on this device.</p></div><Button onClick={() => { clear(); for (const line of saved.lines) { const live = [...menu,...addons].find(i => i.id === line.id); if (!live || (menu.find(i => i.id === line.id)?.options?.length && !menu.find(i => i.id === line.id)?.options?.includes(line.option ?? ''))) continue; for (let n=0;n<line.qty;n++) add({ ...line, name: live.name, price: live.price }); } }}>Add last order</Button><Button variant="ghost" onClick={() => { forgetRepeatOrder(); setSaved(null); }}>Forget my details on this device</Button></section>;
 }
-export function CompactPlans() { return <section className="bb-compact-plans"><h2>Gym Lovers monthly meal plans</h2><p>Fuel your routine.</p><div>{PLANS.map(p => <Link to="/subscription" key={p.id} className={p.star ? 'bb-plan-featured' : ''}>{p.star && <span className="bb-plan-tag">{p.tag}</span>}<h3>{p.name}</h3><p>{p.meals}</p><strong>₹{p.price.toLocaleString('en-IN')}</strong><small>about ₹{Math.round(p.price / (p.id === 'beast' ? 52 : 26))} per meal</small><span>View plan →</span></Link>)}</div></section>; }
 export function UnifiedCartBar() {
   const { count, total, lines } = useCart(); const { serviceCharge } = useCatalog(); const pricing = calculatePricing(total, serviceCharge);
   const href = whatsappLink(buildWhatsAppOrder(lines, pricing));

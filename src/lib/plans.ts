@@ -36,6 +36,13 @@ export const PLANS = [
 
 export type PlanId = (typeof PLANS)[number]["id"];
 
+// These prices are approved; meal entitlements must be confirmed before checkout.
+export const EVERYDAY_PLAN_PREVIEWS = [
+  { id: 'everyday-start', name: 'Everyday Start', price: 2399 },
+  { id: 'everyday-plus', name: 'Everyday Plus', price: 3299 },
+  { id: 'everyday-complete', name: 'Everyday Complete', price: 4599 },
+] as const;
+
 export function getPlan(id: string) {
   return PLANS.find((p) => p.id === id);
 }
