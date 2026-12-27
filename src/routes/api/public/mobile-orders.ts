@@ -6,6 +6,10 @@ export const Route = createFileRoute('/api/public/mobile-orders')({
   staticData: { sitemap: false },
   server: {
     handlers: {
+      GET: async ({ request }) => {
+        const { handleMobileOrderStatus } = await import('@/lib/mobile-order-handler.server');
+        return handleMobileOrderStatus(request);
+      },
       POST: async ({ request }) => {
         const { handleMobileOrderRequest } = await import('@/lib/mobile-order-handler.server');
         return handleMobileOrderRequest(request);
