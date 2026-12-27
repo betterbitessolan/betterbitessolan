@@ -1,7 +1,7 @@
 import { razorpay } from './razorpay.server';
 import { toPaise } from './payment-proof';
 import { orderReference } from './whatsapp-order';
-export type LinkRecord = { id: string; short_url: string; status: string; amount: number; amount_paid: number; currency: string; payments?: { payment_id: string; amount: number }[] };
+export type LinkRecord = { id: string; short_url: string; status: string; amount: number; amount_paid: number; currency: string; payments?: readonly { payment_id: string; amount: number }[] };
 export type LinkRequest = <T>(path: string, init?: { method?: string; body?: unknown }) => Promise<T>;
 export function paidLinkPayment(link: LinkRecord, total: number) {
   if (link.status !== 'paid' || link.amount_paid !== toPaise(total) || link.amount !== toPaise(total) || link.currency !== 'INR') return null;
