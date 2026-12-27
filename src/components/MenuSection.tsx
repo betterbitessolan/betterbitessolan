@@ -62,15 +62,17 @@ export function MenuSection() {
       <div className="bb-menu-search"><Search size={20} aria-hidden="true" /><input type="search" aria-label="Search menu items" placeholder="Search menu…" value={search} onChange={e => setSearch(e.target.value)} />{search && <Button variant="ghost" size="icon" aria-label="Clear search" onClick={() => setSearch('')}><X /></Button>}</div>
       <label className="bb-sort-control">Sort by <select aria-label="Sort menu" value={sort} onChange={e => void navigate({ search: prev => ({ ...prev, sort: e.target.value }), hash: 'menu', replace: true })}><option value="">Popular order</option><option value="protein">Most protein</option><option value="calories">Lowest calories</option><option value="price">Price low to high</option></select></label>
       <div ref={tabs} className="bb-menu-tabs" role="group" aria-label="Filter menu">{FILTERS.map(f => <Button key={f} variant="ghost" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</Button>)}</div>
+      <div id="menu-grid">
       {visibleItems.length > 0 && <section className="bb-menu-group" aria-label={filter === 'All' ? 'Full menu' : filter}>
         {filter !== 'All' && <h2 className="bb-category-heading">{filter}</h2>}
-        <div id="menu-grid" className="bb-menu-grid">{visibleItems.map(item => <MenuItemCard key={item.id} item={item} />)}</div>
+        <div className="bb-menu-grid">{visibleItems.map(item => <MenuItemCard key={item.id} item={item} />)}</div>
       </section>}
       {showCombos && <section id="combos" className="bb-menu-group" aria-labelledby="combos-heading">
         <h2 id="combos-heading" className="bb-category-heading">Combos</h2>
         <div className="bb-menu-grid bb-combo-list">{combos.map(combo => <MenuItemCard key={combo.id} item={combo} />)}</div>
       </section>}
       {!visibleItems.length && !showCombos && <p role="status">No items found.</p>}
+      </div>
       <p className="bb-nutrition-note">Nutrition values are approximate.</p>
     </section>
   </>;

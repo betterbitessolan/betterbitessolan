@@ -74,7 +74,9 @@
 - [x] Run all tests, build and browser checks at 360/390/768/1280px — 113 tests passed; build clean; saved draft WhatsApp test order verified and removed; admin reference/customer/rider links verified; no publishing, migrations, RLS or secret changes
 
 ## Draft polish (do not publish)
-- [ ] Fast card adding, shared sheet steppers and photographed goal tiles
-- [ ] Hero buttons/photo, page order, plan cards and consistent headers
-- [ ] Safe WhatsApp opening and failed-payment recovery without duplicate kitchen orders
-- [ ] Check address-review background support; run tests, build and browser checks
+- [x] Fast card adding, shared sheet steppers and photographed goal tiles
+- [x] Hero buttons/photo, page order, plan cards and consistent headers
+- [x] Safe WhatsApp opening and failed-payment recovery without duplicate kitchen orders
+- [x] Check address-review background support — retained awaited review because no verified safe waitUntil API is documented
+- [x] Browser checks at 390/1280px and hero at 1150x687; saved WhatsApp draft orders and admin exclusions verified, test orders and grant removed
+- [ ] Final full tests and build after polish
