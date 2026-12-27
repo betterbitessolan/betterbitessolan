@@ -533,3 +533,8 @@ button { min-width: 44px; }
 }
 @media(prefers-reduced-motion:reduce) { .bb-homepage *, .bb-order-page * { scroll-behavior:auto !important; animation:none !important; transition:none !important; } }
 .bb-compact-nutrition strong { color:var(--bb-green); font:800 18px 'Bricolage Grotesque',sans-serif; }
+.bb-homepage .bb-upgrade-actions > a:first-child,
+.bb-homepage .bb-upgrade-actions > a:first-child:hover,
+.bb-homepage .bb-unified-cart a,
+.bb-homepage .bb-unified-cart a:hover { color:var(--bb-paper) !important; }
+.bb-homepage .bb-compact-plans a:hover { color:var(--bb-paper); }
