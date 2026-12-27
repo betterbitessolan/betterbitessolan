@@ -1,6 +1,5 @@
 import { UnifiedCartBar } from '@/components/OrderingUpgrade';
-import { Button } from '@/components/ui/button';
-import { HOMEPAGE_FAQS, ORDER_CHANNELS } from '@/lib/homepage';
+import { HOMEPAGE_FAQS } from '@/lib/homepage';
 
 export function VegMark() {
   return (

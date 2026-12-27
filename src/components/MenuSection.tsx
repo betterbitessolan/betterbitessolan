@@ -1,6 +1,6 @@
 import { GOALS, matchesGoal, sortMenu } from '@/lib/menu-discovery';
 import { UnifiedCartBar } from '@/components/OrderingUpgrade';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { type Category } from "@/lib/menu";
 import { getComboItems } from "@/lib/combos";

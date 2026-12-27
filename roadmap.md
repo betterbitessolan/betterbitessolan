@@ -67,8 +67,8 @@
 - [x] Add guest-checkout rule tests and browser-verify a real unsigned cash/UPI order; normalized phone saved, guest ownership was NULL, test order removed, and all 88 tests pass
 
 ## Current draft upgrade (do not publish)
-- [ ] Unify WhatsApp number and saved-order sharing, admin customer/rider links
-- [ ] Apply shared automatic food offer with coupon non-stacking and plan exclusion
-- [ ] Upgrade live-catalog hero, goals, sorting, steppers, repeat ordering and single mobile bar
-- [ ] Add public menu and bearer-protected minimal app status endpoints
+- [x] Unify WhatsApp number and saved-order sharing, admin customer/rider links
+- [x] Apply shared automatic food offer with coupon non-stacking and plan exclusion
+- [x] Upgrade live-catalog hero, goals, sorting, steppers, repeat ordering and single mobile bar
+- [x] Add public menu and bearer-protected minimal app status endpoints
 - [ ] Run all tests, build and browser checks at 360/390/768/1280px

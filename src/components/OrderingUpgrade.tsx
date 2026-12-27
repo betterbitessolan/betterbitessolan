@@ -17,13 +17,13 @@ export function useKitchenOpen() {
   return open;
 }
 export function UpgradeHero() {
-  const { menu } = useCatalog(); const { add, lines, total } = useCart(); const open = useKitchenOpen(); const item = heroItem(menu);
+  const { menu, serviceCharge } = useCatalog(); const { add, lines, total } = useCart(); const open = useKitchenOpen(); const item = heroItem(menu);
   return <section id="top" className="bb-upgrade-hero">
     <div><span className="bb-open-pill">{open === null ? 'Daily · 7:30 AM–7:30 PM' : open ? 'Open now · until 7:30 PM' : 'Closed · opens 7:30 AM'}</span>
       <h1>{item?.protein != null ? `${item.protein}g protein. ₹${item.price}.` : 'Fresh bites. Made for you.'}<br /><span>Delivered in Solan.</span></h1>
       <p>100% vegetarian bowls, sandwiches and wraps with calories and protein on every item. Made fresh after you order.</p>
       {FOOD_OFFER.enabled && <p className="bb-sparkling-offer">✦ {FOOD_OFFER.percent}% off on all orders above ₹{FOOD_OFFER.min_subtotal_exclusive}</p>}
-      <div className="bb-upgrade-actions"><Button asChild size="lg"><a href="#menu">Order now</a></Button><Button asChild variant="outline" size="lg"><a href={whatsappLink(buildWhatsAppOrder(lines, calculatePricing(total, 0)))} target="_blank" rel="noopener noreferrer"><MessageCircle />Order on WhatsApp</a></Button></div>
+      <div className="bb-upgrade-actions"><Button asChild size="lg"><a href="#menu">Order now</a></Button><Button asChild variant="outline" size="lg"><a href={whatsappLink(buildWhatsAppOrder(lines, calculatePricing(total, serviceCharge)))} target="_blank" rel="noopener noreferrer"><MessageCircle />Order on WhatsApp</a></Button></div>
       <p className="bb-nutrition-note">Delivery only to Solan · PIN 173212</p>
     </div>
     {item && <article className="bb-hero-product"><img src={item.image} alt={item.name} width={640} height={640} fetchPriority="high" decoding="async" /><div><span className="bb-menu-eyebrow">Most protein for your money</span><h2>{item.name}</h2><p>{item.protein != null && `${item.protein}g protein · `}₹{item.price}</p><Button onClick={() => add({ id: item.id, name: item.name, price: item.price, kind: 'item', option: item.options?.[0] })}>Add to order</Button></div></article>}

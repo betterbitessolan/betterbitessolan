@@ -1,19 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { MenuSection, AddOnsSection, CartButton } from "@/components/MenuSection";
+import { MenuSection, AddOnsSection } from "@/components/MenuSection";
 import { useCart } from "@/lib/cart";
 import { UpgradeHero, OrderAgain, CompactPlans, UnifiedCartBar } from "@/components/OrderingUpgrade";
 import { whatsappLink } from "@/lib/whatsapp-order";
 import { heroItem } from "@/lib/menu-discovery";
 import { catalogOptions } from "@/lib/catalog";
-import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
-
-
 
 import capturedCSS from "../styles/site.css?raw";
 import ogPreview from "@/assets/og-preview.mp4.asset.json";
-import { HomepageFAQ, MobileOrderBar, VegMark } from "@/components/HomepageAdditions";
+import { HomepageFAQ } from "@/components/HomepageAdditions";
 import { FAQ_SCHEMA, RESTAURANT_SCHEMA } from "@/lib/homepage";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
