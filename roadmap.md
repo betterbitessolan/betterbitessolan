@@ -72,3 +72,9 @@
 - [x] Upgrade live-catalog hero, goals, sorting, steppers, repeat ordering and single mobile bar
 - [x] Add public menu and bearer-protected minimal app status endpoints
 - [x] Run all tests, build and browser checks at 360/390/768/1280px — 113 tests passed; build clean; saved draft WhatsApp test order verified and removed; admin reference/customer/rider links verified; no publishing, migrations, RLS or secret changes
+
+## Draft polish (do not publish)
+- [ ] Fast card adding, shared sheet steppers and photographed goal tiles
+- [ ] Hero buttons/photo, page order, plan cards and consistent headers
+- [ ] Safe WhatsApp opening and failed-payment recovery without duplicate kitchen orders
+- [ ] Check address-review background support; run tests, build and browser checks
