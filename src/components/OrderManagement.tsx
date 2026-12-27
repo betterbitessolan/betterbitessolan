@@ -1,3 +1,4 @@
+import { customerStatusMessage, orderReference, riderMessage, whatsappLink } from '@/lib/whatsapp-order';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -84,7 +85,7 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
 
   return <article className={`rounded-md border p-5 ${flagged ? 'border-destructive' : isNew ? 'border-primary ring-2 ring-primary/20' : 'border-border'}`}>
     <div className="flex flex-wrap justify-between gap-3">
-      <div className="min-w-0 break-words"><h2 className="text-lg font-semibold">{o.customer_name}</h2><p>{o.phone}</p><p className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · ₹{o.total}{o.cgst !== null && o.sgst !== null ? ' incl. 5% GST' : ''}</p></div>
+      <div className="min-w-0 break-words"><h2 className="text-lg font-semibold">{o.customer_name}</h2><p>{o.phone} · <a className="underline" href={whatsappLink(customerStatusMessage(o.id, status), o.phone)} target="_blank" rel="noopener noreferrer">WhatsApp customer</a></p><p className="font-semibold">Order reference: {orderReference(o.id)}</p><p className="text-sm text-muted-foreground">{new Date(o.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} · ₹{o.total}{o.cgst !== null && o.sgst !== null ? ' incl. 5% GST' : ''}</p></div>
       <div className="flex flex-wrap items-start gap-2 text-sm">
         {isApp && <span className="rounded-md bg-primary px-2 py-1 text-primary-foreground">App{o.app_order_number ? ` · ${o.app_order_number}` : ''}</span>}
         {isNew && <span className="rounded-md bg-primary px-2 py-1 text-primary-foreground">New</span>}
@@ -108,6 +109,7 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
           {APP_ORDER_STATUSES.map(value => <option key={value} value={value}>{ORDER_STATUS_LABELS[value]}</option>)}
         </select>
       </label>
+      <Button variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent(riderMessage({ ...o, items }))}`} target="_blank" rel="noopener noreferrer">Share with rider</a></Button>
       <Button variant="outline" onClick={() => printLabel(o, new URL(logo.url, window.location.origin).href)}><Printer />Print label</Button>
       <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => { if (window.confirm(`Permanently delete the order for ${o.customer_name}? Use this only for a false or test order. This cannot be undone.`)) void run(() => removeOrder({ data: { id: o.id } })); }}><Trash2 />Delete test order</Button>
     </div>

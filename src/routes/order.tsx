@@ -1,5 +1,12 @@
+import { useServerFn } from '@tanstack/react-start';
+import { useMutation } from '@tanstack/react-query';
+import { buildWhatsAppOrder, whatsappLink, orderReference } from '@/lib/whatsapp-order';
+import { readRepeatOrder, saveRepeatOrder, forgetRepeatOrder } from '@/lib/repeat-order';
+import { offerLabel, offerProgress } from '@/lib/offer';
+import { useKitchenOpen } from '@/components/OrderingUpgrade';
+import { formatDeliveryAddress } from '@/lib/delivery';
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { calculatePricing } from "@/lib/pricing";
 import { catalogOptions, useCatalog } from "@/lib/catalog";
@@ -36,6 +43,11 @@ const card = { background: "rgb(255,255,255)", border: "1px solid rgb(236,227,21
 const input = { width: "100%", boxSizing: "border-box", fontFamily: "inherit", fontSize: 16, padding: "12px 14px", borderRadius: 12, border: "1px solid rgb(214,203,184)", background: "rgb(255,255,255)", color: "rgb(23,48,31)" } as const;
 
 function OrderPage() {
+  const save = useMutation({ mutationFn: useServerFn(saveOrder) });
+  const open = useKitchenOpen();
+  const [orderId, setOrderId] = useState('');
+  const [copyUrl, setCopyUrl] = useState('');
+  const [whatsappOrder, setWhatsappOrder] = useState(false);
   const { lines, setQty, add, total, clear } = useCart();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -52,12 +64,13 @@ function OrderPage() {
   const [couponMessage, setCouponMessage] = useState("");
   const { addons: ADDONS, serviceCharge } = useCatalog();
 
+  useEffect(() => { const saved = readRepeatOrder(); if (saved) { setName(saved.name); setPhone(saved.phone); setAddress(saved.address); setDeliveryArea({ city: saved.city, state: saved.state, postalCode: saved.postalCode }); } }, []);
   const items = lines.filter((l) => l.kind === "item");
   const addons = lines.filter((l) => l.kind === "addon");
   let sum = calculatePricing(total, serviceCharge);
   try { sum = calculatePricing(total, serviceCharge, coupon); } catch {}
 
-  async function placeOrder() {
+  async function placeOrder(viaWhatsApp = false) {
     const normalizedPhone = normalizeIndianPhone(phone);
     if (!name.trim() || !normalizedPhone || !address.trim()) {
       setError("Please fill in your name, a valid 10-digit Indian mobile number and delivery address.");
@@ -72,11 +85,12 @@ function OrderPage() {
     setPaying(true);
     try {
       let confirmedTotal = sum.total;
+      let savedId = ""; let savedPricing = sum; let savedLines = lines;
       const details = { name: name.trim(), phone: normalizedPhone, ...delivery.data, note: note.trim() };
-      const payload = { ...details, couponCode: coupon?.code, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
-      if (method === "online") {
+      const payload = { ...details, couponCode: coupon?.code, whatsapp: viaWhatsApp, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
+      if (method === "online" && !viaWhatsApp) {
         const o = await startOnlinePayment({ data: payload });
-        confirmedTotal = o.total;
+        confirmedTotal = o.total; savedId = o.orderId;
         await loadRazorpay();
         await new Promise<void>((resolve, reject) => {
           const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
@@ -98,13 +112,17 @@ function OrderPage() {
         });
         setPaidOnline(true);
       } else {
-        const r = await saveOrder({ data: payload });
+        const r = await save.mutateAsync({ data: payload });
         if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
-        confirmedTotal = r.total;
+        confirmedTotal = r.total; savedId = r.id; savedPricing = r.pricing; savedLines = lines.map((line, index) => ({ ...line, price: r.items[index]?.price ?? line.price, name: r.items[index]?.name ?? line.name }));
         setPaidOnline(false);
       }
+      const url = whatsappLink(buildWhatsAppOrder(savedLines, { ...savedPricing, total: confirmedTotal }, { ...details, address: formatDeliveryAddress(delivery.data), reference: savedId }));
+      setOrderId(savedId); setCopyUrl(url); setWhatsappOrder(viaWhatsApp);
+      saveRepeatOrder({ lines: savedLines, name: details.name, phone: details.phone, address: delivery.data.address, ...deliveryArea });
       setPlaced(confirmedTotal);
       clear();
+      if (viaWhatsApp) { try { window.open(url, "_blank", "noopener,noreferrer"); } catch {} }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't place your order. Please try again.");
     } finally {
@@ -125,9 +143,13 @@ function OrderPage() {
       <main style={{ maxWidth: 1080, margin: "0 auto", padding: "16px 24px 80px" }}>
         <h1 style={{ ...display, fontWeight: 800, fontSize: "clamp(32px,4vw,48px)", margin: "0 0 24px" }}>Your order</h1>
 
+        {open === false && <p role="status" className="bb-kitchen-notice">The kitchen is closed. Your order will be prepared after it opens at 7:30 AM.</p>}
         {placed !== null ? (
           <div style={{ ...card, textAlign: "center" }}>
             <h2 style={{ ...display, fontSize: 28, margin: "0 0 8px" }}>Thank you! Your order is placed.</h2>
+            <p><strong>Order reference: {orderReference(orderId)}</strong></p>
+            <a className="bb-whatsapp-send" href={copyUrl} target="_blank" rel="noopener noreferrer">{whatsappOrder ? 'Send order on WhatsApp' : 'Send a copy on WhatsApp'}</a>
+            {whatsappOrder && <p>Your order is saved. If WhatsApp did not open, use the link above and press send.</p>}
             <p style={{ fontSize: 18, margin: "0 0 16px" }}>{paidOnline ? `Payment of ₹${placed} received. We'll call you if we need anything.` : `Please keep ₹${placed} ready — pay by cash or UPI on delivery. We'll call you if we need anything.`}</p>
             <p style={{ fontSize: 13, color: "rgb(90,99,87)", margin: "0 0 16px" }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
@@ -181,6 +203,7 @@ function OrderPage() {
                   <label>Mobile number<input style={input} type="tel" autoComplete="tel" value={phone} maxLength={16} inputMode="tel" placeholder="98765 43210" onChange={(e) => setPhone(e.target.value)} /></label>
                   <label>Address<textarea style={{ ...input, minHeight: 80 }} autoComplete="street-address" value={address} maxLength={300} onChange={(e) => setAddress(e.target.value)} /></label>
                   <DeliveryAreaFields value={deliveryArea} onChange={setDeliveryArea} />
+                  <Button variant="ghost" onClick={() => { forgetRepeatOrder(); setName(''); setPhone(''); setAddress(''); }}>Forget my details on this device</Button>
                   <label>Cooking request (optional)<input style={input} value={note} maxLength={200} placeholder="e.g. less honey" onChange={(e) => setNote(e.target.value)} /></label>
                 </div>
               </section>
@@ -194,11 +217,12 @@ function OrderPage() {
                 ))}
               </div>
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
-              {sum.discount > 0 && <div style={row}><span>Discount ({sum.coupon_code})</span><span>−₹{sum.discount}</span></div>}
+              {sum.discount > 0 && <div style={row}><span>{sum.coupon_code ? `Discount (${sum.coupon_code})` : offerLabel()}</span><span>−₹{sum.discount}</span></div>}
               {sum.service_charge > 0 && <div style={row}><span>Service charge</span><span>₹{sum.service_charge}</span></div>}
               <div style={row}><span>CGST @ 2.5%</span><span>₹{sum.cgst}</span></div>
               <div style={row}><span>SGST @ 2.5%</span><span>₹{sum.sgst}</span></div>
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
+              <p className="bb-offer-progress">{offerProgress(total)}</p>
               <form onSubmit={async (e) => { e.preventDefault(); setCouponMessage(""); try { const c = await previewCoupon({ data: { code: couponInput, subtotal: total } }); setCoupon(c); setCouponMessage(`${c.code} applied.`); } catch (err) { setCoupon(null); setCouponMessage(err instanceof Error ? err.message : "Coupon unavailable."); } }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
                 <input aria-label="Coupon code" style={input} value={couponInput} maxLength={40} placeholder="Coupon code" onChange={(e) => setCouponInput(e.target.value.toUpperCase())} />
                 <Button type="submit" style={{ ...qtyBtn, width: "auto", borderRadius: 12, padding: "0 14px", fontSize: 15 }}>Apply</Button>
@@ -210,10 +234,11 @@ function OrderPage() {
                 <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "cod"} onChange={() => setMethod("cod")} /> Cash or UPI on delivery</label>
               </fieldset>
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
-              <Button type="button" onClick={placeOrder} disabled={items.length === 0 || paying}
+              <Button type="button" onClick={() => void placeOrder()} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
                 {paying ? "Please wait…" : method === "online" ? `Pay ₹${sum.total}` : `Place order · ₹${sum.total}`}
               </Button>
+              <Button variant="outline" className="bb-whatsapp-checkout" disabled={items.length === 0 || paying} onClick={() => void placeOrder(true)}>Order on WhatsApp</Button>
               <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>{method === "online" ? "Secure payment by Razorpay." : "Pay by cash or UPI when your order arrives."}</p>
               <p style={{ fontSize: 12, color: "rgb(90,99,87)", marginTop: 10 }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
               <Button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</Button>
