@@ -92,8 +92,9 @@
 - [x] Run mocked tests, full build and 390/1280px browser checks; remove draft test order — mocked payment lifecycle verified; one read-only Razorpay GET returned 200; no real payment links or publishing
 
 ## Monthly plans and menu updates
-- [ ] Remove Order Updates from main navigation and Gym Lovers monthly-plan cards from the homepage
-- [ ] Add live Additional Strawberry ₹20 and Additional Blue Berry ₹35 add-ons
-- [ ] Set gym plans to ₹3,499 / ₹4,999 / ₹7,999 and update related pricing displays
-- [ ] Add ₹2,399 / ₹3,299 / ₹4,599 everyday monthly plans with daily variety — meal entitlements awaiting owner confirmation
-- [ ] Run pricing tests and browser-check navigation, add-ons and monthly plans
+- [x] Remove Order Updates from main navigation and Gym Lovers monthly-plan cards from the homepage
+- [x] Add live Additional Strawberry ₹20 and Additional Blue Berry ₹35 add-ons
+- [x] Set gym plans to ₹3,499 / ₹4,999 / ₹7,999 and update related pricing displays
+- [x] Show everyday monthly-plan previews at ₹2,399 / ₹3,299 / ₹4,599 on the monthly-plan page
+- [ ] Finalize everyday daily meal rotations and open purchases — blocked on owner confirmation of meals per day and delivery-day count; preview names are provisional
+- [x] Run pricing tests and browser-check navigation, add-ons and monthly plans — 161 tests pass; desktop/mobile removals, berry cart additions and all three gym checkout totals verified; no real online payment attempted
