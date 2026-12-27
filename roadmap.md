@@ -90,3 +90,10 @@
 - [x] Add verified payment-link lifecycle, retries, cancellation and list checks
 - [x] Add order-card payment controls and waiting filter
 - [x] Run mocked tests, full build and 390/1280px browser checks; remove draft test order — mocked payment lifecycle verified; one read-only Razorpay GET returned 200; no real payment links or publishing
+
+## Monthly plans and menu updates
+- [ ] Remove Order Updates from main navigation and Gym Lovers monthly-plan cards from the homepage
+- [ ] Add live Additional Strawberry ₹20 and Additional Blue Berry ₹35 add-ons
+- [ ] Set gym plans to ₹3,499 / ₹4,999 / ₹7,999 and update related pricing displays
+- [ ] Add ₹2,399 / ₹3,299 / ₹4,599 everyday monthly plans with daily variety — meal entitlements awaiting owner confirmation
+- [ ] Run pricing tests and browser-check navigation, add-ons and monthly plans
