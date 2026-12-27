@@ -1,8 +1,10 @@
+import { WHATSAPP_NUMBER } from './menu';
+import { whatsappLink } from './whatsapp-order';
 import { NEW_MENU_ITEMS, type MenuItem } from './menu';
 import { PLANS } from './plans';
 
 export const ORDER_CHANNELS = [
-  { name: 'WhatsApp', href: 'https://wa.me/917018614926?text=Hi%20Better%20Bites!%20I%20would%20like%20to%20place%20an%20order.', className: 'bb-channel-whatsapp' },
+  { name: 'WhatsApp', href: whatsappLink('Hi Better Bites! I would like to place an order.'), className: 'bb-channel-whatsapp' },
   { name: 'Zomato', href: 'https://zomato.onelink.me/xqzv/dbf351gm', className: 'bb-channel-zomato' },
   { name: 'Swiggy', href: 'https://www.swiggy.com/menu/1482686?source=sharing', className: 'bb-channel-swiggy' },
 ] as const;
@@ -32,7 +34,7 @@ export const RESTAURANT_SCHEMA = {
   '@type': 'Restaurant',
   name: 'Better Bites',
   url: 'https://dailybetterbites.com',
-  telephone: '+917018614926',
+  telephone: `+${WHATSAPP_NUMBER}`,
   servesCuisine: 'healthy food',
   suitableForDiet: 'https://schema.org/VegetarianDiet',
   priceRange: 'Rs',

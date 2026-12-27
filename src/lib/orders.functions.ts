@@ -126,7 +126,7 @@ export const startPlanPayment = createServerFn({ method: "POST" })
     const { getPlan } = await import("./plans");
     const plan = getPlan(data.planId);
     if (!plan) throw new Error("Unknown plan.");
-    const pricing = calculatePricing(plan.price, 0);
+    const pricing = calculatePricing(plan.price, 0, null, Date.now(), false);
     const db = await admin();
     const { data: row, error } = await db
       .from("orders")
@@ -185,7 +185,7 @@ export const saveOrder = createServerFn({ method: "POST" })
     const pricing = await orderPricing(items, data.couponCode);
     const { data: row, error } = await db
       .from("orders")
-      .insert({ customer_name: data.name, phone: data.phone, address: formatDeliveryAddress(data), note: data.note, items: data.items, ...pricing })
+      .insert({ customer_name: data.name, phone: data.phone, address: formatDeliveryAddress(data), note: data.whatsapp ? `WhatsApp\n${data.note}` : data.note, items: data.items, ...pricing })
       .select("id")
       .single();
     if (error || !row) {
@@ -193,7 +193,7 @@ export const saveOrder = createServerFn({ method: "POST" })
       return { ok: false as const };
     }
     await runReview(row.id, { ...data, address: formatDeliveryAddress(data) });
-    return { ok: true as const, id: row.id, total: pricing.total };
+    return { ok: true as const, id: row.id, total: pricing.total, pricing, items };
   });
 
 export const listOrders = createServerFn({ method: "GET" })

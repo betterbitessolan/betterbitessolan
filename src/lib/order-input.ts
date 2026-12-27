@@ -14,6 +14,7 @@ const customerFields = {
 export const OrderInput = DeliverySchema.and(z.object({
   ...customerFields,
   note: z.string().trim().max(200).default(''),
+  whatsapp: z.boolean().default(false),
   couponCode: z.string().trim().max(40).optional(),
   items: z.array(z.object({
     name: z.string().max(120),

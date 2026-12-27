@@ -1,3 +1,4 @@
+import { whatsappLink } from '@/lib/whatsapp-order';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,7 +19,7 @@ export const Route = createFileRoute('/my-orders')({
   component: OrderUpdatesPage,
 });
 
-const whatsappUrl = 'https://wa.me/917018614926?text=Hi%20Better%20Bites!%20Please%20share%20an%20update%20for%20my%20order.%20My%20name%20and%20mobile%20number%20are%3A%20';
+const whatsappUrl = whatsappLink('Hi Better Bites! Please share an update for my order. My name and mobile number are: ');
 
 function OrderUpdatesPage() {
   return <main className="min-h-screen bg-background text-foreground">
@@ -36,7 +37,7 @@ function OrderUpdatesPage() {
         <Button asChild size="lg" className="mt-6 w-full sm:w-auto">
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle />Get my order update</a>
         </Button>
-        <p className="mt-4 text-sm text-muted-foreground">WhatsApp +91 70186 14926 · Open 7:30 AM–7:30 PM</p>
+        <p className="mt-4 text-sm text-muted-foreground">WhatsApp +91 93170 50565 · Open 7:30 AM–7:30 PM</p>
       </div>
     </section>
   </main>;

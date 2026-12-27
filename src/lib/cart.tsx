@@ -43,7 +43,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (loaded) localStorage.setItem(STORAGE, JSON.stringify(lines));
+    if (loaded) { try { localStorage.setItem(STORAGE, JSON.stringify(lines)); } catch {} }
   }, [lines, loaded]);
 
   const add: CartCtx["add"] = (l) => {
