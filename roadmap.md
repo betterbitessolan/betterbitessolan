@@ -79,4 +79,4 @@
 - [x] Safe WhatsApp opening and failed-payment recovery without duplicate kitchen orders
 - [x] Check address-review background support — retained awaited review because no verified safe waitUntil API is documented
 - [x] Browser checks at 390/1280px and hero at 1150x687; saved WhatsApp draft orders and admin exclusions verified, test orders and grant removed
-- [ ] Final full tests and build after polish
+- [x] Final full tests and build after polish — 121 tests passed and full build passed; no publishing, migrations, secrets or price changes
