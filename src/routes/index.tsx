@@ -143,14 +143,15 @@ function Index() {
             </header>
             <OrderAgain />
             <UpgradeHero />
-            <GetAppBanner />
-            <CompactPlans />
+            <section className="bb-promise-strip" aria-label="Our promise"><span>100% vegetarian</span><span>Macros on every item</span><span>Made fresh after you order</span></section>
             <MenuSection />
+            <CompactPlans />
             <ImportedSectionGoodFoodInThree />
             <AddOnsSection />
             <UnifiedCartBar />
             <HomepageFAQ />
             <ImportedSectionHungryForSomethingBetter />
+            <GetAppBanner />
             <footer className="[border-top:1px_solid_rgb(228,_218,_202)]" id="contact">
               <div
                 className="max-w-[1240px] [padding:48px_24px] flex-wrap justify-between [gap:32px]"

@@ -50,21 +50,21 @@ export function MenuSection() {
         </div>
       </article>)}</div>
     </section>
-    <section className="bb-goal-section" aria-labelledby="goals-heading"><h2 id="goals-heading">What are you eating for?</h2><div className="bb-goal-grid">{GOALS.map(g => { const count = menu.filter(i => matchesGoal(i, g.id)).length; return count ? <Button key={g.id} variant="outline" aria-pressed={goal === g.id} onClick={() => void navigate({ search: prev => ({ ...prev, goal: goal === g.id ? '' : g.id }), hash: 'menu', replace: true })}><strong>{g.label}</strong><span>{count} items</span></Button> : null; })}</div>{goal && <Button variant="ghost" onClick={() => void navigate({ search: prev => ({ ...prev, goal: '' }), hash: 'menu', replace: true })}>Clear goal</Button>}</section>
+    <section className="bb-goal-section" aria-labelledby="goals-heading"><h2 id="goals-heading">What are you eating for?</h2><div className="bb-goal-grid">{GOALS.map(g => { const matching = menu.filter(i => matchesGoal(i, g.id)); const count = matching.length; const photo = matching[0]; return count ? <Button key={g.id} className="bb-goal-tile" aria-label={g.label} variant="outline" aria-pressed={goal === g.id} onClick={() => void navigate({ search: prev => ({ ...prev, goal: goal === g.id ? '' : g.id }), hash: 'menu-grid', replace: true })}>{photo && <img src={photo.image} alt="" width={260} height={140} loading="lazy" />}<strong>{g.label}</strong><small>{g.rule}</small><span>{count} items</span></Button> : null; })}</div>{goal && <Button variant="ghost" onClick={() => void navigate({ search: prev => ({ ...prev, goal: '' }), hash: 'menu', replace: true })}>Clear goal</Button>}</section>
     <section id="menu" className="bb-menu-section">
       <div className="bb-menu-intro">
         <span className="bb-menu-eyebrow">The menu</span>
         <h2>Fresh bowls, happier moods.</h2>
         <p>Everything is made to order. Macros on every item — eat clean, train hard.</p>
         <p className="bb-veg-legend"><VegMark />All our food is vegetarian</p>
-        <ul aria-label="Our promise">{["0% Preservatives", "No refined sugar", "Macros on every item", "Made fresh daily", "Gym-bag ready"].map(t => <li key={t}>{t}</li>)}</ul>
+        
       </div>
       <div className="bb-menu-search"><Search size={20} aria-hidden="true" /><input type="search" aria-label="Search menu items" placeholder="Search menu…" value={search} onChange={e => setSearch(e.target.value)} />{search && <Button variant="ghost" size="icon" aria-label="Clear search" onClick={() => setSearch('')}><X /></Button>}</div>
       <label className="bb-sort-control">Sort by <select aria-label="Sort menu" value={sort} onChange={e => void navigate({ search: prev => ({ ...prev, sort: e.target.value }), hash: 'menu', replace: true })}><option value="">Popular order</option><option value="protein">Most protein</option><option value="calories">Lowest calories</option><option value="price">Price low to high</option></select></label>
       <div ref={tabs} className="bb-menu-tabs" role="group" aria-label="Filter menu">{FILTERS.map(f => <Button key={f} variant="ghost" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</Button>)}</div>
       {visibleItems.length > 0 && <section className="bb-menu-group" aria-label={filter === 'All' ? 'Full menu' : filter}>
         {filter !== 'All' && <h2 className="bb-category-heading">{filter}</h2>}
-        <div className="bb-menu-grid">{visibleItems.map(item => <MenuItemCard key={item.id} item={item} />)}</div>
+        <div id="menu-grid" className="bb-menu-grid">{visibleItems.map(item => <MenuItemCard key={item.id} item={item} />)}</div>
       </section>}
       {showCombos && <section id="combos" className="bb-menu-group" aria-labelledby="combos-heading">
         <h2 id="combos-heading" className="bb-category-heading">Combos</h2>
