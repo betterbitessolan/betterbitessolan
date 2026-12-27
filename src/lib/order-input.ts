@@ -15,6 +15,7 @@ export const OrderInput = DeliverySchema.and(z.object({
   ...customerFields,
   note: z.string().trim().max(200).default(''),
   whatsapp: z.boolean().default(false),
+  abandonedPayment: z.object({ orderId: z.string().uuid(), razorpayOrderId: z.string().regex(/^order_[A-Za-z0-9]+$/) }).optional(),
   couponCode: z.string().trim().max(40).optional(),
   items: z.array(z.object({
     name: z.string().max(120),

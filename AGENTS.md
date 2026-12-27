@@ -28,6 +28,9 @@
 
 - All business WhatsApp URLs use the shared WHATSAPP_NUMBER through whatsappLink; customer and rider destinations are explicit exceptions so business number changes cannot drift.
 - Food pricing selects the larger automatic configured offer or coupon and monthly plans explicitly opt out; shared client/server calculation prevents advertised and charged discounts diverging.
-- WhatsApp checkout retains a separately validated customer request and server-added channel marker, saves before opening chat, and keeps its send URL on confirmation so blocked popups never lose orders.
+- WhatsApp checkout retains a separately validated customer request and server-added channel marker, opens a detached blank tab during the tap and navigates it only after saving, and keeps its send URL on confirmation so blocked popups never lose orders.
 - Public menu reads use the publishable catalog client; app status GET authenticates with the existing bearer helper and projects only status fields, preventing private customer data exposure.
 - Menu goals, category, search and sort use optional homepage URL state; live catalog drives hero selection, counts and repeat-order repricing to honor admin changes.
+
+- Kitchen notifications and attention filters share a paid-or-delivery eligibility helper; unpaid online attempts cannot be confirmed, and retiring an attempt requires its matching Razorpay order ID to prevent duplicate kitchen orders.
+- Address review remains awaited because the documented server runtime exposes no verified request-scoped waitUntil API; detached promises must not risk losing saved reviews.
