@@ -98,7 +98,7 @@ function OrderPage() {
         confirmedTotal = o.total; savedId = o.orderId; savedPricing = o.pricing; savedLines = lines.map((line, index) => ({ ...line, price: o.items[index]?.price ?? line.price, name: o.items[index]?.name ?? line.name }));
         await loadRazorpay();
         await new Promise<void>((resolve, reject) => {
-          const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void; on: (event: string, handler: () => void) => void } }).Razorpay({
+          const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void; close: () => void; on: (event: string, handler: () => void) => void } }).Razorpay({
             key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: "Healthy meal order",
             prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
             handler: async () => {
@@ -113,7 +113,7 @@ function OrderPage() {
               },
             },
           });
-          rzp.on("payment.failed", () => reject(new Error("Online payment failed. You can try again or pay on delivery.")));
+          rzp.on("payment.failed", () => { rzp.close(); reject(new Error("Online payment failed. You can try again or pay on delivery.")); });
           rzp.open();
         });
         setPaidOnline(true);
