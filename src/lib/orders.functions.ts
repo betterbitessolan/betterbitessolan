@@ -99,6 +99,7 @@ export const previewCoupon = createServerFn({ method: 'POST' })
 export const startOnlinePayment = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
+    if (data.abandonedPayment) { const { retireUnpaidOrder } = await import('./payment-recovery.server'); await retireUnpaidOrder(await admin(), data.abandonedPayment); }
     const items = await priceItems(data.items);
     const pricing = await orderPricing(items, data.couponCode);
     const { total } = pricing;
@@ -158,27 +159,34 @@ export const confirmOnlinePayment = createServerFn({ method: "POST" })
   .inputValidator((d) => PaymentConfirmationInput.parse(d))
   .handler(async ({ data }) => {
     const db = await admin();
-    const { data: o } = await db.from("orders").select("razorpay_order_id, total, customer_name, phone, address, note, payment_status").eq("id", data.orderId).eq('razorpay_order_id', data.razorpayOrderId).single();
+    const { data: o } = await db.from("orders").select("razorpay_order_id, total, customer_name, phone, address, note, payment_status, order_status").eq("id", data.orderId).eq('razorpay_order_id', data.razorpayOrderId).single();
     if (!o) return { ok: false as const };
-    if (o.payment_status === "paid") return { ok: true as const };
+    if (o.payment_status === "paid") return { ok: o.order_status !== "cancelled" };
     // Razorpay's own record of the order is the proof of payment; nothing sent by the browser is trusted.
     const { readPaidPayment } = await import("./razorpay.server");
     const paymentId = await readPaidPayment(data.razorpayOrderId, o.total);
     if (!paymentId) return { ok: false as const };
     const { data: changed } = await db
       .from("orders")
-      .update({ payment_status: "paid", razorpay_payment_id: paymentId })
+      .update({ payment_status: "paid", razorpay_payment_id: paymentId, ...(o.order_status === "cancelled" ? { refund_needed: true, needs_attention: false } : {}) })
       .eq("id", data.orderId)
       .eq('razorpay_order_id', data.razorpayOrderId)
       .eq("payment_status", "pending")
-      .select("id");
-    if (changed?.length) await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
-    return { ok: true as const };
+      .select("id, order_status");
+    const settled = changed?.[0];
+    if (settled?.order_status === "cancelled") {
+      await db.from("orders").update({ refund_needed: true, needs_attention: false }).eq("id", data.orderId).eq("payment_status", "paid");
+    } else if (settled) {
+      await runReview(data.orderId, { name: o.customer_name, phone: o.phone, address: o.address, note: o.note });
+    }
+    const { data: current } = await db.from("orders").select("payment_status, order_status").eq("id", data.orderId).eq("razorpay_order_id", data.razorpayOrderId).single();
+    return { ok: current?.payment_status === "paid" && current.order_status !== "cancelled" };
   });
 
 export const saveOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => OrderInput.parse(d))
   .handler(async ({ data }) => {
+    if (data.abandonedPayment) { const { retireUnpaidOrder } = await import('./payment-recovery.server'); await retireUnpaidOrder(await admin(), data.abandonedPayment); }
     const items = await priceItems(data.items);
     data = { ...data, items };
     const db = await admin();
@@ -232,6 +240,8 @@ export const confirmOrder = createServerFn({ method: "POST" })
     const { requirePanelAdmin } = await import("./panel-access.server");
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
+    const { data: existing } = await db.from("orders").select("payment_method, payment_status").eq("id", data.id).single();
+    if (!existing || (existing.payment_method === "online" && existing.payment_status !== "paid")) throw new Error("Online payment not completed.");
     const { error } = await db.from("orders").update({ staff_confirmed: true, staff_note: data.note || null, confirmed_at: new Date().toISOString(), order_status: 'confirmed' }).eq("id", data.id);
     if (error) throw new Error("Order could not be confirmed.");
     const sync = await syncMobileOrder(data.id);
@@ -245,8 +255,9 @@ export const updateOrderStatus = createServerFn({ method: 'POST' })
     const { requirePanelAdmin } = await import('./panel-access.server');
     await requirePanelAdmin(context.supabase, context.userId);
     const db = await admin();
-    const { data: existing, error: readError } = await db.from('orders').select('payment_status').eq('id', data.id).single();
+    const { data: existing, error: readError } = await db.from('orders').select('payment_status, payment_method').eq('id', data.id).single();
     if (readError || !existing) throw new Error('Order not found.');
+    if (existing.payment_method === 'online' && existing.payment_status !== 'paid' && data.status !== 'cancelled') throw new Error('Online payment not completed.');
     const { error } = await db.from('orders').update({
       order_status: data.status,
       ...(data.status === 'confirmed' ? { staff_confirmed: true, confirmed_at: new Date().toISOString() } : {}),

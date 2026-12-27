@@ -1,3 +1,4 @@
+import { isKitchenOrder, isUnfinishedOnlineOrder } from '@/lib/kitchen-orders';
 import { customerStatusMessage, orderReference, riderMessage, whatsappLink } from '@/lib/whatsapp-order';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,12 +22,12 @@ export function OrderManagement() {
   const previousIds = useRef<Set<string> | null>(null);
   const clearHighlights = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rows = orders.data?.orders ?? [];
-  const pending = rows.filter(o => o.needs_attention && !o.staff_confirmed);
+  const pending = rows.filter(o => isKitchenOrder(o) && o.needs_attention && !o.staff_confirmed);
   const shown = filter === 'all' ? rows : pending;
 
   useEffect(() => {
     if (!orders.data) return;
-    const current = new Set(orders.data.orders.map(order => order.id));
+    const current = new Set(orders.data.orders.filter(isKitchenOrder).map(order => order.id));
     if (previousIds.current) {
       const arrivals = [...current].filter(id => !previousIds.current?.has(id));
       if (arrivals.length) {
@@ -65,7 +66,7 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const flagged = o.needs_attention && !o.staff_confirmed;
+  const flagged = isKitchenOrder(o) && o.needs_attention && !o.staff_confirmed;
   const items = (o.items as { name: string; option?: string; addons?: string[]; qty: number }[]) ?? [];
   const isApp = o.source === 'mobile_app';
   const status = o.order_status as OrderStatus;
@@ -104,12 +105,12 @@ function OrderCard({ order: o, isNew }: { order: Order; isNew: boolean }) {
     {o.staff_confirmed && o.staff_note && <p className="mt-2 text-sm">Staff note: {o.staff_note}</p>}
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <label className="flex items-center gap-2 text-sm">Status
-        <select aria-label={`Status for ${o.customer_name}`} className="min-h-9 rounded-md border bg-card px-2" value={o.order_status} disabled={busy} onChange={e => { const next = e.target.value as AppOrderStatus; void run(() => changeStatus({ data: { id: o.id, status: next } })); }}>
+        <select aria-label={`Status for ${o.customer_name}`} className="min-h-9 rounded-md border bg-card px-2" value={o.order_status} disabled={busy || isUnfinishedOnlineOrder(o)} onChange={e => { const next = e.target.value as AppOrderStatus; void run(() => changeStatus({ data: { id: o.id, status: next } })); }}>
           <option value="pending" disabled>New</option>
           {APP_ORDER_STATUSES.map(value => <option key={value} value={value}>{ORDER_STATUS_LABELS[value]}</option>)}
         </select>
       </label>
-      <Button variant="outline" asChild><a href={`https://wa.me/?text=${encodeURIComponent(riderMessage({ ...o, items }))}`} target="_blank" rel="noopener noreferrer">Share with rider</a></Button>
+      <Button variant="outline" disabled={isUnfinishedOnlineOrder(o)} asChild><a aria-disabled={isUnfinishedOnlineOrder(o)} onClick={e => { if (isUnfinishedOnlineOrder(o)) e.preventDefault(); }} href={`https://wa.me/?text=${encodeURIComponent(riderMessage({ ...o, items }))}`} target="_blank" rel="noopener noreferrer">Share with rider</a></Button>
       <Button variant="outline" onClick={() => printLabel(o, new URL(logo.url, window.location.origin).href)}><Printer />Print label</Button>
       <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => { if (window.confirm(`Permanently delete the order for ${o.customer_name}? Use this only for a false or test order. This cannot be undone.`)) void run(() => removeOrder({ data: { id: o.id } })); }}><Trash2 />Delete test order</Button>
     </div>

@@ -12,7 +12,6 @@ import { calculatePricing } from "@/lib/pricing";
 import { catalogOptions, useCatalog } from "@/lib/catalog";
 import { previewCoupon } from "@/lib/orders.functions";
 import { confirmOnlinePayment, saveOrder, startOnlinePayment } from "@/lib/orders.functions";
-import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { normalizeIndianPhone } from '@/lib/customer-phone';
@@ -58,6 +57,8 @@ function OrderPage() {
   const [paying, setPaying] = useState(false);
   const [placed, setPlaced] = useState<number | null>(null);
   const [method, setMethod] = useState<"online" | "cod">("online");
+  const [paymentFailed, setPaymentFailed] = useState(false);
+  const [onlineAttempt, setOnlineAttempt] = useState<{ order: Awaited<ReturnType<typeof startOnlinePayment>>; signature: string } | null>(null);
   const [paidOnline, setPaidOnline] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<Parameters<typeof calculatePricing>[2]>(null);
@@ -70,7 +71,7 @@ function OrderPage() {
   let sum = calculatePricing(total, serviceCharge);
   try { sum = calculatePricing(total, serviceCharge, coupon); } catch {}
 
-  async function placeOrder(viaWhatsApp = false) {
+  async function placeOrder(viaWhatsApp = false, payOnDelivery = false, retryOnline = false) {
     const normalizedPhone = normalizeIndianPhone(phone);
     if (!name.trim() || !normalizedPhone || !address.trim()) {
       setError("Please fill in your name, a valid 10-digit Indian mobile number and delivery address.");
@@ -82,23 +83,27 @@ function OrderPage() {
       setError(delivery.error.issues[0]?.message ?? 'Please check your delivery address.');
       return;
     }
+    let chatTab: Window | null = null;
+    if (viaWhatsApp) { try { chatTab = window.open("about:blank", "_blank"); if (chatTab) chatTab.opener = null; } catch {} }
     setPaying(true);
     try {
       let confirmedTotal = sum.total;
       let savedId = ""; let savedPricing = sum; let savedLines = lines;
       const details = { name: name.trim(), phone: normalizedPhone, ...delivery.data, note: note.trim() };
       const payload = { ...details, couponCode: coupon?.code, whatsapp: viaWhatsApp, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
-      if (method === "online" && !viaWhatsApp) {
-        const o = await startOnlinePayment({ data: payload });
+      if ((method === "online" || retryOnline) && !viaWhatsApp && !payOnDelivery) {
+        const signature = JSON.stringify(payload);
+        const o = onlineAttempt?.signature === signature ? onlineAttempt.order : await startOnlinePayment({ data: { ...payload, ...(onlineAttempt ? { abandonedPayment: { orderId: onlineAttempt.order.orderId, razorpayOrderId: onlineAttempt.order.rzpOrderId } } : {}) } });
+        setOnlineAttempt({ order: o, signature });
         confirmedTotal = o.total; savedId = o.orderId; savedPricing = o.pricing; savedLines = lines.map((line, index) => ({ ...line, price: o.items[index]?.price ?? line.price, name: o.items[index]?.name ?? line.name }));
         await loadRazorpay();
         await new Promise<void>((resolve, reject) => {
-          const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({
+          const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void; close: () => void; on: (event: string, handler: () => void) => void } }).Razorpay({
             key: o.keyId, order_id: o.rzpOrderId, amount: o.amount, currency: "INR", name: "Better Bites", description: "Healthy meal order",
             prefill: { name: details.name, contact: details.phone }, theme: { color: "#1f5a35" },
             handler: async () => {
-              const v = await confirmOnlinePayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } });
-              v.ok ? resolve() : reject(new Error("We couldn't verify your payment. If money was deducted, please call us."));
+              try { const v = await confirmOnlinePayment({ data: { orderId: o.orderId, razorpayOrderId: o.rzpOrderId } });
+              v.ok ? resolve() : reject(new Error("We couldn't verify your payment. Try again to check it before paying on delivery.")); } catch (error) { reject(error); }
             },
             modal: {
               ondismiss: async () => {
@@ -108,11 +113,12 @@ function OrderPage() {
               },
             },
           });
+          rzp.on("payment.failed", () => { rzp.close(); reject(new Error("Online payment failed. You can try again or pay on delivery.")); });
           rzp.open();
         });
         setPaidOnline(true);
       } else {
-        const r = await save.mutateAsync({ data: payload });
+        const r = await save.mutateAsync({ data: { ...payload, ...(onlineAttempt ? { abandonedPayment: { orderId: onlineAttempt.order.orderId, razorpayOrderId: onlineAttempt.order.rzpOrderId } } : {}) } });
         if (!r.ok) throw new Error("Couldn't place your order. Please try again.");
         confirmedTotal = r.total; savedId = r.id; savedPricing = r.pricing; savedLines = lines.map((line, index) => ({ ...line, price: r.items[index]?.price ?? line.price, name: r.items[index]?.name ?? line.name }));
         setPaidOnline(false);
@@ -122,8 +128,11 @@ function OrderPage() {
       saveRepeatOrder({ lines: savedLines, name: details.name, phone: details.phone, address: delivery.data.address, ...deliveryArea });
       setPlaced(confirmedTotal);
       clear();
-      if (viaWhatsApp) { try { window.open(url, "_blank", "noopener,noreferrer"); } catch {} }
+      setPaymentFailed(false);
+      if (chatTab) { try { chatTab.location.replace(url); } catch { chatTab.close(); } }
     } catch (e) {
+      if (chatTab) { try { chatTab.close(); } catch {} }
+      if ((method === "online" || retryOnline) && !viaWhatsApp && !payOnDelivery) setPaymentFailed(true);
       setError(e instanceof Error ? e.message : "Couldn't place your order. Please try again.");
     } finally {
       setPaying(false);
@@ -135,7 +144,7 @@ function OrderPage() {
       <header className="bb-page-header" style={{ maxWidth: 1080, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
           <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
-          <img src={wordmark.url} alt="Better Bites" width={640} height={299} loading="eager" decoding="async" className="bb-wordmark" />
+          <span className="bb-brand-name">Better Bites</span>
         </Link>
         <Link to="/" hash="menu" style={{ fontWeight: 600, color: "rgb(31,90,53)" }}>← Back to menu</Link>
       </header>
@@ -233,12 +242,13 @@ function OrderPage() {
                 <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "online"} onChange={() => setMethod("online")} /> Pay online now (UPI, card, net banking)</label>
                 <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="radio" name="pay" checked={method === "cod"} onChange={() => setMethod("cod")} /> Cash or UPI on delivery</label>
               </fieldset>
+              {paymentFailed && <div className="bb-payment-recovery" role="alert"><strong>Online payment not completed</strong><p>Your cart and delivery details are kept. We will check the earlier payment before placing a replacement.</p><Button disabled={paying} onClick={() => void placeOrder(false, false, true)}>Try payment again</Button><Button variant="outline" disabled={paying} onClick={() => void placeOrder(false, true)}>Pay on delivery instead</Button></div>}
               {error && <p role="alert" style={{ color: "rgb(180,40,30)", fontSize: 14 }}>{error}</p>}
               <Button type="button" onClick={() => void placeOrder()} disabled={items.length === 0 || paying}
                 style={{ marginTop: 16, width: "100%", cursor: items.length ? "pointer" : "not-allowed", opacity: items.length ? 1 : 0.5, fontFamily: "inherit", fontSize: 17, fontWeight: 600, padding: "14px 20px", borderRadius: 999, border: 0, background: "rgb(31,90,53)", color: "rgb(255,255,255)" }}>
                 {paying ? "Please wait…" : method === "online" ? `Pay ₹${sum.total}` : `Place order · ₹${sum.total}`}
               </Button>
-              <Button variant="outline" className="bb-whatsapp-checkout" disabled={items.length === 0 || paying} onClick={() => void placeOrder(true)}>Order on WhatsApp</Button>
+              <Button variant="outline" className="bb-whatsapp-checkout" disabled={items.length === 0 || paying} onClick={() => void placeOrder(true)}>Order on WhatsApp · pay on delivery</Button>
               <p style={{ fontSize: 13, color: "rgb(90,99,87)", marginTop: 10 }}>{method === "online" ? "Secure payment by Razorpay." : "Pay by cash or UPI when your order arrives."}</p>
               <p style={{ fontSize: 12, color: "rgb(90,99,87)", marginTop: 10 }}>FSSAI Regd. No. 20926011001401<br />GSTIN 02CPGPP0841F1ZA</p>
               <Button type="button" onClick={clear} style={{ marginTop: 4, background: "none", border: 0, color: "rgb(90,99,87)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Clear order</Button>

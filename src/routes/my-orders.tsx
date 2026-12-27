@@ -3,7 +3,6 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/logo.jpg.asset.json';
-import wordmark from '@/assets/logo-wordmark.png.asset.json';
 
 export const Route = createFileRoute('/my-orders')({
   staticData: { sitemap: false },
@@ -26,7 +25,7 @@ function OrderUpdatesPage() {
     <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
       <Link to="/" className="flex items-center gap-3" aria-label="Better Bites home">
         <img src={logo.url} alt="" width={48} height={48} className="rounded-full" />
-        <img src={wordmark.url} alt="Better Bites" width={640} height={299} className="h-auto w-36" />
+        <span className="bb-brand-name">Better Bites</span>
       </Link>
       <Link to="/order" className="font-medium text-primary">Order food</Link>
     </header>

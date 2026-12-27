@@ -5,7 +5,6 @@ import { PLANS, type PlanId } from "@/lib/plans";
 import { PLAN_DETAILS } from "@/lib/plan-details";
 import { catalogOptions } from "@/lib/catalog";
 import { confirmOnlinePayment, startPlanPayment } from "@/lib/orders.functions";
-import wordmark from "@/assets/logo-wordmark.png.asset.json";
 import logo from "@/assets/logo.jpg.asset.json";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { normalizeIndianPhone } from '@/lib/customer-phone';
@@ -63,7 +62,7 @@ function SubscriptionPage() {
       <header className="bb-page-header" style={{ maxWidth: 1240, margin: "0 auto", padding: "22px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
           <img src={logo.url} alt="Better Bites logo" width={56} height={56} style={{ borderRadius: 999 }} />
-          <img src={wordmark.url} alt="Better Bites" width={640} height={299} loading="eager" decoding="async" className="bb-wordmark" />
+          <span className="bb-brand-name">Better Bites</span>
         </Link>
         <Link to="/" style={{ fontWeight: 600, color: green }}>← Back to home</Link>
       </header>
