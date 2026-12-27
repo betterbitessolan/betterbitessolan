@@ -4,15 +4,12 @@ import { buildWhatsAppOrder, whatsappLink, customerStatusMessage, riderMessage }
 import { matchesGoal, sortMenu, heroItem } from '../lib/menu-discovery';
 import { isKitchenOpen } from '../lib/opening-hours';
 import { OrderInput } from '../lib/order-input';
-import { offerProgress } from '../lib/offer';
 const coupon = { code: 'TEST', kind: 'fixed', value: 50, min_order: 0, active: true, expires_at: null };
-describe('automatic food offer', () => {
- it('excludes exactly 200', () => expect(calculatePricing(200,0).discount).toBe(0));
- it('includes 201', () => expect(calculatePricing(201,0)).toMatchObject({ discount:30,total:180 }));
- it('uses a larger coupon only', () => expect(calculatePricing(300,0,coupon)).toMatchObject({ discount:50,coupon_code:'TEST' }));
- it('uses the offer instead of a smaller coupon', () => expect(calculatePricing(400,0,coupon)).toMatchObject({ discount:60,coupon_code:null }));
- it('excludes monthly plans', () => expect(calculatePricing(2999,0,null,Date.now(),false)).toMatchObject({discount:0,total:3149}));
- it('requires one more rupee at the exclusive threshold', () => expect(offerProgress(200)).toBe('Add ₹1 more to get 15% off'));
+describe('checkout pricing', () => {
+ it('applies no automatic discount at the old offer threshold', () => expect(calculatePricing(201,0)).toMatchObject({ discount:0,total:211 }));
+ it('applies no automatic discount on a monthly plan', () => expect(calculatePricing(2999,0)).toMatchObject({discount:0,total:3149}));
+ it('applies only the applied coupon', () => expect(calculatePricing(300,0,coupon)).toMatchObject({ discount:50,coupon_code:'TEST' }));
+ it('keeps a smaller coupon now that no automatic offer exists', () => expect(calculatePricing(400,0,coupon)).toMatchObject({ discount:50,coupon_code:'TEST' }));
 });
 describe('WhatsApp ordering', () => {
  it('builds item options, add-ons, full summary and delivery details', () => { const text=buildWhatsAppOrder([{name:'Muesli Bowl',option:'Greek Yogurt',qty:2,price:170,kind:'item'},{name:'Nuts & café · honey',qty:1,price:30,kind:'addon'}],{subtotal:370,discount:56,service_charge:10,cgst:8,sgst:8,total:340},{name:'René & Co',phone:'+919876543210',address:'Solan',note:'less honey',reference:'abcdef-123'}); expect(text).toContain('2 x Muesli Bowl (Greek Yogurt) - ₹340');expect(text).toContain('[Add-on] - ₹30');expect(text).toContain('Order reference: ABCDEF');expect(text).toContain('GST (5%): ₹16');expect(text).toContain('Cooking request: less honey');const url=new URL(whatsappLink(text));expect(url.pathname).toBe('/919317050565');expect(url.searchParams.get('text')).toBe(text); });

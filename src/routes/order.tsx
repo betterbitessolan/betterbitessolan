@@ -2,7 +2,6 @@ import { useServerFn } from '@tanstack/react-start';
 import { useMutation } from '@tanstack/react-query';
 import { buildWhatsAppOrder, whatsappLink, orderReference } from '@/lib/whatsapp-order';
 import { readRepeatOrder, saveRepeatOrder, forgetRepeatOrder } from '@/lib/repeat-order';
-import { offerLabel, offerProgress } from '@/lib/offer';
 import { useKitchenOpen } from '@/components/OrderingUpgrade';
 import { formatDeliveryAddress } from '@/lib/delivery';
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -226,12 +225,12 @@ function OrderPage() {
                 ))}
               </div>
               <div style={row}><span>Subtotal</span><span>₹{total}</span></div>
-              {sum.discount > 0 && <div style={row}><span>{sum.coupon_code ? `Discount (${sum.coupon_code})` : offerLabel()}</span><span>−₹{sum.discount}</span></div>}
+              {sum.discount > 0 && <div style={row}><span>{sum.coupon_code ? `Discount (${sum.coupon_code})` : 'Discount'}</span><span>−₹{sum.discount}</span></div>}
               {sum.service_charge > 0 && <div style={row}><span>Service charge</span><span>₹{sum.service_charge}</span></div>}
               <div style={row}><span>CGST @ 2.5%</span><span>₹{sum.cgst}</span></div>
               <div style={row}><span>SGST @ 2.5%</span><span>₹{sum.sgst}</span></div>
               <div style={{ ...row, fontWeight: 700, fontSize: 20, borderTop: "1px solid rgb(241,232,216)", paddingTop: 12, marginTop: 8 }}><span>Total</span><span>₹{sum.total}</span></div>
-              <p className="bb-offer-progress">{sum.coupon_code ? `Coupon applied, you save ₹${sum.discount}` : offerProgress(total)}</p>
+              {sum.coupon_code && <p className="bb-offer-progress">Coupon applied, you save ₹{sum.discount}</p>}
               <form onSubmit={async (e) => { e.preventDefault(); setCouponMessage(""); try { const c = await previewCoupon({ data: { code: couponInput, subtotal: total } }); setCoupon(c); setCouponMessage(`${c.code} applied.`); } catch (err) { setCoupon(null); setCouponMessage(err instanceof Error ? err.message : "Coupon unavailable."); } }} style={{ display: "flex", gap: 8, marginTop: 12 }}>
                 <input aria-label="Coupon code" style={input} value={couponInput} maxLength={40} placeholder="Coupon code" onChange={(e) => setCouponInput(e.target.value.toUpperCase())} />
                 <Button type="submit" style={{ ...qtyBtn, width: "auto", borderRadius: 12, padding: "0 14px", fontSize: 15 }}>Apply</Button>

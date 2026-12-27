@@ -127,7 +127,7 @@ export const startPlanPayment = createServerFn({ method: "POST" })
     const { getPlan } = await import("./plans");
     const plan = getPlan(data.planId);
     if (!plan) throw new Error("Unknown plan.");
-    const pricing = calculatePricing(plan.price, 0, null, Date.now(), false);
+    const pricing = calculatePricing(plan.price, 0, null, Date.now());
     const db = await admin();
     const { data: row, error } = await db
       .from("orders")
