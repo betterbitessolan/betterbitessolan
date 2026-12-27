@@ -6,7 +6,7 @@ describe('homepage ordering additions', () => {
   it('keeps the correct WhatsApp number and existing prefilled message', () => {
     const channel = ORDER_CHANNELS.find(item => item.name === 'WhatsApp');
     const url = new URL(channel?.href ?? 'https://invalid.example');
-    expect(url.pathname).toBe('/917018614926');
+    expect(url.pathname).toBe('/919317050565');
     expect(url.searchParams.get('text')).toBe('Hi Better Bites! I would like to place an order.');
   });
   it('selects the five launches using current catalog prices and availability', () => {

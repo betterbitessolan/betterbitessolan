@@ -25,3 +25,9 @@
 - External mobile-app orders use /api/public/mobile-orders with the same bearer-protected handler as legacy /api/mobile-orders, because the public prefix allows published external callers without a site login; app_order_id deduplicates orders and server-only status helpers save errors for retry.
 - Homepage app promotion uses the shared manifest-only install control for Android and iPhone; do not restore the removed native APK banner or imply offline support.
 - Website food and meal-plan ordering is public guest checkout with server-normalized Indian phone validation and no customer account; admin/staff RPCs remain authenticated, payment confirmation requires the matching Razorpay order ID, and private order history is never publicly readable.
+
+- All business WhatsApp URLs use the shared WHATSAPP_NUMBER through whatsappLink; customer and rider destinations are explicit exceptions so business number changes cannot drift.
+- Food pricing selects the larger automatic configured offer or coupon and monthly plans explicitly opt out; shared client/server calculation prevents advertised and charged discounts diverging.
+- WhatsApp checkout retains a separately validated customer request and server-added channel marker, saves before opening chat, and keeps its send URL on confirmation so blocked popups never lose orders.
+- Public menu reads use the publishable catalog client; app status GET authenticates with the existing bearer helper and projects only status fields, preventing private customer data exposure.
+- Menu goals, category, search and sort use optional homepage URL state; live catalog drives hero selection, counts and repeat-order repricing to honor admin changes.

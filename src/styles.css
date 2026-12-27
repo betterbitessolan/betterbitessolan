@@ -473,3 +473,68 @@ button { min-width: 44px; }
   .bb-add-item { border: 1px solid var(--bb-green); background: var(--bb-green); color: var(--bb-paper); padding: 10px 16px; font-weight: 600; }
   .bb-add-item:hover, .bb-add-item:active { border-color: var(--bb-ink); background: var(--bb-ink); color: var(--bb-paper); }
 }
+
+/* Better Bites mobile-first ordering upgrade */
+.bb-brand-name { font: 800 clamp(20px,3vw,28px)/1 'Bricolage Grotesque',sans-serif; letter-spacing:-.04em; }
+.bb-upgrade-hero { max-width:1240px; margin:auto; padding:24px 16px 40px; display:grid; gap:28px; color:var(--bb-ink); }
+.bb-upgrade-hero h1 { font:800 clamp(40px,5.8vw,76px)/1.02 'Bricolage Grotesque',sans-serif; letter-spacing:-.045em; margin:22px 0; }
+.bb-upgrade-hero h1 span { color:var(--bb-green); }
+.bb-upgrade-hero p { font-size:17px; line-height:1.6; }
+.bb-open-pill { display:inline-flex; min-height:32px; align-items:center; padding:6px 12px; border-radius:99px; background:var(--bb-soft); font-size:13px; font-weight:600; }
+.bb-upgrade-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.bb-upgrade-actions button,.bb-upgrade-actions a { border-radius:99px; min-height:48px; }
+.bb-hero-product { background:var(--bb-soft); border-radius:28px; overflow:hidden; }
+.bb-hero-product > img { width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; display:block; }
+.bb-hero-product > div { padding:20px; }
+.bb-hero-product h2 { font:800 25px/1.1 'Bricolage Grotesque',sans-serif; margin:10px 0; }
+.bb-repeat-strip { margin:12px auto; max-width:1192px; display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:16px; border:1px solid var(--bb-line); border-radius:16px; }
+.bb-repeat-strip p { font-size:13px; margin:4px 0; }
+.bb-compact-plans,.bb-goal-section { max-width:1240px; margin:auto; padding:32px 16px; }
+.bb-compact-plans h2,.bb-goal-section h2 { font:800 30px/1.1 'Bricolage Grotesque',sans-serif; }
+.bb-compact-plans > div { display:grid; gap:12px; margin-top:18px; }
+.bb-compact-plans a { display:grid; gap:8px; padding:22px; border-radius:20px; background:var(--bb-ink); color:var(--bb-paper); text-decoration:none; }
+.bb-compact-plans h3 { font:700 24px 'Bricolage Grotesque',sans-serif; margin:0; }
+.bb-compact-plans strong { color:var(--bb-gold-soft); font-size:26px; }
+.bb-compact-plans small { font-size:14px; }
+.bb-goal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.bb-goal-grid button { min-width:0; min-height:100px; height:auto; border:1px solid var(--bb-line); border-radius:18px; background:var(--bb-soft); display:flex; flex-direction:column; gap:8px; white-space:normal; color:var(--bb-ink); }
+.bb-goal-grid button[aria-pressed=true] { background:var(--bb-green); color:var(--bb-paper); }
+.bb-goal-grid strong { font:700 18px 'Bricolage Grotesque',sans-serif; }
+.bb-sort-control { display:flex; gap:12px; align-items:center; margin:12px 0; font-size:14px; }
+.bb-sort-control select { max-width:100%; border:1px solid var(--bb-line); border-radius:12px; padding:10px; background:var(--bb-paper); }
+.bb-stepper { position:relative; z-index:3; display:flex; gap:6px; align-items:center; background:var(--bb-green); color:var(--bb-paper); border-radius:99px; }
+.bb-stepper button { width:40px; height:44px; padding:0; border-radius:99px; }
+.bb-protein-value { color:var(--bb-green); font-size:12px !important; margin:6px 0 !important; }
+.bb-compact-nutrition { white-space:normal; }
+.bb-compact-nutrition::first-letter { font-weight:800; }
+.bb-addon-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.bb-addon-chips button { height:auto; min-height:44px; white-space:normal; border-radius:99px; }
+.bb-unified-cart { position:fixed; z-index:60; bottom:0; left:0; right:0; display:flex; align-items:center; gap:12px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--bb-green); color:var(--bb-paper); box-shadow:0 -4px 20px #17301f18; }
+.bb-unified-cart > div { min-width:0; flex:1; }
+.bb-unified-cart small { display:block; font-size:10px; line-height:1.4; }
+.bb-unified-cart strong { font-size:14px; }
+.bb-unified-cart a { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; text-decoration:none; font-weight:700; flex:none; }
+.bb-unified-cart a:last-child { min-width:44px; }
+.bb-empty-cart { justify-content:space-around; }
+.bb-kitchen-notice { background:var(--bb-gold-soft); padding:16px; border-radius:14px; margin-bottom:20px; }
+.bb-whatsapp-checkout { width:100%; min-height:48px; margin-top:12px; border-radius:99px; }
+.bb-whatsapp-send { display:inline-flex; align-items:center; min-height:48px; padding:12px 20px; margin:12px 0; background:var(--bb-green); color:var(--bb-paper); border-radius:99px; font-weight:700; }
+.bb-offer-progress { color:var(--bb-green); font-size:14px; }
+.bb-homepage { padding-bottom:110px; }
+@media(min-width:768px) {
+ .bb-upgrade-hero { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); padding:40px 24px 56px; align-items:center; gap:40px; }
+ .bb-compact-plans > div { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .bb-goal-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+ .bb-compact-plans,.bb-goal-section { padding:40px 24px; }
+ .bb-unified-cart { left:auto; right:24px; bottom:24px; border-radius:24px; max-width:600px; padding:16px 20px; }
+ .bb-empty-cart { display:none; }
+ .bb-unified-cart small { font-size:12px; }
+ .bb-unified-cart strong { font-size:16px; }
+}
+@media(prefers-reduced-motion:reduce) { .bb-homepage *, .bb-order-page * { scroll-behavior:auto !important; animation:none !important; transition:none !important; } }
+.bb-compact-nutrition strong { color:var(--bb-green); font:800 18px 'Bricolage Grotesque',sans-serif; }
+.bb-homepage .bb-upgrade-actions > a:first-child,
+.bb-homepage .bb-upgrade-actions > a:first-child:hover,
+.bb-homepage .bb-unified-cart a,
+.bb-homepage .bb-unified-cart a:hover { color:var(--bb-paper) !important; }
+.bb-homepage .bb-compact-plans a:hover { color:var(--bb-paper); }

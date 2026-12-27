@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
-import { HOMEPAGE_FAQS, ORDER_CHANNELS } from '@/lib/homepage';
+import { UnifiedCartBar } from '@/components/OrderingUpgrade';
+import { HOMEPAGE_FAQS } from '@/lib/homepage';
 
 export function VegMark() {
   return (
@@ -25,17 +25,7 @@ export function VegMark() {
   );
 }
 
-export function MobileOrderBar() {
-  return (
-    <nav className="bb-mobile-order-bar" aria-label="Mobile ordering">
-      {ORDER_CHANNELS.map(channel => (
-        <Button asChild key={channel.name} className={`bb-mobile-channel ${channel.className}`}>
-          <a href={channel.href} target="_blank" rel="noopener noreferrer">{channel.name}</a>
-        </Button>
-      ))}
-    </nav>
-  );
-}
+export function MobileOrderBar() { return <UnifiedCartBar />; }
 
 export function HomepageFAQ() {
   return (
