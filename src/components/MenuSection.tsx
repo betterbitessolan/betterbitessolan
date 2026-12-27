@@ -1,5 +1,7 @@
+import { GOALS, matchesGoal, sortMenu } from '@/lib/menu-discovery';
+import { UnifiedCartBar } from '@/components/OrderingUpgrade';
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { type Category } from "@/lib/menu";
 import { getComboItems } from "@/lib/combos";
 import { useCatalog } from "@/lib/catalog";
@@ -14,14 +16,18 @@ const display = { fontFamily: '"Bricolage Grotesque", sans-serif' };
 const FILTERS: ("All" | Category)[] = ["All", "Combos", "Bowls", "Subs", "Sandwiches", "Wraps", "Rice cakes"];
 
 export function MenuSection() {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
-  const [search, setSearch] = useState("");
+  const route = getRouteApi('/');
+  const state = route.useSearch(); const navigate = route.useNavigate();
+  const filter = FILTERS.find(f => f === state.category) ?? 'All';
+  const search = state.q ?? ''; const goal = state.goal ?? ''; const sort = state.sort ?? '';
+  const setFilter = (category: string) => void navigate({ search: prev => ({ ...prev, category }), hash: 'menu', replace: true });
+  const setSearch = (q: string) => void navigate({ search: prev => ({ ...prev, q }), hash: 'menu', replace: true });
   const tabs = useRef<HTMLDivElement>(null);
   const { menu } = useCatalog();
   const { add } = useCart();
   const matches = (name: string) => name.toLowerCase().includes(search.trim().toLowerCase());
-  const regularItems = menu.filter(item => item.category !== "Combos" && matches(item.name));
-  const combos = getComboItems(menu).filter(item => matches(item.name));
+  const regularItems = sortMenu(menu.filter(item => item.category !== "Combos" && matches(item.name) && matchesGoal(item, goal)), sort);
+  const combos = sortMenu(getComboItems(menu).filter(item => matches(item.name) && matchesGoal(item, goal)), sort);
   const visibleItems = filter === "All"
     ? regularItems
     : filter === "Combos"
@@ -44,6 +50,7 @@ export function MenuSection() {
         </div>
       </article>)}</div>
     </section>
+    <section className="bb-goal-section" aria-labelledby="goals-heading"><h2 id="goals-heading">What are you eating for?</h2><div className="bb-goal-grid">{GOALS.map(g => { const count = menu.filter(i => matchesGoal(i, g.id)).length; return count ? <Button key={g.id} variant="outline" aria-pressed={goal === g.id} onClick={() => void navigate({ search: prev => ({ ...prev, goal: goal === g.id ? undefined : g.id }), hash: 'menu', replace: true })}><strong>{g.label}</strong><span>{count} items</span></Button> : null; })}</div>{goal && <Button variant="ghost" onClick={() => void navigate({ search: prev => ({ ...prev, goal: undefined }), hash: 'menu', replace: true })}>Clear goal</Button>}</section>
     <section id="menu" className="bb-menu-section">
       <div className="bb-menu-intro">
         <span className="bb-menu-eyebrow">The menu</span>
@@ -53,6 +60,7 @@ export function MenuSection() {
         <ul aria-label="Our promise">{["0% Preservatives", "No refined sugar", "Macros on every item", "Made fresh daily", "Gym-bag ready"].map(t => <li key={t}>{t}</li>)}</ul>
       </div>
       <div className="bb-menu-search"><Search size={20} aria-hidden="true" /><input type="search" aria-label="Search menu items" placeholder="Search menu…" value={search} onChange={e => setSearch(e.target.value)} />{search && <Button variant="ghost" size="icon" aria-label="Clear search" onClick={() => setSearch('')}><X /></Button>}</div>
+      <label className="bb-sort-control">Sort by <select aria-label="Sort menu" value={sort} onChange={e => void navigate({ search: prev => ({ ...prev, sort: e.target.value }), hash: 'menu', replace: true })}><option value="">Popular order</option><option value="protein">Most protein</option><option value="calories">Lowest calories</option><option value="price">Price low to high</option></select></label>
       <div ref={tabs} className="bb-menu-tabs" role="group" aria-label="Filter menu">{FILTERS.map(f => <Button key={f} variant="ghost" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</Button>)}</div>
       {visibleItems.length > 0 && <section className="bb-menu-group" aria-label={filter === 'All' ? 'Full menu' : filter}>
         {filter !== 'All' && <h2 className="bb-category-heading">{filter}</h2>}
@@ -106,16 +114,4 @@ export function AddOnsSection() {
   );
 }
 
-export function CartButton() {
-  const { count, total } = useCart();
-  if (!count) return null;
-  return (
-    <Link
-      to="/order"
-      className="bb-floating-cart"
-      style={{ position: "fixed", right: 20, bottom: 20, zIndex: 50, display: "inline-flex", alignItems: "center", gap: 12, padding: "14px 22px", borderRadius: 999, background: "rgb(31,90,53)", color: "rgb(255,255,255)", fontWeight: 600, textDecoration: "none", boxShadow: "rgba(23,48,31,0.3) 0px 10px 30px" }}
-    >
-      <span>{count} item{count > 1 ? "s" : ""} · ₹{total}</span><span className="bb-cart-checkout">Checkout →</span>
-    </Link>
-  );
-}
+export function CartButton() { return <UnifiedCartBar />; }
