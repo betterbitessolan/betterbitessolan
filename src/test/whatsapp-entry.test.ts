@@ -15,8 +15,8 @@ describe('staff message parser', () => {
  it('associates a website add-on only when a single dish and quantity match',()=>{expect(parseWhatsAppMessage('2 x Protein Oats Bowl\n2 x Honey [Add-on] - ₹40',menu).items[0]?.addons).toEqual(['honey']);expect(parseWhatsAppMessage('1 x Protein Oats Bowl\n1 x Muesli Bowl (Milk)\n1 x Honey [Add-on]',menu).unmatched).toContain('1 x Honey [Add-on]');});
 });
 describe('live staff pricing',()=>{
- for(const subtotal of [200,201]) it(`equals website pricing at ${subtotal}`,()=>{const r=priceEntry([{id:'oats',qty:1,addons:[]}],[{...menu[0]!,price:subtotal}],10);expect(r).toMatchObject(calculatePricing(subtotal,10));expect(r.discount).toBe(subtotal===200?0:30);});
- it('prices add-ons per dish and uses the same offer',()=>{const r=priceEntry([{id:'oats',qty:2,addons:['honey']}],menu,10);expect(r).toMatchObject(calculatePricing(440,10));expect(r.items[0]?.price).toBe(220);});
+ for(const subtotal of [200,201]) it(`equals website pricing at ${subtotal}`,()=>{const r=priceEntry([{id:'oats',qty:1,addons:[]}],[{...menu[0]!,price:subtotal}],10);expect(r).toMatchObject(calculatePricing(subtotal,10));expect(r.discount).toBe(0);});
+ it('prices add-ons per dish with the same pricing',()=>{const r=priceEntry([{id:'oats',qty:2,addons:['honey']}],menu,10);expect(r).toMatchObject(calculatePricing(440,10));expect(r.items[0]?.price).toBe(220);});
  it('rejects unavailable items and invalid required options',()=>{expect(()=>priceEntry([{id:'muesli',qty:1,addons:[]}],menu,0)).toThrow('option');expect(()=>priceEntry([{id:'missing',qty:1,addons:[]}],menu,0)).toThrow('available');expect(()=>priceEntry([{id:'oats',qty:1,addons:['bad']}],menu,0)).toThrow('add-on');});
 });
 const input={id:'a0000000-0000-4000-8000-000000000001',name:'Test',phone:'9876543210',fulfillment:'pickup',payment:'cod',items:[{id:'oats',qty:1,addons:[]}]};
