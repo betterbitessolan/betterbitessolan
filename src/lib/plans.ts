@@ -34,15 +34,47 @@ export const PLANS = [
   },
 ] as const;
 
-export type PlanId = (typeof PLANS)[number]["id"];
+export type GymPlanId = (typeof PLANS)[number]['id'];
 
-// These prices are approved; meal entitlements must be confirmed before checkout.
-export const EVERYDAY_PLAN_PREVIEWS = [
-  { id: 'everyday-start', name: 'Everyday Start', price: 2399 },
-  { id: 'everyday-plus', name: 'Everyday Plus', price: 3299 },
-  { id: 'everyday-complete', name: 'Everyday Complete', price: 4599 },
+export const EVERYDAY_PLANS = [
+  {
+    id: 'everyday-start', name: 'Everyday Start', price: 2399,
+    meals: '1 meal a day · 26 days', deliveryDays: 26, mealsPerDay: 1,
+    tag: 'Simple daily variety',
+    perks: ['6-meal rotation of PB sandwiches, rice cakes, oats and fruit', 'A different meal on consecutive delivery days', 'Monday to Saturday · Sundays off'],
+    rotation: ['triple-layer-pb-sandwich', 'banana-pb-rice-cake', 'overnight-oats', 'banana-pb-sandwich', 'basic-fruit-bowl', 'layered-pb-rice-cake'],
+  },
+  {
+    id: 'everyday-plus', name: 'Everyday Plus', price: 3299,
+    meals: '1 meal a day · 26 days', deliveryDays: 26, mealsPerDay: 1,
+    tag: 'More choice for busy days',
+    perks: ['9-meal rotation with muesli, wraps and chocolate protein sandwiches', 'More variety than Everyday Start', 'Monday to Saturday · Sundays off'],
+    rotation: ['triple-layer-pb-sandwich', 'banana-pb-rice-cake', 'overnight-oats', 'banana-pb-sandwich', 'basic-fruit-bowl', 'layered-pb-rice-cake', 'muesli-bowl', 'veg-corn-burst-wrap', 'choc-protein-pb-sandwich'],
+  },
+  {
+    id: 'everyday-complete', name: 'Everyday Complete', price: 4599,
+    meals: '1 meal a day · 26 days', deliveryDays: 26, mealsPerDay: 1,
+    tag: 'Premium daily variety',
+    perks: ['12-meal rotation with protein bowls, paneer wraps and jumbo sandwiches', 'Our widest everyday selection', 'Monday to Saturday · Sundays off'],
+    rotation: ['overnight-oats', 'jumbo-paneer-crunch-sandwich', 'protein-fruit-bowl', 'veg-corn-burst-wrap', 'muesli-bowl', 'jumbo-organic-avocado-sandwich', 'protein-oats-bowl', 'banana-pb-sandwich', 'paneer-crunch-wrap', 'protein-muesli-bowl', 'jumbo-veg-corn-delight-sandwich', 'choc-protein-pb-sandwich'],
+  },
 ] as const;
 
+export const ALL_PLANS = [...PLANS, ...EVERYDAY_PLANS] as const;
+export type PlanId = (typeof ALL_PLANS)[number]['id'];
+export type EverydayPlanId = (typeof EVERYDAY_PLANS)[number]['id'];
+
+export function everydayPlanDays(id: EverydayPlanId) {
+  const plan = EVERYDAY_PLANS.find(p => p.id === id)!;
+  const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
+  return Array.from({ length: plan.deliveryDays }, (_, i) => ({
+    day: i + 1,
+    dow: weekdays[i % weekdays.length]!,
+    id: plan.rotation[i % plan.rotation.length]!,
+    meals: plan.mealsPerDay,
+  }));
+}
+
 export function getPlan(id: string) {
-  return PLANS.find((p) => p.id === id);
+  return ALL_PLANS.find((p) => p.id === id);
 }
