@@ -89,7 +89,7 @@ function SubscriptionPage() {
 
       {/* Stats */}
       <section style={{ maxWidth: 1240, margin: "0 auto", padding: "48px 24px 0", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 16 }}>
-        {[["26", "fresh meals / month"], ["30 g", "avg protein per bowl"], ["₹173", "per meal on Muscle Builder"], ["0", "refined sugar or junk"]].map(([n, l]) => (
+        {[["26", "fresh meals / month"], ["30 g", "avg protein per bowl"], [`₹${Math.round((PLANS.find(p => p.id === 'muscle')?.price ?? 0) / 26)}`, "per meal on Muscle Builder"], ["0", "refined sugar or junk"]].map(([n, l]) => (
           <div key={l} style={{ background: "rgb(255,255,255)", border: `1px solid ${line}`, borderRadius: 20, padding: 20 }}>
             <div style={{ ...display, fontWeight: 800, fontSize: 34, color: green }}>{n}</div>
             <div style={{ color: muted }}>{l}</div>

@@ -64,6 +64,8 @@ export interface AddOn {
 }
 
 export const ADDONS: AddOn[] = [
+  { id: "additional-strawberry", name: "Additional Strawberry", price: 20 },
+  { id: "additional-blue-berry", name: "Additional Blue Berry", price: 35 },
   { id: "extra-pb", name: "Extra peanut butter", price: 30 },
   { id: "extra-fruits", name: "Extra fruits", price: 30 },
   { id: "extra-muesli", name: "Extra muesli", price: 30 },
