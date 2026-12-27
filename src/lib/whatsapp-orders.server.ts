@@ -58,12 +58,14 @@ export async function closeEntryLink(db: DB, id: string, action: 'cod' | 'cancel
   try {
     if (!paid && o.payment_link_id && o.payment_method === 'online') { const result = await cancelPaymentLink(o.payment_link_id, o.total); if (result.paid) { await savePaid(db, o, result.paymentId); paid = true; } }
     if (paid && action !== 'cancel') return { paid: true, notice: 'Payment already received. Kept paid; the order was not changed or deleted.' };
+    if (action === 'delete') { const { error } = await db.from('orders').delete().eq('id', id); if (error) throw new Error('Could not delete order.'); }
     if (action !== 'delete') { const { error } = await db.from('orders').update(action === 'cod' ? { payment_method: 'cod', payment_status: 'unpaid', needs_attention: o.order_status !== 'cancelled' } : { order_status: 'cancelled', needs_attention: false, ...(paid ? { refund_needed: true } : {}) }).eq('id', id); if (error) throw new Error('Could not update this order.'); }
     return { paid, notice: paid ? 'Order cancelled; payment kept paid and refund flagged.' : '' };
   } finally { await unlock(db, o, reservation); }
 }
 export async function refreshEntryLinks(db: DB) {
-  const { data, error } = await db.from('orders').select('id').eq('source', 'whatsapp').eq('payment_method', 'online').eq('payment_status', 'pending').not('payment_link_id', 'is', null).gte('created_at', new Date(Date.now() - 48 * 3600000).toISOString()).order('created_at').limit(10);
+  const { data, error } = await db.from('orders').select('id').eq('source', 'whatsapp').eq('payment_method', 'online').eq('payment_status', 'pending').not('payment_link_id', 'is', null).gte('created_at', new Date(Date.now() - 48 * 3600000).toISOString()).order('created_at').limit(200);
   if (error) throw new Error('Could not read pending payment links.');
-  for (const o of data ?? []) await checkEntryPayment(db, o.id);
+  let checked = 0;
+  for (const o of data ?? []) { if (checked >= 10) break; const order = await readEntryOrder(db, o.id); const state = marker(order); if ((state.checked && Date.now() - state.checked < 15000) || (state.busy && Date.now() - state.busy < 60000)) continue; checked++; await checkEntryPayment(db, o.id); }
 }

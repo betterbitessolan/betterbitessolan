@@ -5,7 +5,7 @@ import { calculatePricing } from './pricing';
 import { orderReference } from './whatsapp-order';
 
 export type EntryMenu = { id: string; name: string; price: number; options: string[]; category: string };
-export type EntryLine = { id: string; qty: number; option?: string; addons: string[] };
+export type EntryLine = { id: string; qty: number; option?: string | undefined; addons: string[] };
 export const WhatsAppEntryInput = z.object({
   id: z.string().uuid(), name: z.string().trim().min(1).max(80),
   phone: z.string().trim().max(20).refine(v => !!normalizeIndianPhone(v), 'Enter a valid Indian mobile number.').transform(v => normalizeIndianPhone(v)!),
@@ -29,7 +29,14 @@ const normalize = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, 
 export function parseWhatsAppMessage(text: string, menu: EntryMenu[]) {
   const items: EntryLine[] = []; const unmatched: string[] = []; const customer = { name: '', phone: '', address: '', note: '' };
   let addressMode = false;
-  for (const raw of text.split(/\r?\n/)) {
+  const rawLines = text.split(/\r?\n/);
+  const prepared: string[] = [];
+  for (let index = 0; index < rawLines.length; index++) {
+    const raw = rawLines[index] ?? ''; const quantity = rawLines[index + 1]?.trim().match(/^(?:qty|quantity)\s*:?\s*(\d+)$/i);
+    if (quantity && menu.some(m => normalize(m.name) === normalize(raw))) { prepared.push(`${quantity[1]} x ${raw.trim()}`); index++; }
+    else prepared.push(raw);
+  }
+  for (const raw of prepared) {
     const line = raw.trim(); if (!line) { addressMode = false; continue; }
     const field = line.match(/^(name|customer(?: name)?|phone|mobile|contact|address|cooking request|note)\s*:\s*(.*)$/i);
     if (field) { const key = field[1]!.toLowerCase(), value = field[2]!; addressMode = key === 'address'; if (addressMode) customer.address = value; else if (/phone|mobile|contact/.test(key)) { const phone = normalizeIndianPhone(value); if (phone) customer.phone = phone; else unmatched.push(line); } else if (/note|cooking/.test(key)) customer.note = value; else customer.name = value; continue; }

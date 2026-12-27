@@ -308,7 +308,7 @@ export const deleteOrder = createServerFn({ method: 'POST' })
     await requirePanelAdmin(context.supabase, context.userId);
     const { data: order, error } = await db.from('orders').select('source').eq('id', data.id).single();
     if (error || !order) throw new Error('Order not found.');
-    if (order.source === 'whatsapp') { const { closeEntryLink } = await import('./whatsapp-orders.server'); const result = await closeEntryLink(db, data.id, 'delete'); if (result.paid) return { ok: false, notice: result.notice }; }
+    if (order.source === 'whatsapp') { const { closeEntryLink } = await import('./whatsapp-orders.server'); const result = await closeEntryLink(db, data.id, 'delete'); return { ok: !result.paid, notice: result.notice }; }
     const { deletePanelOrder } = await import('./order-admin.server');
     return deletePanelOrder(context.supabase, context.userId, db, data.id);
   });
