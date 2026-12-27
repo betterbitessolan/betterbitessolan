@@ -90,7 +90,7 @@ function OrderPage() {
       const payload = { ...details, couponCode: coupon?.code, whatsapp: viaWhatsApp, items: lines.map((l) => ({ name: l.name, option: l.option, qty: l.qty, price: l.price })) };
       if (method === "online" && !viaWhatsApp) {
         const o = await startOnlinePayment({ data: payload });
-        confirmedTotal = o.total; savedId = o.orderId;
+        confirmedTotal = o.total; savedId = o.orderId; savedPricing = o.pricing; savedLines = lines.map((line, index) => ({ ...line, price: o.items[index]?.price ?? line.price, name: o.items[index]?.name ?? line.name }));
         await loadRazorpay();
         await new Promise<void>((resolve, reject) => {
           const rzp = new (window as unknown as { Razorpay: new (o: object) => { open: () => void } }).Razorpay({

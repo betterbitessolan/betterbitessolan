@@ -113,7 +113,7 @@ export const startOnlinePayment = createServerFn({ method: "POST" })
       const { createRazorpayOrder } = await import("./razorpay.server");
       const rzp = await createRazorpayOrder(row.id, total);
       await db.from("orders").update({ razorpay_order_id: rzp.rzpOrderId }).eq("id", row.id);
-      return { orderId: row.id, ...rzp, total };
+      return { orderId: row.id, ...rzp, total, pricing, items };
     } catch (e) {
       console.error("Online payment could not start", e);
       throw new Error("Couldn't start online payment. Please try again or choose cash/UPI on delivery.");

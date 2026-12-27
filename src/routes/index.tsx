@@ -24,10 +24,10 @@ const ogVideoUrl = `https://dailybetterbites.com${ogPreview.url}`;
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>) => ({
-    category: typeof search['category'] === 'string' ? search['category'] : undefined,
-    q: typeof search['q'] === 'string' ? search['q'] : undefined,
-    goal: typeof search['goal'] === 'string' ? search['goal'] : undefined,
-    sort: typeof search['sort'] === 'string' ? search['sort'] : undefined,
+    ...(typeof search['category'] === 'string' ? { category: search['category'] } : {}),
+    ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}),
+    ...(typeof search['goal'] === 'string' ? { goal: search['goal'] } : {}),
+    ...(typeof search['sort'] === 'string' ? { sort: search['sort'] } : {}),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: ({ loaderData }) => ({
