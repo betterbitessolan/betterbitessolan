@@ -104,3 +104,8 @@
 - [x] Import all 36 private reference menu/costing entries and channel commissions without overwriting public prices
 - [x] Add admin-only sales, expenses, customers and profitability with saved historical breakdowns
 - [x] Verify financial rules, access controls and desktop/mobile CRM — 177 tests passed; temporary admin saved a Zomato sale and expense, verified ₹27 net profit after reload, customer records and mobile layout; test entries/grant removed; review clean
+
+## CRM admin connections
+- [ ] Show CRM sales, payouts, expenses and profit on the admin dashboard without mixing duplicate order revenue
+- [ ] Connect live Menu items to private CRM costing with two-way navigation and price comparison
+- [ ] Verify dashboard/menu connections, refresh behaviour and financial mapping tests
