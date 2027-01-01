@@ -106,6 +106,6 @@
 - [x] Verify financial rules, access controls and desktop/mobile CRM — 177 tests passed; temporary admin saved a Zomato sale and expense, verified ₹27 net profit after reload, customer records and mobile layout; test entries/grant removed; review clean
 
 ## CRM admin connections
-- [ ] Show CRM sales, payouts, expenses and profit on the admin dashboard without mixing duplicate order revenue
-- [ ] Connect live Menu items to private CRM costing with two-way navigation and price comparison
-- [ ] Verify dashboard/menu connections, refresh behaviour and financial mapping tests
+- [x] Show CRM sales, payouts, expenses and profit on the admin dashboard without mixing duplicate order revenue
+- [x] Connect live Menu items to private CRM costing with two-way navigation and price comparison
+- [x] Verify dashboard/menu connections, refresh behaviour and financial mapping tests — 180 tests passed; temporary admin verified expense refresh/cleanup, two-way costing links, section reloads and mobile dashboard

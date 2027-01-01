@@ -56,7 +56,7 @@ function AdminPanel() {
       const r = await supabase.from('menu_items').upsert(value); if (r.error) throw r.error; setItem(null);
     }, 'Menu saved.');
   }
-  const visible = menu.data?.filter(i => (!params.menuItem || params.menuItem === i.id) && i.name.toLowerCase().includes(search.toLowerCase())) ?? [];
+  const visible = menu.data?.filter(i => (params.menuItem ? params.menuItem === i.id : i.name.toLowerCase().includes(search.toLowerCase()))) ?? [];
   return <div className="bb-admin-page min-h-screen bg-card font-sans text-foreground">
     <header className="bb-admin-header flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4"><Link to="/" className="flex items-center gap-3 text-xl font-bold"><img src={logo.url} alt="Better Bites" className="size-12 rounded-full" />Better Bites <span className="text-sm font-normal text-muted-foreground">Team panel</span></Link><div className="flex items-center gap-2"><Button variant="ghost" onClick={async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); await navigate({ to: '/', replace: true }); }}><LogOut />Sign out</Button></div></header>
     <div className="mx-auto grid max-w-7xl md:grid-cols-[220px_1fr]"><nav aria-label="Admin navigation" className="bb-admin-nav flex flex-wrap gap-2 border-b p-5 md:flex-col md:border-b-0 md:border-r">{sections.map(s => <Button key={s.id} variant={section === s.id ? 'default' : 'ghost'} className="justify-start" onClick={() => { setSection(s.id); setError(''); setMessage(''); }}><s.icon />{s.name}</Button>)}</nav>
