@@ -38,3 +38,5 @@
 - Staff WhatsApp entry uses separate admin-validated server functions and shared live-menu pricing; public checkout is unchanged so guest ordering remains independent.
 - WhatsApp payment-link actions use a conditional reservation and last-check timestamp in the staff order's unused ai_summary, not process memory; this serializes retries across workers without adding schema beyond the requested two link fields.
 - CRM uses private reference menu/channel tables, admin-validated server functions and admin-only RLS; sale breakdowns are saved at entry and summaries aggregate in SQL, so reference pricing and later cost edits cannot alter website checkout or historical margins.
+
+- Admin CRM connections use shared private report reads and explicit live-menu/reference matching; show ledger totals separately from website order receipts to avoid double counting, and never overwrite public prices from reference costing.

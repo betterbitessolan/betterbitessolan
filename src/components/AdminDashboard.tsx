@@ -1,5 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { getCrm } from '@/lib/crm.functions';
+import { crmDashboardDates } from '@/lib/crm-connections';
 import { useServerFn } from '@tanstack/react-start';
 import { IndianRupee, ReceiptText, RefreshCw, RotateCcw, WalletCards, XCircle } from 'lucide-react';
 import { getAdminDashboard } from '@/lib/orders.functions';
@@ -13,6 +16,9 @@ const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR
 export function AdminDashboard() {
   const [range, setRange] = useState<DashboardRange>('today');
   const fetchDashboard = useServerFn(getAdminDashboard);
+  const fetchCrm = useServerFn(getCrm);
+  const dates = crmDashboardDates(range);
+  const crm = useQuery({ queryKey: ['crm', 'dashboard', dates.from, dates.to], queryFn: () => fetchCrm({ data: dates }), refetchInterval: 30000 });
   const dashboard = useQuery({
     queryKey: ['admin-dashboard', range],
     queryFn: () => fetchDashboard({ data: { range } }),
@@ -25,11 +31,12 @@ export function AdminDashboard() {
         <h2 id="dashboard-heading" className="text-xl font-semibold">Business dashboard</h2>
         <p className="text-sm text-muted-foreground">Live totals from saved orders. Revenue includes only payments marked paid.</p>
       </div>
-      <Button variant="ghost" size="icon" aria-label="Refresh dashboard" title="Refresh dashboard" disabled={dashboard.isFetching} onClick={() => void dashboard.refetch()}><RefreshCw /></Button>
+      <Button variant="ghost" size="icon" aria-label="Refresh dashboard" title="Refresh dashboard" disabled={dashboard.isFetching || crm.isFetching} onClick={() => { void dashboard.refetch(); void crm.refetch(); }}><RefreshCw /></Button>
     </div>
     <div className="mb-6 flex flex-wrap gap-2" aria-label="Dashboard date range">
       {DASHBOARD_RANGES.map(value => <Button key={value} variant={range === value ? 'default' : 'outline'} onClick={() => setRange(value)}>{rangeLabels[value]}</Button>)}
     </div>
+    <section aria-label="Kitchen CRM dashboard" className="mb-8 rounded-xl border p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h3 className="text-xl font-semibold">Kitchen CRM finances</h3><Link to="/admin" search={prev => ({ ...prev, section: 'crm', crmTab: 'Overview', crmFrom: dates.from, crmTo: dates.to, crmPage: 0 })} className="font-semibold text-primary underline">Open Kitchen CRM</Link></div>{crm.isPending ? <p>Loading CRM totals…</p> : crm.error ? <p role="alert">CRM totals could not load. Please refresh.</p> : <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[['CRM sales', crm.data.report.sales], ['CRM payout', crm.data.report.payout], ['CRM expenses & wastage', crm.data.report.expenses], ['CRM net profit', crm.data.report.contribution - crm.data.report.expenses]].map(([label, value]) => <article key={label} className="rounded-md bg-muted p-4"><h4 className="text-sm text-muted-foreground">{label}</h4><p className="mt-2 text-2xl font-semibold">{money.format(Number(value))}</p></article>)}</div><p className="mt-3 text-sm text-muted-foreground">{crm.data.report.orders} recorded CRM sales. These ledger totals are separate from order receipts below to avoid double counting. Profit includes saved food, packing, delivery and expenses; estimated costs produce estimated profit.</p><div className="mt-3 flex flex-wrap gap-4">{['Sales', 'Expenses', 'Menu & costing'].map(tab => <Link key={tab} to="/admin" search={prev => ({ ...prev, section: 'crm', crmTab: tab, crmFrom: dates.from, crmTo: dates.to, crmPage: 0, crmItem: undefined })} className="text-primary underline">{tab === 'Sales' ? 'Record CRM sales' : tab === 'Expenses' ? 'Record CRM expenses' : 'CRM menu & costing'}</Link>)}</div></>}</section>
     {dashboard.isPending ? <p>Loading dashboard…</p> : dashboard.error ? <p role="alert" className="text-destructive">Dashboard could not load. Please try refreshing.</p> : <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Metric title="Orders" icon={<ReceiptText />} value={String(dashboard.data.summary.orderCount)} detail={`${dashboard.data.summary.activeCount} currently active`} />
