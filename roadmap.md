@@ -99,3 +99,8 @@
 - [ ] Finalize everyday daily meal rotations and open purchases — owner confirmed one meal a day for 26 days in all tiers
 - [ ] Verify everyday plan price, 26-day entitlement, daily variation and guest checkout on desktop/mobile
 - [x] Run pricing tests and browser-check navigation, add-ons and monthly plans — 161 tests pass; desktop/mobile removals, berry cart additions and all three gym checkout totals verified; no real online payment attempted
+
+## Kitchen CRM
+- [ ] Import private reference menu/costing and channel commissions without overwriting public prices
+- [ ] Add admin-only sales, expenses, customers and profitability with saved historical breakdowns
+- [ ] Verify financial rules, access controls and desktop/mobile CRM
