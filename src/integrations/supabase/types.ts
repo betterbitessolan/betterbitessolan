@@ -42,6 +42,168 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_channels: {
+        Row: {
+          commission_percent: number
+          delivery_cost: number
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          commission_percent: number
+          delivery_cost?: number
+          id: string
+        }
+        Update: {
+          commission_percent?: number
+          delivery_cost?: number
+          id?: string
+        }
+        Relationships: []
+      }
+      crm_expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          expense_date: string
+          id: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          expense_date: string
+          id?: string
+          note?: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          expense_date?: string
+          id?: string
+          note?: string
+        }
+        Relationships: []
+      }
+      crm_menu_items: {
+        Row: {
+          carbs: number
+          category: string
+          estimated: boolean
+          fat: number
+          id: string
+          ingredient_cost: number
+          kcal: number
+          name: string
+          packing_cost: number
+          price: number
+          protein: number
+        }
+        ComputedFields: never
+        Insert: {
+          carbs?: number
+          category: string
+          estimated?: boolean
+          fat?: number
+          id: string
+          ingredient_cost: number
+          kcal?: number
+          name: string
+          packing_cost: number
+          price: number
+          protein?: number
+        }
+        Update: {
+          carbs?: number
+          category?: string
+          estimated?: boolean
+          fat?: number
+          id?: string
+          ingredient_cost?: number
+          kcal?: number
+          name?: string
+          packing_cost?: number
+          price?: number
+          protein?: number
+        }
+        Relationships: []
+      }
+      crm_sales: {
+        Row: {
+          actual_payout: boolean
+          channel: string
+          commission: number
+          created_at: string
+          customer_name: string
+          delivery_charged: number
+          delivery_cost: number
+          discount: number
+          food_packing_cost: number
+          id: string
+          items: NonNullable<Json>
+          note: string
+          payout: number
+          phone: string
+          profit: number
+          reference: string
+          sale_date: string
+          subtotal: number
+        }
+        ComputedFields: never
+        Insert: {
+          actual_payout?: boolean
+          channel: string
+          commission: number
+          created_at?: string
+          customer_name?: string
+          delivery_charged?: number
+          delivery_cost: number
+          discount?: number
+          food_packing_cost: number
+          id?: string
+          items?: NonNullable<Json>
+          note?: string
+          payout: number
+          phone?: string
+          profit: number
+          reference: string
+          sale_date: string
+          subtotal: number
+        }
+        Update: {
+          actual_payout?: boolean
+          channel?: string
+          commission?: number
+          created_at?: string
+          customer_name?: string
+          delivery_charged?: number
+          delivery_cost?: number
+          discount?: number
+          food_packing_cost?: number
+          id?: string
+          items?: NonNullable<Json>
+          note?: string
+          payout?: number
+          phone?: string
+          profit?: number
+          reference?: string
+          sale_date?: string
+          subtotal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_sales_channel_fkey"
+            columns: ["channel"]
+            isOneToOne: false
+            referencedRelation: "crm_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_items: {
         Row: {
           active: boolean
@@ -265,6 +427,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      crm_report: {
+        Args: { date_from: string; date_to: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -37,3 +37,4 @@
 - Address review remains awaited because the documented server runtime exposes no verified request-scoped waitUntil API; detached promises must not risk losing saved reviews.
 - Staff WhatsApp entry uses separate admin-validated server functions and shared live-menu pricing; public checkout is unchanged so guest ordering remains independent.
 - WhatsApp payment-link actions use a conditional reservation and last-check timestamp in the staff order's unused ai_summary, not process memory; this serializes retries across workers without adding schema beyond the requested two link fields.
+- CRM uses private reference menu/channel tables, admin-validated server functions and admin-only RLS; sale breakdowns are saved at entry and summaries aggregate in SQL, so reference pricing and later cost edits cannot alter website checkout or historical margins.
