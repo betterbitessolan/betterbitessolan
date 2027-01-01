@@ -101,6 +101,6 @@
 - [x] Run pricing tests and browser-check navigation, add-ons and monthly plans — 161 tests pass; desktop/mobile removals, berry cart additions and all three gym checkout totals verified; no real online payment attempted
 
 ## Kitchen CRM
-- [ ] Import private reference menu/costing and channel commissions without overwriting public prices
-- [ ] Add admin-only sales, expenses, customers and profitability with saved historical breakdowns
-- [ ] Verify financial rules, access controls and desktop/mobile CRM
+- [x] Import all 36 private reference menu/costing entries and channel commissions without overwriting public prices
+- [x] Add admin-only sales, expenses, customers and profitability with saved historical breakdowns
+- [x] Verify financial rules, access controls and desktop/mobile CRM — 177 tests passed; temporary admin saved a Zomato sale and expense, verified ₹27 net profit after reload, customer records and mobile layout; test entries/grant removed; review clean
